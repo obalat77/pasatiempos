@@ -43,7 +43,7 @@ class PartidaRummy {
     this.vivo = true;
     this.sel = null;              // id de la ficha elegida
     this.nuevas = new Set();      // fichas que han puesto los rivales en esta ronda (resaltadas)
-    this.tocadas = new Set();
+    this.tocadas = new Set();     // combinaciones que está cambiando el rival (marco mientras juega)
     this.ultimaAccion = {};       // lo último que ha hecho cada rival, en su tarjeta (v1.7)     // fichas de las combinaciones que han cambiado en esta ronda (enmarcadas)
     this.mensaje = null;          // { texto, aviso }
     this.alCambiarVisibilidad = () => this.visibilidad();
@@ -236,7 +236,8 @@ class PartidaRummy {
       const valida = R.esValida(combo);
       const orden = valida ? R.analizar(combo).orden : R.ordenarPorNumero(combo);
       const marcar = !valida && turnoMio;   // durante la jugada de un rival no se marca nada
-      const cambiada = !marcar && combo.some((id) => this.tocadas.has(id));
+      // El marco solo se ve mientras el rival juega; después quedan solo sus fichas teñidas
+      const cambiada = !marcar && this.animando && combo.some((id) => this.tocadas.has(id));
       return h('div', {
         class: `combinacion destino${marcar ? ' no-valida' : ''}${cambiada ? ' cambiada' : ''}`,
         role: 'group',
@@ -620,7 +621,9 @@ class PartidaRummy {
     this.animando = true;
     this.textoRival = 'pensando…';
     if (!this.mensaje?.fijo) this.mensaje = null;
-    // Lo que han hecho los rivales anteriores de esta ronda sigue marcado
+    // Las fichas que han puesto los rivales anteriores de esta ronda siguen teñidas;
+    // el marco es solo para la jugada de este rival
+    this.tocadas.clear();
     this.pintar();
     const paso = RAPIDO ? 30 : R.pasoRivales(this.ctx.ajustes.obtener('rummy.velocidad'));
     const inicio = Date.now();

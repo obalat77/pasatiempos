@@ -18,6 +18,6 @@ export const AYUDA = {
       '«Ordenar 1 2 3» y «Ordenar por color»: colocan tu atril y separan lo que ya tienes formado.',
       '«Deshacer jugada»: devuelve todo a como estaba al empezar tu turno.',
     ] },
-    { titulo: 'Consejo', texto: 'Lo que acaban de poner los rivales se ve en amarillo.' },
+    { titulo: 'Consejo', texto: 'Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.' },
   ],
 };

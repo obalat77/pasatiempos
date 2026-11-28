@@ -139,7 +139,7 @@ Uso por juego:
 
 Contrastes comprobados: `--j-texto` sobre `--j-fondo` ≥ 7:1 en los dos temas; `--acento-texto` sobre `--j-fuerte` del Sudoku ≥ 3:1 (números de 44 px en negrita).
 
-Rummy (iguales en ambos temas): tapete `#2F6F5E` con borde interior `#275D4F`; ficha `#FBF6E9`, borde `#D9CDB8`, sombra `#CBBEA6`; dorso `#E9DFCB`; atril madera `#A86B3C`, balda `#8A5428`, sombra `#7A4A26`. Colores de ficha: rojo `#C62828` ●, azul `#1565C0` ▲, negro `#222222` ■, verde `#2E7D32` ◆ (v1.7; antes naranja `#AD5700`, que se confundía con el rojo). Comodín: carita dibujada en rojo. Zona «Nueva combinación»: borde discontinuo `#CFE5DD` y texto `#FFFFFF` sobre el tapete. Jugadas de los rivales (v1.7): resalte `#FFE066` y cara de ficha resaltada `#FFF4C2`.
+Rummy (iguales en ambos temas): tapete `#2F6F5E` con borde interior `#275D4F`; ficha `#FBF6E9`, borde `#D9CDB8`, sombra `#CBBEA6`; dorso `#E9DFCB`; atril madera `#A86B3C`, balda `#8A5428`, sombra `#7A4A26`. Colores de ficha: rojo `#C62828` ●, azul `#1565C0` ▲, negro `#222222` ■, verde `#2E7D32` ◆ (v1.7; antes naranja `#AD5700`, que se confundía con el rojo). Comodín: carita dibujada en rojo. Zona «Nueva combinación»: borde discontinuo `#CFE5DD` y texto `#FFFFFF` sobre el tapete. Jugadas de los rivales (v1.7): marco `#FFE066` (solo durante su jugada) y cara de ficha resaltada `#FFF4C2`.
 
 Iconos de los juegos en Inicio (v1.6): se dibujan con `--j-texto` y `--chip` sobre la baldosa del juego, así que siguen el tema; las fichas del icono del Rummy usan los colores fijos del Rummy. El `#FFF8EC` del icono antiguo del Sudoku deja de usarse.
 
@@ -325,7 +325,7 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 - Una sola partida por vez (sin rondas). Orden de turno: Tú, Lola, Paco, Carmen.
 - **Zona para soltar (v1.7):** una ficha arrastrada cuenta como soltada en una combinación si queda encima de ella o en el tapete a menos de una ficha de distancia (la más cercana); se mira dónde queda la ficha que arrastras y, si no, la punta del dedo. Mientras arrastras, la combinación (o «Nueva combinación») que la recibirá lleva un contorno blanco. Con una ficha elegida, tocar el tapete junto a una combinación también la pone ahí. Dentro de la combinación las fichas se colocan solas en orden.
 - Con una ficha elegida, tocar una ficha de una combinación la lleva a esa combinación; tocar el atril la devuelve (solo si era tuya y la pusiste en este turno). «Robar ficha» devuelve antes al atril lo que hubieras puesto; con el pozo vacío se llama «Pasar turno».
-- La ficha que acabas de robar se resalta en el atril; lo que hacen los rivales (v1.7): las fichas que ponen llevan contorno `#FFE066` y cara `#FFF4C2`, y las combinaciones que cambian, un marco discontinuo `#FFE066` (colores fijos del Rummy; 4,5:1 sobre el tapete). Las marcas se acumulan durante la ronda y se quitan cuando mueves una ficha o al terminar tu turno. Mientras se anima la jugada de un rival no se marca ninguna combinación como no válida.
+- La ficha que acabas de robar se resalta en el atril; lo que hacen los rivales (v1.7, revisado: antes era demasiado llamativo): las fichas que ponen llevan solo la cara teñida `#FFF4C2`, sin contorno; se acumulan durante la ronda y se quitan cuando mueves una ficha o al terminar tu turno. Mientras un rival juega, las combinaciones que está cambiando llevan un marco discontinuo `#FFE066` (4,5:1 sobre el tapete), que desaparece al acabar su jugada. Colores fijos del Rummy. Mientras se anima la jugada de un rival no se marca ninguna combinación como no válida.
 - Al reanudar una partida guardada a mitad de tu turno, ese turno empieza de nuevo (como «Deshacer jugada»).
 - Experto: se guarda fichas cuando solo podría poner 1 o 2 (con 12 o menos en el atril), usa sus comodines solo si colocan al menos 3 fichas más (o para cerrar), y deja de guardarse en cuanto alguien tiene 3 fichas o menos o se acaba el pozo.
 - Estadísticas del Rummy: partidas jugadas y ganadas, racha, tiempo total, tabla «Por jugador» (ganadas y puntos acumulados de cada uno) y últimas partidas con su nivel y ganador.
@@ -366,7 +366,7 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 - *Cómo se juega.* 1) En tu turno, toca una ficha de tu atril y después dónde ponerla: una combinación de la mesa o «Nueva combinación». También puedes arrastrarla. 2) Cuando todo esté bien, toca «Terminar turno». 3) Si no puedes o no quieres poner nada, toca «Robar ficha».
 - *La primera vez.* Tus primeras fichas en la mesa tienen que sumar al menos 30 puntos, solo con fichas tuyas. Después ya puedes cambiar de sitio las fichas de la mesa, siempre que al terminar todo quede bien.
 - *Los botones.* «Ordenar 1 2 3» y «Ordenar por color»: colocan tu atril y separan lo que ya tienes formado. «Deshacer jugada»: devuelve todo a como estaba al empezar tu turno.
-- *Consejo.* Lo que acaban de poner los rivales se ve en amarillo.
+- *Consejo.* Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.
 
 ---
 
