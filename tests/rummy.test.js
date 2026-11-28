@@ -4,7 +4,8 @@ import { crearAzar } from '../js/core/azar.js';
 import {
   fichaDe, analizar, esValida, puntosDe, puntosAtril, crearPartida, motivoTurnoNoValido, aplicarJugada, robar,
   ordenarPorNumero, ordenarPorColor, todasLasFichas, COMODINES, nombreFicha, moverFicha,
-  agruparPorNumero, agruparPorColor, limpiarHuecos, repartirBaldas, HUECO,
+  agruparPorNumero, agruparPorColor, limpiarHuecos, HUECO,
+  colocarEnCasillas, ajustarCasillas, moverEnCasillas, fichasEnCasillas,
 } from '../js/juegos/rummy/reglas.js';
 import { buscar } from '../js/juegos/rummy/buscador.js';
 
@@ -285,16 +286,43 @@ test('agrupar el atril: series con «1 2 3» y escaleras «por color», separada
   assert.deepEqual(agruparPorNumero(F('r1', 'b2')), F('r1', 'b2'));
 });
 
-test('limpiar huecos y repartir el atril en dos baldas sin partir combinaciones', () => {
+test('limpiar huecos y colocar el atril en casillas sin partir combinaciones', () => {
   const H = HUECO;
+  const _ = null;
   assert.deepEqual(limpiarHuecos([H, 1, H, H, 2, H]), [1, H, 2]);
-  // 3 + hueco + 3 + hueco + 3 + hueco + 5: corta por el hueco que deja las baldas más igualadas
+  // 3 + hueco + 3 + hueco + 3 + hueco + 5: arriba hasta el último hueco que deja caber el resto abajo
   const orden = [1, 2, 3, H, 4, 5, 6, H, 7, 8, 9, H, 10, 11, 12, 13, 14];
-  const { baldas, anchos } = repartirBaldas(orden);
-  assert.deepEqual(baldas, [[1, 2, 3, H, 4, 5, 6], [7, 8, 9, H, 10, 11, 12, 13, 14]]);
-  assert.deepEqual(anchos, [6.5, 8.5]);
-  // Sin huecos: mitad y mitad
-  assert.deepEqual(repartirBaldas([1, 2, 3, 4, 5]).baldas, [[1, 2, 3], [4, 5]]);
+  assert.deepEqual(colocarEnCasillas(orden), [
+    1, 2, 3, _, 4, 5, 6, _, _, _,
+    7, 8, 9, _, 10, 11, 12, 13, 14, _,
+  ]);
+  // Sin huecos: se llena arriba primero
+  assert.deepEqual(colocarEnCasillas([1, 2, 3]), [1, 2, 3, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]);
+  // 24 fichas: 12 casillas por balda
+  const muchas = Array.from({ length: 24 }, (_x, k) => k);
+  const c = colocarEnCasillas(muchas);
+  assert.equal(c.length, 24);
+  assert.deepEqual(fichasEnCasillas(c), muchas);
+});
+
+test('casillas: mover, intercambiar, robar y crecer', () => {
+  const _ = null;
+  const fila = (xs) => [...xs, ...Array(10 - xs.length).fill(null)];
+  let c = [...fila([1, 2, 3]), ...fila([4])];
+  // A una casilla vacía: se mueve
+  assert.deepEqual(moverEnCasillas(c, 1, 6), [_, 2, 3, _, _, _, 1, _, _, _, ...fila([4])]);
+  // Encima de otra: se intercambian
+  assert.deepEqual(moverEnCasillas(c, 1, 10), [4, 2, 3, ...Array(7).fill(_), ...fila([1])]);
+  // La que sale del atril deja su casilla vacía; la robada va detrás de la última de arriba
+  c = ajustarCasillas(c, [1, 3, 4, 9]);
+  assert.deepEqual(c, [...fila([1, _, 3, 9]), ...fila([4])]);
+  // Atril lleno (20): la 21.ª hace crecer las dos baldas una casilla
+  const llena = Array.from({ length: 20 }, (_x, k) => k);
+  const c21 = ajustarCasillas(llena, [...llena, 50]);
+  assert.equal(c21.length, 22);
+  assert.equal(c21[10], 50);
+  // Y al volver a 20 o menos, se quita la casilla sobrante
+  assert.equal(ajustarCasillas(c21, llena.slice(0, 18)).length, 20);
 });
 
 test('velocidad de los rivales: por defecto despacio (1,2 s por paso)', async () => {

@@ -15,7 +15,6 @@ const ID = 'rummy';
 const RAPIDO = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('rapido');
 // Cada paso de la jugada de un rival dura lo que diga el ajuste «Velocidad de los rivales» (v1.7)
 const PIENSA_MIN_MS = RAPIDO ? 30 : 900;    // «Paco está pensando…» se ve al menos este tiempo
-const MIN_FICHAS_ATRIL = 20;                // el atril siempre tiene sitio para 20 fichas (10 por balda)
 const PLAZO_MAXIMO_MS = 10000;              // si el Worker no contesta en este tiempo, el rival roba
 const NOMBRE_NIVEL = { principiante: 'Principiante', intermedio: 'Intermedio', experto: 'Experto' };
 const MOTIVOS = {
@@ -65,7 +64,11 @@ class PartidaRummy {
       this.p = R.crearPartida({ azar: crearAzar(), nivel: ctx.ajustes.obtener('rummy.nivel') });
       this.inicio = Date.now();
     }
-    this.ordenAtril = R.agruparPorNumero(this.p.jugadores[0].atril);
+    // Atril en casillas (v1.7): se guarda con la partida para conservar tu orden
+    const atrilInicial = this.p.jugadores[0].atril;
+    this.casillas = Array.isArray(this.p.casillas)
+      ? R.ajustarCasillas(this.p.casillas, atrilInicial)
+      : R.colocarEnCasillas(R.agruparPorNumero(atrilInicial));
     // Se guarda antes de construir la pantalla: así no se puede tocar «Inicio» a mitad del arranque.
     if (actual !== this) return;
     await this.guardar();
@@ -262,16 +265,20 @@ class PartidaRummy {
 
     // Atril (dos baldas)
     const mio = turnoMio ? this.atrilT : p.jugadores[0].atril;
-    // Con huecos entre las combinaciones que ya tienes (al ordenar); dos baldas lo más igualadas posible
-    const visibles = R.limpiarHuecos(this.ordenAtril.filter((id) => id === R.HUECO || mio.includes(id)));
-    const { baldas, anchos, piezas } = R.repartirBaldas(visibles);
-    const minimo = MIN_FICHAS_ATRIL / 2;
-    this.medidaBaldas = anchos.map((ancho, k) => ({ ancho: Math.max(minimo, ancho), piezas: Math.max(minimo, piezas[k]) }));
-    const balda = (ids) => h('div', { class: 'balda' }, ids.map((id) => (id === R.HUECO
-      ? h('span', { class: 'hueco', 'aria-hidden': 'true' })
-      : this.ficha(id, { movible: true, elegida: this.sel === id, nueva: this.ultimaRobada === id }))));
-    this.atrilEl.replaceChildren(...baldas.map(balda));
-    this.atrilEl.onclick = (e) => { if (!e.target.closest('[data-ficha]')) this.soltarEn('atril'); };
+    // Casillas (v1.7): cada ficha se queda donde la pones; las vacías separan tus grupos
+    this.casillas = R.ajustarCasillas(this.casillas, mio);
+    const porBalda = this.casillas.length / 2;
+    this.medidaBaldas = [{ ancho: porBalda, piezas: porBalda }];
+    const casilla = (id, k) => h('div', { class: 'casilla', dataset: { destino: `casilla:${k}` } },
+      id === null ? null : this.ficha(id, { movible: true, elegida: this.sel === id, nueva: this.ultimaRobada === id }));
+    this.atrilEl.replaceChildren(
+      h('div', { class: 'balda' }, this.casillas.slice(0, porBalda).map((id, k) => casilla(id, k))),
+      h('div', { class: 'balda' }, this.casillas.slice(porBalda).map((id, k) => casilla(id, porBalda + k))));
+    // Con una ficha de la mesa elegida, tocar una casilla vacía la devuelve ahí (o al atril)
+    this.atrilEl.onclick = (e) => {
+      if (e.target.closest('[data-ficha]') || this.sel === null || !this.esMiTurno() || this.atrilT.includes(this.sel)) return;
+      this.soltarEn(e.target.closest('[data-destino^="casilla:"]')?.dataset.destino || 'atril');
+    };
 
     // Aviso flotante (v1.7: sin instrucciones; solo avisos y lo que ha hecho un rival)
     this.avisoEl.hidden = !this.mensaje;
@@ -296,9 +303,9 @@ class PartidaRummy {
    */
   ordenar(agrupar) {
     const mio = this.esMiTurno() ? this.atrilT : this.p.jugadores[0].atril;
-    const fichas = this.ordenAtril.filter((id) => id !== R.HUECO);
-    this.ordenAtril = [...agrupar(fichas.filter((id) => mio.includes(id))), R.HUECO, ...fichas.filter((id) => !mio.includes(id))];
+    this.casillas = R.colocarEnCasillas(agrupar(mio));
     this.pintar();
+    this.guardar();
   }
 
   /**
@@ -343,7 +350,6 @@ class PartidaRummy {
     this.atrilAntes = [...yo.atril];
     this.mesaT = this.p.mesa.map((c) => [...c]);
     this.atrilT = [...yo.atril];
-    for (const id of yo.atril) if (!this.ordenAtril.includes(id)) this.ordenAtril.push(id);
     this.sel = null;
     this.miTurno = true;
     this.iniciarTiempoTurno();
@@ -425,7 +431,22 @@ class PartidaRummy {
 
   /** Lleva la ficha elegida al destino: 'combo:k', 'nueva' o 'atril'. */
   soltarEn(destino, id = this.sel) {
-    if (id === null || id === undefined || !this.esMiTurno()) return;
+    if (id === null || id === undefined) return;
+    // Una casilla de tu atril (v1.7): si la ficha ya está en el atril, solo se cambia de sitio
+    // (también durante el turno de los rivales); si viene de la mesa, vuelve a esa casilla.
+    const casilla = destino.startsWith('casilla:') ? Number(destino.slice(8)) : null;
+    if (casilla !== null) {
+      const mio = this.esMiTurno() ? this.atrilT : this.p.jugadores[0].atril;
+      if (mio.includes(id)) {
+        this.casillas = R.moverEnCasillas(this.casillas, id, casilla);
+        this.sel = null;
+        this.pintar();
+        this.guardar();
+        return;
+      }
+      destino = 'atril';
+    }
+    if (!this.esMiTurno()) return;
     const deMiAtril = this.atrilAntes.includes(id);
     if (destino === 'atril' && !deMiAtril) {
       this.mensaje = { texto: MOTIVOS.fichas, aviso: true };
@@ -434,6 +455,7 @@ class PartidaRummy {
       return;
     }
     ({ mesa: this.mesaT, atril: this.atrilT } = R.moverFicha({ mesa: this.mesaT, atril: this.atrilT }, id, destino));
+    if (casilla !== null) this.casillas = R.moverEnCasillas(this.casillas, id, casilla);
     this.quitarResaltes();
     this.sel = null;
     this.mensaje = null;
@@ -473,7 +495,6 @@ class PartidaRummy {
     this.pararTiempoTurno();
     this.ultimaRobada = null;
     R.aplicarJugada(this.p, 0, this.mesaT, this.atrilT);
-    this.ordenAtril = R.limpiarHuecos(this.ordenAtril.filter((id) => id === R.HUECO || this.p.jugadores[0].atril.includes(id)));
     this.atrilT = null;
     this.quitarResaltes();
     await this.despuesDeTurno();
@@ -493,7 +514,6 @@ class PartidaRummy {
     this.atrilT = null;
     this.quitarResaltes();
     if (ficha !== undefined) {
-      this.ordenAtril.push(ficha);
       this.ultimaRobada = ficha;
     }
     await this.despuesDeTurno();
@@ -503,9 +523,10 @@ class PartidaRummy {
 
   alPulsar(e) {
     const el = e.target.closest('[data-ficha]');
-    if (this.arrastre || !el || !this.esMiTurno()) return;   // un solo arrastre a la vez
+    if (this.arrastre || !el) return;   // un solo arrastre a la vez
     const id = Number(el.dataset.ficha);
-    if (!this.movible(id)) return;
+    // Las fichas de tu atril se pueden cambiar de sitio siempre; lo demás, solo en tu turno
+    if (this.esMiTurno() ? !this.movible(id) : !el.closest('.atril')) return;
     this.arrastre = { id, x: e.clientX, y: e.clientY, el, movido: false, puntero: e.pointerId };
   }
 
@@ -519,7 +540,8 @@ class PartidaRummy {
       a.fantasma = a.el.cloneNode(true);
       a.fantasma.classList.add('fantasma');
       Object.assign(a.fantasma.style, { width: `${r.width}px`, height: `${r.height}px` });
-      a.dx = e.clientX - r.left; a.dy = e.clientY - r.top;
+      // La ficha sigue al dedo desde el punto donde la cogiste (no desde donde empezó a moverse)
+      a.dx = a.x - r.left; a.dy = a.y - r.top;
       document.body.append(a.fantasma);
       try { this.raiz.setPointerCapture(e.pointerId); } catch { /* sin captura también funciona */ }
     }
@@ -560,9 +582,9 @@ class PartidaRummy {
     return distancia <= margen ? mejor : null;
   }
 
-  /** Contorno en el destino al que apunta la ficha que arrastras (solo combinaciones y «Nueva»). */
+  /** Contorno en el destino al que apunta la ficha que arrastras (combinaciones, «Nueva» y casillas). */
   apuntar(el) {
-    const marcable = el && el.closest('.mesa') ? el : null;
+    const marcable = el && (el.closest('.mesa') || el.classList.contains('casilla')) ? el : null;
     if (this.apuntado === marcable) return;
     this.apuntado?.classList.remove('apuntada');
     marcable?.classList.add('apuntada');
@@ -707,10 +729,10 @@ class PartidaRummy {
         detalle: `Te quedan ${yo.atril.length === 1 ? '1 ficha' : `${yo.atril.length} fichas`}`,
         progreso: Math.max(0, Math.min(1, 1 - yo.atril.length / 20)),
         // Para la tarjeta «Continuar» de Inicio: las primeras fichas del atril, en su orden.
-        muestra: (this.ordenAtril || yo.atril).filter((id) => yo.atril.includes(id) && !R.esComodin(id)).slice(0, 8)
+        muestra: (this.casillas ? R.fichasEnCasillas(this.casillas) : yo.atril).filter((id) => yo.atril.includes(id) && !R.esComodin(id)).slice(0, 8)
           .map((id) => ({ n: R.fichaDe(id).n, c: R.fichaDe(id).c, simbolo: R.SIMBOLO[R.fichaDe(id).c] })),
       },
-      estado: this.p,   // el turno en curso empieza de nuevo al reanudar
+      estado: { ...this.p, casillas: this.casillas },   // el turno en curso empieza de nuevo al reanudar
     }).catch((e) => console.error('No se pudo guardar la partida', e));
   }
 

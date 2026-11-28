@@ -293,39 +293,86 @@ export function limpiarHuecos(orden) {
   return salida;
 }
 
-/** Ancho de un hueco, en fichas. */
-export const ANCHO_HUECO = 0.5;
-const unidades = (orden) => orden.reduce((s, x) => s + (x === HUECO ? ANCHO_HUECO : 1), 0);
+// ---------- Atril con casillas (v1.7) ----------
+// El atril es una lista de casillas: la balda de arriba y después la de abajo, con el mismo
+// número de casillas cada una (10 como mínimo). Cada casilla tiene una ficha o null (vacía).
+
+export const MIN_CASILLAS = 20;
+const porBaldaDe = (casillas) => casillas.length / 2;
 
 /**
- * Reparte el atril (con huecos) en dos baldas lo más igualadas posible; si se puede, corta
- * por un hueco para no partir una combinación. Devuelve [balda1, balda2] y, de cada una,
- * cuántas fichas de ancho ocupa (`anchos`) y cuántas piezas tiene (`piezas`).
+ * Coloca un orden (con huecos) en casillas: la balda de arriba se llena primero; si una
+ * combinación no cabe entera, pasa abajo (se corta por un hueco). Cada hueco, una casilla vacía.
  */
-export function repartirBaldas(orden) {
-  const total = unidades(orden);
-  // Corte sin mirar huecos: tantas fichas como quepan en la mitad
-  let corte = 0;
-  let u = 0;
-  const mitad = Math.ceil(total / 2);
-  while (corte < orden.length && u + (orden[corte] === HUECO ? ANCHO_HUECO : 1) <= mitad) {
-    u += orden[corte] === HUECO ? ANCHO_HUECO : 1;
-    corte++;
-  }
-  let mejor = { a: orden.slice(0, corte), b: orden.slice(corte) };
-  const coste = ({ a, b }) => Math.max(unidades(a), unidades(b));
-  const costeLibre = coste(mejor);
-  // Cortar por un hueco si no ensancha el atril más de una ficha
-  let mejorHueco = null;
-  orden.forEach((x, i) => {
-    if (x !== HUECO) return;
-    const opcion = { a: orden.slice(0, i), b: orden.slice(i + 1) };
-    if (!mejorHueco || coste(opcion) < coste(mejorHueco)) mejorHueco = opcion;
+export function colocarEnCasillas(orden, minimo = MIN_CASILLAS) {
+  const lista = limpiarHuecos(orden);
+  let porBalda = Math.max(minimo / 2, Math.ceil(lista.length / 2));
+  let corte = -1;
+  lista.forEach((x, i) => {
+    if (x === HUECO && i <= porBalda && lista.length - i - 1 <= porBalda) corte = i;
   });
-  if (mejorHueco && coste(mejorHueco) <= costeLibre + 1) mejor = mejorHueco;
-  const baldas = [limpiarHuecos(mejor.a), limpiarHuecos(mejor.b)];
-  return { baldas, anchos: baldas.map(unidades), piezas: baldas.map((b) => b.length) };
+  const [arriba, abajo] = corte >= 0
+    ? [lista.slice(0, corte), lista.slice(corte + 1)]
+    : [lista.slice(0, porBalda), lista.slice(porBalda)];
+  const filas = [limpiarHuecos(arriba), limpiarHuecos(abajo)];
+  porBalda = Math.max(porBalda, ...filas.map((f) => f.length));
+  return filas.flatMap((f) => [...f.map((x) => (x === HUECO ? null : x)), ...Array(porBalda - f.length).fill(null)]);
 }
+
+/** Una casilla más al final de cada balda. */
+const crecer = (c) => { const n = porBaldaDe(c); return [...c.slice(0, n), null, ...c.slice(n), null]; };
+
+/**
+ * Pone las casillas al día con las fichas del atril: quita las que ya no están y coloca las
+ * nuevas (la robada, la que vuelve de la mesa) detrás de la última ficha de la balda de arriba;
+ * si no cabe, de la de abajo; si no, en cualquier casilla vacía; si no, el atril crece.
+ * Si sobran casillas al final de las dos baldas (más de 10 por balda), se quitan.
+ */
+export function ajustarCasillas(casillas, atril) {
+  const quedan = new Set(atril);
+  let c = casillas.map((x) => (x !== null && quedan.has(x) ? x : null));
+  if (c.length < MIN_CASILLAS) c = [...c.slice(0, porBaldaDe(c)), ...Array(MIN_CASILLAS / 2 - porBaldaDe(c)).fill(null),
+    ...c.slice(porBaldaDe(c)), ...Array(MIN_CASILLAS / 2 - porBaldaDe(c)).fill(null)];
+  const puestas = new Set(c);
+  for (const id of atril) {
+    if (puestas.has(id)) continue;
+    const n = porBaldaDe(c);
+    let sitio = -1;
+    for (const fila of [0, 1]) {
+      const desde = fila * n;
+      let ultima = -1;
+      for (let k = 0; k < n; k++) if (c[desde + k] !== null) ultima = k;
+      if (ultima + 1 < n) { sitio = desde + ultima + 1; break; }
+    }
+    if (sitio < 0) sitio = c.indexOf(null);
+    if (sitio < 0) { c = crecer(c); sitio = porBaldaDe(c) - 1; }
+    c[sitio] = id;
+    puestas.add(id);
+  }
+  while (porBaldaDe(c) > MIN_CASILLAS / 2 && c[porBaldaDe(c) - 1] === null && c.at(-1) === null) {
+    const n = porBaldaDe(c);
+    c = [...c.slice(0, n - 1), ...c.slice(n, -1)];
+  }
+  return c;
+}
+
+/**
+ * Lleva una ficha a una casilla: si está vacía, se mueve; si tiene otra ficha, se intercambian.
+ * Si la ficha no estaba en el atril (vuelve de la mesa), la que ocupaba la casilla se queda
+ * fuera y `ajustarCasillas` la recoloca.
+ */
+export function moverEnCasillas(casillas, id, destino) {
+  const c = [...casillas];
+  const desde = c.indexOf(id);
+  if (destino < 0 || destino >= c.length || desde === destino) return c;
+  const otra = c[destino];
+  c[destino] = id;
+  if (desde >= 0) c[desde] = otra;
+  return c;
+}
+
+/** Las fichas del atril en el orden de sus casillas (arriba y después abajo). */
+export const fichasEnCasillas = (casillas) => casillas.filter((x) => x !== null);
 
 // ---------- Jugadas de los rivales (v1.7) ----------
 

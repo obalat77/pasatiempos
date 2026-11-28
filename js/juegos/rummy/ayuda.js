@@ -15,7 +15,7 @@ export const AYUDA = {
     ] },
     { titulo: 'La primera vez', texto: 'Tus primeras fichas en la mesa tienen que sumar al menos 30 puntos, solo con fichas tuyas. Después ya puedes cambiar de sitio las fichas de la mesa, siempre que al terminar todo quede bien.' },
     { titulo: 'Los botones', puntos: [
-      '«Ordenar 1 2 3» y «Ordenar por color»: colocan tu atril y separan lo que ya tienes formado.',
+      '«Ordenar 1 2 3» y «Ordenar por color»: colocan tu atril y separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas.',
       '«Deshacer jugada»: devuelve todo a como estaba al empezar tu turno.',
     ] },
     { titulo: 'Consejo', texto: 'Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.' },
