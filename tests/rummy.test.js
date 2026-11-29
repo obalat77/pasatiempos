@@ -291,46 +291,54 @@ test('limpiar huecos y colocar el atril en casillas sin partir combinaciones', (
   const H = HUECO;
   const _ = null;
   assert.deepEqual(limpiarHuecos([H, 1, H, H, 2, H]), [1, H, 2]);
-  // 3 + hueco + 3 + hueco + 3 + hueco + 5: arriba hasta el último hueco que deja caber el resto abajo
+  // 3 + hueco + 3 + hueco + 3 + hueco + 5 (12 casillas por balda): las combinaciones arriba, las sueltas abajo
   const orden = [1, 2, 3, H, 4, 5, 6, H, 7, 8, 9, H, 10, 11, 12, 13, 14];
   assert.deepEqual(colocarEnCasillas(orden), [
+    1, 2, 3, _, 4, 5, 6, _, 7, 8, 9, _,
+    10, 11, 12, 13, 14, _, _, _, _, _, _, _,
+  ]);
+  // Lo mismo con 10 por balda: la tercera combinación no cabe arriba y baja entera
+  assert.deepEqual(colocarEnCasillas(orden, 20), [
     1, 2, 3, _, 4, 5, 6, _, _, _,
     7, 8, 9, _, 10, 11, 12, 13, 14, _,
   ]);
-  // Tres tríos y 8 sueltas (17 fichas): el tercer trío no cabe entero arriba y baja entero
+  // Con 10 por balda, tres tríos y 8 sueltas (17 fichas): el tercer trío no cabe entero arriba y baja entero
   // (antes se partía entre las dos baldas); las dos primeras sueltas rellenan arriba
   const sueltas = F('b2', 'o2', 'b7', 'o9', 'o12', 'r13', 'b13', 'J');
-  assert.deepEqual(colocarEnCasillas([...F('r1', 'k1', 'o1'), H, ...F('r10', 'k10', 'o10'), H, ...F('b11', 'k11', 'o11'), H, ...sueltas]), [
+  assert.deepEqual(colocarEnCasillas([...F('r1', 'k1', 'o1'), H, ...F('r10', 'k10', 'o10'), H, ...F('b11', 'k11', 'o11'), H, ...sueltas], 20), [
     ...F('r1', 'k1', 'o1'), _, ...F('r10', 'k10', 'o10'), _, ...sueltas.slice(0, 2),
     ...F('b11', 'k11', 'o11'), _, ...sueltas.slice(2),
   ]);
   // Sin huecos: se llena arriba primero
-  assert.deepEqual(colocarEnCasillas([1, 2, 3]), [1, 2, 3, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]);
-  // 24 fichas: 12 casillas por balda
-  const muchas = Array.from({ length: 24 }, (_x, k) => k);
+  assert.deepEqual(colocarEnCasillas([1, 2, 3]), [1, 2, 3, ...Array(21).fill(_)]);
+  // 28 fichas: 14 casillas por balda
+  const muchas = Array.from({ length: 28 }, (_x, k) => k);
   const c = colocarEnCasillas(muchas);
-  assert.equal(c.length, 24);
+  assert.equal(c.length, 28);
   assert.deepEqual(fichasEnCasillas(c), muchas);
 });
 
 test('casillas: mover, intercambiar, robar y crecer', () => {
   const _ = null;
-  const fila = (xs) => [...xs, ...Array(10 - xs.length).fill(null)];
+  const fila = (xs) => [...xs, ...Array(12 - xs.length).fill(null)];
   let c = [...fila([1, 2, 3]), ...fila([4])];
   // A una casilla vacía: se mueve
-  assert.deepEqual(moverEnCasillas(c, 1, 6), [_, 2, 3, _, _, _, 1, _, _, _, ...fila([4])]);
+  assert.deepEqual(moverEnCasillas(c, 1, 6), [_, 2, 3, _, _, _, 1, _, _, _, _, _, ...fila([4])]);
   // Encima de otra: se intercambian
-  assert.deepEqual(moverEnCasillas(c, 1, 10), [4, 2, 3, ...Array(7).fill(_), ...fila([1])]);
+  assert.deepEqual(moverEnCasillas(c, 1, 12), [4, 2, 3, ...Array(9).fill(_), ...fila([1])]);
   // La que sale del atril deja su casilla vacía; la robada va detrás de la última de arriba
   c = ajustarCasillas(c, [1, 3, 4, 9]);
   assert.deepEqual(c, [...fila([1, _, 3, 9]), ...fila([4])]);
-  // Atril lleno (20): la 21.ª hace crecer las dos baldas una casilla
-  const llena = Array.from({ length: 20 }, (_x, k) => k);
-  const c21 = ajustarCasillas(llena, [...llena, 50]);
-  assert.equal(c21.length, 22);
-  assert.equal(c21[10], 50);
-  // Y al volver a 20 o menos, se quita la casilla sobrante
-  assert.equal(ajustarCasillas(c21, llena.slice(0, 18)).length, 20);
+  // Atril lleno (24): la 25.ª hace crecer las dos baldas una casilla
+  const llena = Array.from({ length: 24 }, (_x, k) => k);
+  const c25 = ajustarCasillas(llena, [...llena, 50]);
+  assert.equal(c25.length, 26);
+  assert.equal(c25[12], 50);
+  // Y al volver a 24 o menos, se quita la casilla sobrante
+  assert.equal(ajustarCasillas(c25, llena.slice(0, 22)).length, 24);
+  // Una partida guardada con 10 por balda pasa a 12 sin mover las fichas de balda
+  const vieja = [1, 2, ...Array(8).fill(_), 3, ...Array(9).fill(_)];
+  assert.deepEqual(ajustarCasillas(vieja, [1, 2, 3]), [...fila([1, 2]), ...fila([3])]);
 });
 
 test('velocidad de los rivales: por defecto despacio (1,2 s por paso)', async () => {

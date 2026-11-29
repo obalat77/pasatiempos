@@ -315,9 +315,9 @@ export function limpiarHuecos(orden) {
 
 // ---------- Atril con casillas (v1.7) ----------
 // El atril es una lista de casillas: la balda de arriba y después la de abajo, con el mismo
-// número de casillas cada una (10 como mínimo). Cada casilla tiene una ficha o null (vacía).
+// número de casillas cada una (12 como mínimo; v1.8, antes 10). Cada casilla tiene una ficha o null (vacía).
 
-export const MIN_CASILLAS = 20;
+export const MIN_CASILLAS = 24;
 const porBaldaDe = (casillas) => casillas.length / 2;
 
 /**
@@ -376,7 +376,7 @@ const crecer = (c) => { const n = porBaldaDe(c); return [...c.slice(0, n), null,
  * Pone las casillas al día con las fichas del atril: quita las que ya no están y coloca las
  * nuevas (la robada, la que vuelve de la mesa) detrás de la última ficha de la balda de arriba;
  * si no cabe, de la de abajo; si no, en cualquier casilla vacía; si no, el atril crece.
- * Si sobran casillas al final de las dos baldas (más de 10 por balda), se quitan.
+ * Si sobran casillas al final de las dos baldas (más de 12 por balda), se quitan.
  */
 export function ajustarCasillas(casillas, atril) {
   const quedan = new Set(atril);
