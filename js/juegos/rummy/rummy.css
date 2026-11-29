@@ -56,15 +56,15 @@
 .jugador {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
   padding: 4px 10px 4px 4px;
   border-radius: 999px;
   color: var(--sobre-tapete);
 }
-.carita { flex: none; width: 2.5rem; height: 2.5rem; }   /* 40 px; 48 en horizontal */
+.carita { flex: none; width: 40px; height: 40px; }   /* en px: con texto Grande no crece (el texto necesita ese sitio) */
 .jugador-texto { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
-.jugador-nombre { font-size: 1.25rem; font-weight: 700; }
+.jugador-nombre { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jugador-linea { font-size: 1.125rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jugador.activo {
   background: var(--j-fondo);
@@ -74,6 +74,15 @@
 .jugador.activo .jugador-nombre { font-weight: 800; }
 .jugador.activo .jugador-linea { font-weight: 700; }
 .jugador.apurado { box-shadow: 0 0 0 4px var(--error); }   /* tiempo por turno: 10 s o menos */
+/* Anillo del tiempo por turno (v1.8): alrededor de la carita de quien juega; se vacía según se le
+   acaba el tiempo (baja de forma continua, sin saltos) y con 10 s o menos se pone rojo */
+.carita-marco { position: relative; flex: none; display: inline-flex; }
+.anillo { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; }
+.anillo[hidden] { display: none; }
+.anillo circle { fill: none; stroke-width: 4.5; }
+.anillo-fondo { stroke: currentColor; opacity: 0.18; }
+.anillo-resto { stroke: currentColor; stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.jugador.apurado .anillo-resto { stroke: var(--error); }
 
 .rummy-centro { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 
@@ -262,10 +271,10 @@
   .rummy-cabecera { grid-template-columns: auto minmax(0, 1fr) auto; }
   .rummy-cabecera .barra-centro { display: block; }
   .rummy-cabecera .jugadores { max-width: 50rem; margin: 0 auto; gap: 24px; }
-  .rummy-cabecera .jugador { flex-direction: column; gap: 3px; padding: 6px 14px; border-radius: 22px; }
+  .rummy-cabecera .jugador { flex-direction: column; gap: 5px; padding: 9px 14px 6px; border-radius: 22px; }
   .rummy-cabecera .jugador-texto { width: 100%; align-items: center; text-align: center; line-height: 1.15; }
   .rummy-cabecera .jugador-nombre, .rummy-cabecera .jugador-linea { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rummy-cabecera .carita { width: 2.25rem; height: 2.25rem; }   /* 36 px */
+  .rummy-cabecera .carita { width: 36px; height: 36px; }
   .rummy-abajo { flex-direction: row; align-items: stretch; justify-content: center; gap: 16px; }
   .zona-atril { align-self: auto; flex: none; }
   /* Ancho fijo: no se estiran con lo que sobre (en pantallas más anchas, el atril y los botones van centrados) */

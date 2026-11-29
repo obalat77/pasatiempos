@@ -17,6 +17,12 @@ export const FICHAS_INICIALES = 14;
 export const TIEMPO_POR_TURNO = Object.freeze({ no: 0, '2min': 120, '1min': 60, '30s': 30 });
 export const segundosPorTurno = (valor) => TIEMPO_POR_TURNO[valor] ?? 0;
 
+/**
+ * Parte del tiempo por turno que le queda a quien juega (v1.8: el anillo de su carita), de 1
+ * (entero) a 0 (agotado). Sin límite, null.
+ */
+export const fraccionRestante = (limite, usados) => (limite ? Math.min(1, Math.max(0, 1 - usados / limite)) : null);
+
 /** Ajuste «Velocidad de los rivales» (v1.7) → milisegundos por paso. Valores desconocidos: despacio. */
 export const PASO_RIVALES = Object.freeze({ normal: 600, despacio: 1200, muyDespacio: 2000 });
 export const pasoRivales = (valor) => PASO_RIVALES[valor] ?? PASO_RIVALES.despacio;

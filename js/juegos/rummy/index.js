@@ -63,7 +63,7 @@ class PartidaRummy {
     this.ctx = ctx;
     this.contenedor = contenedor;
     this.reloj = new Reloj(0, () => this.pintarReloj());
-    this.relojTurno = null;       // cuenta atrás de tu turno, si hay «Tiempo por turno»
+    this.relojTurno = null;       // cuenta atrás del turno de quien juega, si hay «Tiempo por turno» (v1.8: también los rivales)
     this.vivo = true;
     this.sel = null;              // id de la ficha elegida
     this.nuevas = new Set();      // fichas que han puesto los rivales en esta ronda (resaltadas)
@@ -279,22 +279,36 @@ class PartidaRummy {
       const fichas = n === 1 ? '1 ficha' : `${n} fichas`;
       let linea = fichas;
       let nombre = x.nombre;
+      const fraccion = activo && this.relojTurno ? R.fraccionRestante(this.limiteTurno, this.relojTurno.segundos()) : null;
       if (activo && j === 0) {
         // Tras la jugada del último rival hay un momento en que el turno ya es tuyo pero aún no puedes tocar
         linea = this.miTurno ? 'tu turno' : 'te toca…';
         // El tiempo por turno, junto a «Tú» (en la línea de abajo no cabe en vertical)
-        if (this.miTurno && restante !== null) nombre = `Tú · ${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`;
+        if (this.miTurno && restante !== null) nombre = `Tú\u202F·\u202F${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`;   // espacios estrechos: en vertical con texto Grande, justo cabe
       } else if (activo && this.animando) {
         linea = this.textoRival || 'pensando…';
       }
       const el = this.jugadoresEl[j];
       el.classList.toggle('activo', activo);
-      el.classList.toggle('apurado', activo && j === 0 && !!this.miTurno && restante !== null && restante <= 10);
-      if (!el.firstChild) el.append(carita(x.nombre), h('span', { class: 'jugador-texto' }));
+      el.classList.toggle('apurado', activo && restante !== null && restante <= 10);
+      if (!el.firstChild) el.append(this.caritaConAnillo(x.nombre), h('span', { class: 'jugador-texto' }));
+      // Anillo del tiempo por turno (v1.8): se vacía según se acaba; sin límite, no se ve
+      const anillo = el.querySelector('.anillo');
+      anillo.toggleAttribute('hidden', fraccion === null);   // en un SVG, .hidden no quita el atributo
+      if (fraccion !== null) anillo.lastChild.style.strokeDashoffset = String(100 * (1 - fraccion));
       el.lastChild.replaceChildren(
         h('span', { class: 'jugador-nombre' }, nombre),
         h('span', { class: 'jugador-linea' }, linea));
     });
+  }
+
+  /** Carita con el anillo del tiempo por turno alrededor (oculto mientras no juega). */
+  caritaConAnillo(nombre) {
+    const plantilla = document.createElement('template');
+    plantilla.innerHTML = '<svg class="anillo" aria-hidden="true" focusable="false" viewBox="0 0 52 52" hidden>'
+      + '<circle class="anillo-fondo" cx="26" cy="26" r="24.5" pathLength="100"/>'
+      + '<circle class="anillo-resto" cx="26" cy="26" r="24.5" pathLength="100"/></svg>';
+    return h('span', { class: 'carita-marco' }, carita(nombre), plantilla.content.firstElementChild);
   }
 
   pintar() {
@@ -825,6 +839,7 @@ class PartidaRummy {
       } catch (error) {
         // Si algo falla al pensar, el rival roba para que la partida siga.
         console.error(error);
+        this.pararTiempoTurno();
         this.animando = false;
         this.vistaMesa = null;
         if (this.p.turno !== 0 && !this.p.terminada) R.robar(this.p, this.p.turno);
@@ -840,6 +855,7 @@ class PartidaRummy {
     const yo = p.jugadores[j];
     this.animando = true;
     this.textoRival = 'pensando…';
+    this.iniciarTiempoTurno();   // v1.8: su anillo del tiempo por turno (solo se ve; siempre termina su jugada)
     if (!this.mensaje?.fijo) this.mensaje = null;
     // Las fichas que han puesto los rivales anteriores de esta ronda siguen teñidas;
     // el marco es solo para la jugada de este rival
@@ -906,6 +922,7 @@ class PartidaRummy {
       R.robar(p, j);   // con el montón vacío, pasa
       this.textoRival = null;
     }
+    this.pararTiempoTurno();
     this.animando = false;
     this.pintar();
     await this.guardar();
@@ -922,7 +939,7 @@ class PartidaRummy {
   visibilidad() {
     if (this.p?.terminada) return;
     if (document.visibilityState === 'hidden') { this.reloj.parar(); this.relojTurno?.parar(); this.guardar(); }
-    else { this.reloj.arrancar(); if (this.esMiTurno()) this.relojTurno?.arrancar(); }
+    else { this.reloj.arrancar(); this.relojTurno?.arrancar(); }
   }
 
   // ---------- Guardar y terminar ----------

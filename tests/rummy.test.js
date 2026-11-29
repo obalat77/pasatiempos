@@ -396,6 +396,14 @@ test('vuelo de fichas (v1.8): transformación de origen a destino y recta centra
   assert.equal(seMueve(hasta, { ...hasta, top: 260 }), true);
 });
 
+test('anillo del tiempo por turno (v1.8): de entero a agotado, y nada sin límite', async () => {
+  const { fraccionRestante } = await import('../js/juegos/rummy/reglas.js');
+  assert.equal(fraccionRestante(30, 0), 1);
+  assert.equal(fraccionRestante(30, 15), 0.5);
+  assert.equal(fraccionRestante(30, 45), 0);
+  assert.equal(fraccionRestante(0, 10), null);
+});
+
 test('jugada de un rival (v1.8): las combinaciones se quedan en su sitio', async () => {
   const { mantenerOrden } = await import('../js/juegos/rummy/reglas.js');
   const A = [1, 2, 3], B = [10, 11, 12], C = [20, 21, 22];
