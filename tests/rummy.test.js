@@ -418,3 +418,20 @@ test('jugada de un rival (v1.8): las combinaciones se quedan en su sitio', async
   // Mesa vacía
   assert.deepEqual(mantenerOrden([], [A, B]), [A, B]);
 });
+
+test('los rivales no reorganizan la mesa si no hace falta (v1.8)', async () => {
+  const { sinReorganizar, decidir } = await import('../js/juegos/rummy/ia.js');
+  const mesa = [F('r1', 'r2', 'r3'), F('b5', 'k5', 'o5')];
+  const sub = (a, b) => a.every((x) => b.includes(x));
+  // Alargar una escalera, completar una serie y formar una combinación nueva: sin tocar nada más
+  const r = sinReorganizar(mesa, F('r4', 'r5', 'b9', 'b10', 'b11'));
+  assert.ok(r, 'cabe sin reorganizar');
+  for (const c of mesa) assert.ok(r.some((x) => sub(c, x)), 'cada combinación de antes sigue entera');
+  assert.equal(r.flat().length, 6 + 5);
+  // Si para colocarla hay que partir una escalera, no se puede sin reorganizar
+  assert.equal(sinReorganizar([F('k4', 'k5', 'k6', 'k7', 'k8')], F('b6', 'o6')), null);
+  // Y en una jugada real del rival, las combinaciones de la mesa siguen enteras
+  const j = decidir({ mesa, atril: F('r4', 'b9', 'b10', 'b11', 'k13'), bajado: true, nivel: 'intermedio', escala: 0.2 });
+  assert.equal(j.tipo, 'jugar');
+  for (const c of mesa) assert.ok(j.mesa.some((x) => sub(c, x)), 'no ha deshecho ninguna combinación');
+});

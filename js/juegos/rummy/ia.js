@@ -1,7 +1,7 @@
 // Inteligencia de los rivales del Rummy (ESPECIFICACION.md §5.5).
 // Se ejecuta en un Web Worker (worker.js) para no bloquear la pantalla; aquí no hay DOM.
 import { buscar } from './buscador.js';
-import { esComodin, motivoTurnoNoValido } from './reglas.js';
+import { esComodin, motivoTurnoNoValido, analizar } from './reglas.js';
 
 export const NIVELES = {
   principiante: { limiteMs: 300 },
@@ -59,9 +59,98 @@ export function decidir({ mesa, atril, bajado, nivel = 'intermedio', otros = [],
     }
   }
 
+  // v1.8: si las mismas fichas caben sin deshacer nada de la mesa (alargando combinaciones o con
+  // combinaciones nuevas), se juega así; si hace falta reorganizar, se deshace lo mínimo (una, dos
+  // o tres combinaciones) en vez de rehacer toda la mesa
+  if (jugada && bajado) {
+    const sencilla = sinReorganizar(mesa, jugada.puestas, Math.max(10, 200 * escala))
+      || reorganizarPoco(mesa, jugada.puestas, Math.max(20, 400 * escala));
+    if (sencilla) jugada = { ...jugada, mesa: sencilla };
+  }
+
   // Seguridad: nunca devolver una jugada que no cumpla las reglas
   if (jugada && motivoTurnoNoValido({ mesaAntes: mesa, atrilAntes: atril, mesa: jugada.mesa, atril: jugada.atril, bajado })) {
     jugada = null;
   }
   return jugada || { tipo: 'robar' };
+}
+
+/**
+ * Coloca todas las fichas `sueltas` sin tocar las combinaciones `fijas` más que para añadirles
+ * fichas (alargar una escalera, completar una serie de 4); lo que no se pueda añadir va en
+ * combinaciones nuevas. Prueba dos órdenes (primero añadir y luego formar, y al revés).
+ * Devuelve todas las combinaciones, o null si no se puede.
+ */
+function colocarSin(fijas, sueltas, limiteMs) {
+  const anadir = (combos, quedan) => {
+    for (let cambio = true; cambio;) {
+      cambio = false;
+      for (const id of [...quedan]) {
+        const c = combos.find((x) => analizar([...x, id]));
+        if (c) {
+          c.push(id);
+          quedan.splice(quedan.indexOf(id), 1);
+          cambio = true;
+        }
+      }
+    }
+  };
+  const formar = (combos, quedan) => {
+    if (!quedan.length) return;
+    const r = buscar({ obligatorias: [...quedan], opcionales: [], limiteMs: limiteMs / 2 });
+    if (!r.combinaciones) return;
+    combos.push(...r.combinaciones.map((c) => [...c]));
+    quedan.length = 0;
+  };
+  for (const orden of [[anadir, formar], [formar, anadir]]) {
+    const combos = fijas.map((c) => [...c]);
+    const quedan = [...sueltas];
+    for (const paso of orden) paso(combos, quedan);
+    if (!quedan.length && combos.every((c) => analizar(c))) return combos.map((c) => analizar(c).orden);
+  }
+  return null;
+}
+
+/**
+ * Coloca `puestas` (fichas del atril) sin deshacer ninguna combinación de la mesa (v1.8): cada
+ * combinación de antes se queda entera, como mucho con fichas añadidas, y lo demás va en
+ * combinaciones nuevas hechas solo con `puestas`. Devuelve la mesa nueva, o null si para
+ * colocarlas todas hace falta reorganizar.
+ */
+export function sinReorganizar(mesa, puestas, limiteMs = 200) {
+  return colocarSin(mesa, puestas, limiteMs);
+}
+
+/**
+ * Si hace falta reorganizar, lo mínimo (v1.8): deshace una sola combinación de la mesa (y, si no
+ * basta, dos, o tres) y vuelve a colocar sus fichas junto con `puestas`, sin tocar las demás más que para
+ * añadirles fichas. Devuelve la mesa nueva, o null si así no se consigue (entonces vale la
+ * reorganización completa del buscador). Se para al agotar `limiteMs`.
+ */
+export function reorganizarPoco(mesa, puestas, limiteMs = 300, ahora = () => Date.now()) {
+  const fin = ahora() + limiteMs;
+  const cada = Math.max(4, limiteMs / 40);
+  const probar = (quitar) => colocarSin(mesa.filter((_, k) => !quitar.includes(k)), [...quitar.flatMap((k) => mesa[k]), ...puestas], cada);
+  for (let a = 0; a < mesa.length; a++) {
+    if (ahora() > fin) return null;
+    const r = probar([a]);
+    if (r) return r;
+  }
+  for (let a = 0; a < mesa.length; a++) {
+    for (let b = a + 1; b < mesa.length; b++) {
+      if (ahora() > fin) return null;
+      const r = probar([a, b]);
+      if (r) return r;
+    }
+  }
+  for (let a = 0; a < mesa.length; a++) {
+    for (let b = a + 1; b < mesa.length; b++) {
+      for (let c = b + 1; c < mesa.length; c++) {
+        if (ahora() > fin) return null;
+        const r = probar([a, b, c]);
+        if (r) return r;
+      }
+    }
+  }
+  return null;
 }
