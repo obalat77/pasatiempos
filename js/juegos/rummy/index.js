@@ -511,7 +511,7 @@ class PartidaRummy {
    * Tamaños (v1.8). Las fichas del atril son como las del tapete: 62 px en horizontal y 52 en
    * vertical (lo que caben 12 por balda). El atril tiene siempre sitio para 24 fichas (12 por
    * balda) y su ancho no depende de nada más; con más fichas se ensancha (en horizontal, a costa
-   * de los botones, que conservan al menos 240 px) y, si no cabe, las fichas se hacen
+   * de lo que sobre, nunca de los botones, que tienen un ancho fijo) y, si no cabe, las fichas se hacen
    * más pequeñas. Mesa: fichas de ese mismo tamaño mientras quepan; si no, más pequeñas.
    */
   ajustarTamaños() {
@@ -519,8 +519,8 @@ class PartidaRummy {
     const horizontal = matchMedia('(orientation: landscape)').matches;
     const estilo = getComputedStyle(this.raiz);
     const interior = this.raiz.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
-    // En horizontal, a la derecha del atril, los botones (240 px como mínimo): por eso 62 px
-    const anchoMaximo = horizontal ? interior - 256 : interior;
+    // En horizontal, a la derecha del atril, los botones (de ancho fijo: unos 240 px): por eso 62 px
+    const anchoMaximo = horizontal ? interior - this.botones.offsetWidth - 16 : interior;
     const tamFicha = horizontal ? 62 : 52;
     // Cada balda: relleno 28 px, separación 6 px entre casillas
     const anchoBalda = (fa, { ancho, piezas }) => ancho * fa + (piezas - 1) * 6 + 28;

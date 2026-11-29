@@ -266,9 +266,10 @@
   .rummy-cabecera .jugador-texto { width: 100%; align-items: center; text-align: center; line-height: 1.15; }
   .rummy-cabecera .jugador-nombre, .rummy-cabecera .jugador-linea { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rummy-cabecera .carita { width: 2.25rem; height: 2.25rem; }   /* 36 px */
-  .rummy-abajo { flex-direction: row; align-items: stretch; gap: 16px; }
+  .rummy-abajo { flex-direction: row; align-items: stretch; justify-content: center; gap: 16px; }
   .zona-atril { align-self: auto; flex: none; }
-  .rummy-botones { flex: 1; min-width: 240px; }
+  /* Ancho fijo: no se estiran con lo que sobre (en pantallas más anchas, el atril y los botones van centrados) */
+  .rummy-botones { flex: none; grid-template-columns: auto 128px; }
   .rummy-botones .robar-sep { display: none; }
   .rummy-botones .robar-quedan { flex-basis: 100%; }
 }
