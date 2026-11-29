@@ -214,9 +214,9 @@
   flex-direction: column;
 }
 /* Casillas del atril (v1.7): cada ficha se queda donde la pones. Las vacías se insinúan apenas. */
-.casilla { flex: none; width: var(--fa-ancho); height: calc(var(--fa-ancho) * 1.375); display: flex; align-items: flex-end; border-radius: calc(var(--fa-ancho) * 0.16); }
-.casilla:empty { background: var(--balda); opacity: 0.35; }
-.casilla.apuntada { outline: 3px dashed var(--sobre-tapete); outline-offset: 1px; opacity: 1; }
+.casilla-atril { flex: none; width: var(--fa-ancho); height: calc(var(--fa-ancho) * 1.375); display: flex; align-items: flex-end; border-radius: calc(var(--fa-ancho) * 0.16); }
+.casilla-atril:empty { background: var(--balda); opacity: 0.35; }
+.casilla-atril.apuntada { outline: 3px dashed var(--sobre-tapete); outline-offset: 1px; opacity: 1; }
 .balda {
   display: flex;
   gap: 6px;

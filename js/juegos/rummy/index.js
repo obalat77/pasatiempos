@@ -269,7 +269,7 @@ class PartidaRummy {
     this.casillas = R.ajustarCasillas(this.casillas, mio);
     const porBalda = this.casillas.length / 2;
     this.medidaBaldas = [{ ancho: porBalda, piezas: porBalda }];
-    const casilla = (id, k) => h('div', { class: 'casilla', dataset: { destino: `casilla:${k}` } },
+    const casilla = (id, k) => h('div', { class: 'casilla-atril', dataset: { destino: `casilla:${k}` } },
       id === null ? null : this.ficha(id, { movible: true, elegida: this.sel === id, nueva: this.ultimaRobada === id }));
     this.atrilEl.replaceChildren(
       h('div', { class: 'balda' }, this.casillas.slice(0, porBalda).map((id, k) => casilla(id, k))),
@@ -584,7 +584,7 @@ class PartidaRummy {
 
   /** Contorno en el destino al que apunta la ficha que arrastras (combinaciones, «Nueva» y casillas). */
   apuntar(el) {
-    const marcable = el && (el.closest('.mesa') || el.classList.contains('casilla')) ? el : null;
+    const marcable = el && (el.closest('.mesa') || el.classList.contains('casilla-atril')) ? el : null;
     if (this.apuntado === marcable) return;
     this.apuntado?.classList.remove('apuntada');
     marcable?.classList.add('apuntada');
