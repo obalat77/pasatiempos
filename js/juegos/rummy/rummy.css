@@ -33,22 +33,18 @@
    en el centro, la pastilla de turno; el cronómetro, en blanco */
 .rummy-cabecera { color: var(--sobre-tapete); }
 .rummy-cabecera .barra-sub { font-size: 1.25rem; }
-.boton-deshacer {
-  min-height: 3.5rem;
-  padding: 0 1.25rem;
+.boton-deshacer {           /* v1.8: redondo y solo con el icono, como el «?» */
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
   border: 0;
-  border-radius: 1.625rem;
-  background: var(--superficie);
-  color: var(--texto);
-  font-size: 1.1875rem;
-  font-weight: 700;
-  line-height: 1.1;            /* si no cabe, «Deshacer / jugada» en dos líneas sin crecer */
-  text-align: left;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
 }
-.boton-deshacer svg { flex: none; width: 24px; height: 24px; }
+.boton-deshacer svg { width: 1.75rem; height: 1.75rem; }
 .boton-deshacer:disabled { opacity: 0.45; }
 
 /* ---------- Jugadores ---------- */
@@ -56,7 +52,7 @@
    el orden en que se juega. Cada tarjeta: carita, nombre y una línea (sus fichas o, mientras
    juega, lo que hace), de alto fijo para que el tapete no cambie de tamaño. La de quien juega
    se ilumina en el color del Rummy; así se ve de quién es el turno (ya no hay pastilla en la barra). */
-.jugadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.jugadores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .jugador {
   display: flex;
   align-items: center;
@@ -87,8 +83,9 @@
   min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 12px;               /* v1.8: sin marco: la mesa es el propio fondo. 12 px: lo que sobresale
-                                  el marco amarillo de una combinación (relleno 4 + separación 4 + 3) */
+  padding: 24px 12px 12px;     /* v1.8: sin marco: la mesa es el propio fondo. 12 px: lo que sobresale
+                                  el marco amarillo de una combinación (relleno 4 + separación 4 + 3);
+                                  arriba, 24, para que la primera fila no quede pegada a los jugadores */
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -255,8 +252,8 @@
      de la derecha; cada tarjeta, con la carita arriba y el nombre y la línea debajo */
   .rummy-cabecera { grid-template-columns: auto minmax(0, 1fr) auto; }
   .rummy-cabecera .barra-centro { display: block; }
-  .rummy-cabecera .jugadores { max-width: 40rem; margin: 0 auto; gap: 8px; }
-  .rummy-cabecera .jugador { flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 20px; }
+  .rummy-cabecera .jugadores { max-width: 50rem; margin: 0 auto; gap: 24px; }
+  .rummy-cabecera .jugador { flex-direction: column; gap: 3px; padding: 6px 14px; border-radius: 22px; }
   .rummy-cabecera .jugador-texto { width: 100%; align-items: center; text-align: center; line-height: 1.15; }
   .rummy-cabecera .jugador-nombre, .rummy-cabecera .jugador-linea { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rummy-cabecera .carita { width: 2.25rem; height: 2.25rem; }   /* 36 px */
@@ -268,11 +265,4 @@
   .rummy-botones .solo-horizontal { display: inline; }
   .rummy-botones .robar-sep { display: none; }
   .rummy-botones .robar-quedan { flex-basis: 100%; }
-}
-
-/* Vertical con texto Grande (v1.7): «Deshacer jugada» sin icono (sigue con su texto) para que
-   quepa la barra con «Ayuda». */
-@media (orientation: portrait) {
-  html[data-texto="grande"] .rummy .boton-deshacer { padding: 0 0.875rem; }
-  html[data-texto="grande"] .rummy .boton-deshacer svg { display: none; }
 }

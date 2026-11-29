@@ -161,8 +161,10 @@ class PartidaRummy {
       hidden: !this.mostrarReloj });
     // v1.8: sobre el tapete y sin título a la vista («Rummy» queda solo para el lector de
     // pantalla); de quién es el turno se ve en la fila de jugadores, no en la barra
-    this.deshacerBtn = h('button', { type: 'button', class: 'boton-deshacer', on: { click: () => this.deshacer() } },
-      icono('deshacer'), 'Deshacer jugada');
+    // v1.8: solo el icono, como el «?» (a petición del usuario, para dejar sitio a los jugadores);
+    // para el lector de pantalla sigue llamándose «Deshacer jugada»
+    this.deshacerBtn = h('button', { type: 'button', class: 'boton-deshacer', 'aria-label': 'Deshacer jugada',
+      title: 'Deshacer jugada', on: { click: () => this.deshacer() } }, icono('deshacer', 2.4));
     const cabecera = barraJuego({
       alInicio: () => this.ctx.navegar(''), titulo: h('h1', { class: 'solo-lectores' }, 'Rummy'),
       derecha: [this.tiempoEl, this.deshacerBtn,
