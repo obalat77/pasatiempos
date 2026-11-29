@@ -321,22 +321,52 @@ export const MIN_CASILLAS = 20;
 const porBaldaDe = (casillas) => casillas.length / 2;
 
 /**
- * Coloca un orden (con huecos) en casillas: la balda de arriba se llena primero; si una
- * combinación no cabe entera, pasa abajo (se corta por un hueco). Cada hueco, una casilla vacía.
+ * Coloca un orden (con huecos) en casillas sin partir ninguna combinación: las combinaciones
+ * llenan la balda de arriba y, la que no cabe entera, pasa abajo (con una casilla vacía entre
+ * una y otra). Las fichas sueltas (lo que va detrás del último hueco) van abajo; si no caben,
+ * las primeras rellenan el final de la balda de arriba. Sin combinaciones, se llena arriba
+ * primero. Solo si así no cabe todo, las baldas crecen una casilla.
  */
 export function colocarEnCasillas(orden, minimo = MIN_CASILLAS) {
   const lista = limpiarHuecos(orden);
-  let porBalda = Math.max(minimo / 2, Math.ceil(lista.length / 2));
-  let corte = -1;
-  lista.forEach((x, i) => {
-    if (x === HUECO && i <= porBalda && lista.length - i - 1 <= porBalda) corte = i;
-  });
-  const [arriba, abajo] = corte >= 0
-    ? [lista.slice(0, corte), lista.slice(corte + 1)]
-    : [lista.slice(0, porBalda), lista.slice(porBalda)];
-  const filas = [limpiarHuecos(arriba), limpiarHuecos(abajo)];
-  porBalda = Math.max(porBalda, ...filas.map((f) => f.length));
-  return filas.flatMap((f) => [...f.map((x) => (x === HUECO ? null : x)), ...Array(porBalda - f.length).fill(null)]);
+  const tramos = [[]];
+  for (const x of lista) {
+    if (x === HUECO) tramos.push([]);
+    else tramos.at(-1).push(x);
+  }
+  // Lo último es el resto (fichas sueltas), salvo que sea una combinación
+  const sueltas = tramos.length === 1 || !esValida(tramos.at(-1)) ? tramos.pop() : [];
+  for (let n = Math.max(minimo / 2, Math.ceil(lista.length / 2)); ; n++) {
+    const filas = repartirEnFilas(tramos, sueltas, n);
+    if (filas) return filas.flatMap((f) => [...f, ...Array(n - f.length).fill(null)]);
+  }
+}
+
+/** Reparte combinaciones y sueltas en dos filas de `n` casillas (null = vacía), o null si no cabe. */
+function repartirEnFilas(combos, sueltas, n) {
+  const filas = [[], []];
+  const libre = (fila) => n - fila.length - (fila.length ? 1 : 0);   // lo que cabe detrás, tras una vacía
+  const poner = (fila, xs) => {
+    if (!xs.length) return;
+    if (fila.length) fila.push(null);
+    fila.push(...xs);
+  };
+  let f = 0;
+  for (const c of combos) {
+    while (f < 2 && c.length > libre(filas[f])) f++;
+    if (f === 2) return null;
+    poner(filas[f], c);
+  }
+  if (!combos.length) {   // solo sueltas: arriba primero
+    if (sueltas.length > 2 * n) return null;
+    return [sueltas.slice(0, n), sueltas.slice(n)];
+  }
+  const abajo = Math.min(sueltas.length, Math.max(0, libre(filas[1])));
+  const arriba = sueltas.length - abajo;
+  if (arriba > 0 && arriba > libre(filas[0])) return null;
+  poner(filas[0], sueltas.slice(0, arriba));
+  poner(filas[1], sueltas.slice(arriba));
+  return filas;
 }
 
 /** Una casilla más al final de cada balda. */

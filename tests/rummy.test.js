@@ -297,6 +297,13 @@ test('limpiar huecos y colocar el atril en casillas sin partir combinaciones', (
     1, 2, 3, _, 4, 5, 6, _, _, _,
     7, 8, 9, _, 10, 11, 12, 13, 14, _,
   ]);
+  // Tres tríos y 8 sueltas (17 fichas): el tercer trío no cabe entero arriba y baja entero
+  // (antes se partía entre las dos baldas); las dos primeras sueltas rellenan arriba
+  const sueltas = F('b2', 'o2', 'b7', 'o9', 'o12', 'r13', 'b13', 'J');
+  assert.deepEqual(colocarEnCasillas([...F('r1', 'k1', 'o1'), H, ...F('r10', 'k10', 'o10'), H, ...F('b11', 'k11', 'o11'), H, ...sueltas]), [
+    ...F('r1', 'k1', 'o1'), _, ...F('r10', 'k10', 'o10'), _, ...sueltas.slice(0, 2),
+    ...F('b11', 'k11', 'o11'), _, ...sueltas.slice(2),
+  ]);
   // Sin huecos: se llena arriba primero
   assert.deepEqual(colocarEnCasillas([1, 2, 3]), [1, 2, 3, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _]);
   // 24 fichas: 12 casillas por balda
