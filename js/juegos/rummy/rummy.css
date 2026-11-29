@@ -73,16 +73,17 @@
 }
 .jugador.activo .jugador-nombre { font-weight: 800; }
 .jugador.activo .jugador-linea { font-weight: 700; }
-.jugador.apurado { box-shadow: 0 0 0 4px var(--error); }   /* tiempo por turno: 10 s o menos */
-/* Anillo del tiempo por turno (v1.8): alrededor de la carita de quien juega; se vacía según se le
-   acaba el tiempo (baja de forma continua, sin saltos) y con 10 s o menos se pone rojo */
-.carita-marco { position: relative; flex: none; display: inline-flex; }
-.anillo { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); transform: rotate(-90deg); pointer-events: none; }
-.anillo[hidden] { display: none; }
-.anillo circle { fill: none; stroke-width: 4.5; }
-.anillo-fondo { stroke: currentColor; opacity: 0.18; }
-.anillo-resto { stroke: currentColor; stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
-.jugador.apurado .anillo-resto { stroke: var(--error); }
+/* Tiempo por turno (v1.8): el contorno de la tarjeta de quien juega se va consumiendo según se le
+   acaba el tiempo (de forma continua, sin saltos), en amarillo vivo; con 10 s o menos, en rojo.
+   Sustituye al borde fijo de la tarjeta. Sin límite de tiempo, el borde fijo de siempre. */
+.jugador { position: relative; }
+.borde-tiempo { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; display: none; }
+.jugador.activo.con-tiempo { box-shadow: none; }
+.jugador.activo.con-tiempo .borde-tiempo { display: block; }
+.borde-tiempo path { fill: none; stroke-width: 6; }
+.borde-pista { stroke: var(--j-texto); opacity: 0.35; }
+.borde-resto { stroke: var(--resalte-rival); stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
+.jugador.apurado .borde-resto { stroke: var(--error); }
 
 .rummy-centro { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
 
@@ -228,7 +229,11 @@
   font-size: 1.125rem;
   font-weight: 700;
 }
-.rummy-botones button { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; white-space: pre-wrap; }
+.rummy-botones button { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; white-space: pre-wrap; }
+/* Botón único (v1.8): «Robar ficha» / «Terminar turno» a 22 px y, justo debajo, «quedan 23» */
+.rummy-botones .robar, .rummy-botones .terminar { font-size: 1.375rem; gap: 2px 0; }
+.rummy-botones .robar-sep { display: none; }
+.rummy-botones .robar-quedan { flex-basis: 100%; font-size: 1.125rem; font-weight: 600; }
 /* «Ordenar» con un ejemplo (v1.8): tres fichas pequeñas (7 7 7 de colores, o 7 8 9) y la palabra */
 .rummy-botones .ordenar { gap: 4px 10px; }
 .muestra { display: inline-flex; gap: 3px; }
@@ -279,6 +284,7 @@
   .zona-atril { align-self: auto; flex: none; }
   /* Ancho fijo: no se estiran con lo que sobre (en pantallas más anchas, el atril y los botones van centrados) */
   .rummy-botones { flex: none; grid-template-columns: auto 128px; }
-  .rummy-botones .robar-sep { display: none; }
-  .rummy-botones .robar-quedan { flex-basis: 100%; }
+  /* Fichitas de «Ordenar» más grandes: el botón es alto (en px, para que no crezcan con texto Grande) */
+  .rummy-botones .mini { width: 30px; height: 40px; font-size: 22px; }
+  .rummy-botones .ordenar { padding: 4px 6px; }
 }

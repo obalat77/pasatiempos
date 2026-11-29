@@ -291,24 +291,37 @@ class PartidaRummy {
       const el = this.jugadoresEl[j];
       el.classList.toggle('activo', activo);
       el.classList.toggle('apurado', activo && restante !== null && restante <= 10);
-      if (!el.firstChild) el.append(this.caritaConAnillo(x.nombre), h('span', { class: 'jugador-texto' }));
-      // Anillo del tiempo por turno (v1.8): se vacía según se acaba; sin límite, no se ve
-      const anillo = el.querySelector('.anillo');
-      anillo.toggleAttribute('hidden', fraccion === null);   // en un SVG, .hidden no quita el atributo
-      if (fraccion !== null) anillo.lastChild.style.strokeDashoffset = String(100 * (1 - fraccion));
-      el.lastChild.replaceChildren(
+      if (!el.firstChild) el.append(carita(x.nombre), h('span', { class: 'jugador-texto' }), this.bordeTiempo());
+      // Tiempo por turno (v1.8): el contorno de la tarjeta se va consumiendo; sin límite, no se ve
+      el.classList.toggle('con-tiempo', fraccion !== null);
+      if (fraccion !== null) this.pintarBorde(el, fraccion);
+      el.querySelector('.jugador-texto').replaceChildren(
         h('span', { class: 'jugador-nombre' }, nombre),
         h('span', { class: 'jugador-linea' }, linea));
     });
   }
 
-  /** Carita con el anillo del tiempo por turno alrededor (oculto mientras no juega). */
-  caritaConAnillo(nombre) {
+  /** Contorno de la tarjeta que se consume con el tiempo por turno (v1.8): una pista tenue y lo que queda. */
+  bordeTiempo() {
     const plantilla = document.createElement('template');
-    plantilla.innerHTML = '<svg class="anillo" aria-hidden="true" focusable="false" viewBox="0 0 52 52" hidden>'
-      + '<circle class="anillo-fondo" cx="26" cy="26" r="24.5" pathLength="100"/>'
-      + '<circle class="anillo-resto" cx="26" cy="26" r="24.5" pathLength="100"/></svg>';
-    return h('span', { class: 'carita-marco' }, carita(nombre), plantilla.content.firstElementChild);
+    plantilla.innerHTML = '<svg class="borde-tiempo" aria-hidden="true" focusable="false">'
+      + '<path class="borde-pista" pathLength="100"/><path class="borde-resto" pathLength="100"/></svg>';
+    return plantilla.content.firstElementChild;
+  }
+
+  /**
+   * Dibuja el contorno de la tarjeta `el` (del tamaño que tenga) empezando arriba en el centro y
+   * en el sentido de las agujas del reloj, y deja a la vista la parte `fraccion` que queda.
+   */
+  pintarBorde(el, fraccion) {
+    const w = el.offsetWidth;
+    const alto = el.offsetHeight;
+    const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, alto / 2, w / 2);
+    const d = `M${w / 2} 0H${w - r}A${r} ${r} 0 0 1 ${w} ${r}V${alto - r}A${r} ${r} 0 0 1 ${w - r} ${alto}`
+      + `H${r}A${r} ${r} 0 0 1 0 ${alto - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
+    const svg = el.querySelector('.borde-tiempo');
+    for (const camino of svg.children) camino.setAttribute('d', d);
+    svg.lastChild.style.strokeDashoffset = String(100 * (1 - fraccion));
   }
 
   pintar() {
@@ -378,8 +391,8 @@ class PartidaRummy {
     this.accionBtn.className = accion === 'terminar' ? 'terminar' : 'robar';
     this.accionBtn.replaceChildren(...(accion === 'terminar' ? ['Terminar turno']
       : accion === 'robar'
-        // En horizontal, en dos líneas: «Robar ficha» y debajo «quedan 23» (sin el punto)
-        ? ['Robar ficha', h('span', { class: 'robar-sep' }, '\u00A0·\u00A0'),
+        // En dos líneas juntas: «Robar ficha» (grande) y debajo «quedan 23» (sin el punto)
+        ? [h('span', { class: 'robar-titulo' }, 'Robar ficha'), h('span', { class: 'robar-sep' }, '\u00A0·\u00A0'),
           h('span', { class: 'robar-quedan' }, `quedan\u00A0${numero(p.pozo.length)}`)]
         : ['Pasar turno']));
     this.accionBtn.setAttribute('aria-label', accion === 'robar' ? `Robar ficha, quedan ${numero(p.pozo.length)}`
