@@ -204,8 +204,9 @@
 .rummy-botones { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; }
 .rummy-botones .ordenar { grid-column: 1; padding: 4px 8px; }
 .rummy-botones .robar, .rummy-botones .terminar { grid-column: 2; grid-row: 1 / span 2; }
+/* En vertical, el grupo centrado bajo el atril y el botón único con un ancho fijo (no todo lo que sobra) */
 @media (orientation: portrait) {
-  .rummy-botones .robar, .rummy-botones .terminar { font-size: 1.375rem; }   /* 22 px: en vertical es un botón muy ancho */
+  .rummy-botones { grid-template-columns: auto 14rem; justify-content: center; }
 }
 .rummy-botones button {
   min-height: 3.5rem;
