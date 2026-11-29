@@ -1,6 +1,6 @@
-// Rummy — caritas de los rivales (v1.8, ESPECIFICACION.md §3.2 y §5.5). Dibujos sencillos y
+// Rummy — caritas de los jugadores (v1.8, ESPECIFICACION.md §3.2 y §5.5). Dibujos sencillos y
 // propios (no emojis), con colores fijos iguales en los dos temas. Son decorativas: el nombre
-// del rival va siempre escrito al lado.
+// de cada jugador va siempre escrito al lado.
 
 const PIEL = '#F1C7A1';
 const TRAZO = '#3A2A20';      // ojos, boca, contorno de gafas
@@ -11,6 +11,13 @@ const ojosYBoca = (y = 25) => `
   <path d="M18.5 ${y + 7}c1.6 2.2 3.4 3.2 5.5 3.2s3.9-1 5.5-3.2" fill="none" stroke="${TRAZO}" stroke-width="2" stroke-linecap="round"/>`;
 
 const CARITAS = {
+  // Tú: pelo castaño claro ondulado, fondo amarillo
+  Tú: `
+  <circle cx="24" cy="24" r="24" fill="#FBE3A6"/>
+  <path d="M11 30c-2.5-9 1-18 7-20.5 2.5-2 9.5-2 12 0 6 2.5 9.5 11.5 7 20.5-1-3-2-5-3.5-6.5H14.5C13 25 12 27 11 30z" fill="#B07A4A"/>
+  <ellipse cx="24" cy="26.5" rx="11.5" ry="12.5" fill="${PIEL}"/>
+  <path d="M12.5 23c1-4 3-6.5 5-7.5 1.5 1.5 3.5 2 5 1.5 2 1.5 5 1.5 7-.5 2.5 1.5 4.5 3.5 6 6.5-3-1.5-5-1.5-7-.5-2-1.5-4.5-2-6.5-1-2.5-1-6-.5-9.5 1.5z" fill="#B07A4A"/>
+  ${ojosYBoca(26)}`,
   // Lola: melena castaña con flequillo, fondo rosado
   Lola: `
   <circle cx="24" cy="24" r="24" fill="#F7D6D0"/>

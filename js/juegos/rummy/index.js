@@ -157,19 +157,19 @@ class PartidaRummy {
     this.limiteTurno = R.segundosPorTurno(ajustes.obtener('rummy.tiempoTurno'));
     this.tiempoEl = h('span', { class: 'barra-tiempo', role: 'timer', 'aria-label': 'Tiempo de juego',
       hidden: !this.mostrarReloj });
-    // De quién es el turno (y cuánto te queda), en el centro de la barra. v1.8: sobre el tapete,
-    // sin título a la vista («Rummy» queda solo para el lector de pantalla)
-    this.info = h('span', { class: 'rummy-info' });
+    // v1.8: sobre el tapete y sin título a la vista («Rummy» queda solo para el lector de
+    // pantalla); de quién es el turno se ve en la fila de jugadores, no en la barra
     this.deshacerBtn = h('button', { type: 'button', class: 'boton-deshacer', on: { click: () => this.deshacer() } },
       icono('deshacer'), 'Deshacer jugada');
     const cabecera = barraJuego({
-      alInicio: () => this.ctx.navegar(''), titulo: h('h1', { class: 'solo-lectores' }, 'Rummy'), subtitulo: this.info,
+      alInicio: () => this.ctx.navegar(''), titulo: h('h1', { class: 'solo-lectores' }, 'Rummy'),
       derecha: [this.tiempoEl, this.deshacerBtn,
         botonAyuda({ ayuda: AYUDA, clase: 'juego-rummy', alAbrir: () => { this.reloj.parar(); this.relojTurno?.parar(); }, alCerrar: () => this.visibilidad() })], clase: 'rummy-cabecera',
     });
 
-    // Lola, Paco y Carmen en una fila sobre el tapete (v1.8: también en horizontal)
-    this.rivalesEl = [1, 2, 3].map(() => h('div', { class: 'rival', 'aria-live': 'polite' }));
+    // Tú, Lola, Paco y Carmen en una fila sobre el tapete, en el orden en que se juega (v1.8).
+    // La tuya no avisa al lector de pantalla de cada segundo del tiempo por turno.
+    this.jugadoresEl = [0, 1, 2, 3].map((j) => h('div', { class: 'jugador', 'aria-live': j === 0 ? null : 'polite' }));
     this.mesaEl = h('section', { class: 'mesa', 'aria-label': 'Mesa' });
     // Con una ficha elegida, tocar el tapete junto a una combinación (a menos de una ficha) la pone ahí
     this.mesaEl.addEventListener('click', (e) => {
@@ -201,7 +201,7 @@ class PartidaRummy {
 
     this.raiz.replaceChildren(
       cabecera,
-      h('div', { class: 'rummy-centro' }, h('div', { class: 'rivales' }, ...this.rivalesEl), this.marcoMesa),
+      h('div', { class: 'rummy-centro' }, h('div', { class: 'jugadores' }, ...this.jugadoresEl), this.marcoMesa),
       h('div', { class: 'rummy-abajo' }, this.zonaAtril, this.botones));
 
     // Tocar cualquier cosa quita el aviso (sin repintar: el toque debe llegar a su sitio).
@@ -241,23 +241,37 @@ class PartidaRummy {
   }
 
   /**
-   * Tarjetas de Lola, Paco y Carmen (v1.8): carita, nombre y, debajo, sus fichas o, mientras
-   * juega, lo que está haciendo («pensando…», «pone 7 roja»). Dos líneas de alto fijo, para
-   * que el tapete no cambie de tamaño. Durante el reparto, las fichas que ya les han llegado.
+   * Fila de jugadores (v1.8): una tarjeta por jugador con su carita, su nombre («Tú» para ti) y,
+   * debajo, sus fichas. La de quien juega se ilumina: en la tuya, «tu turno» (y junto a «Tú», el
+   * tiempo que te queda si hay «Tiempo por turno»; contorno rojo con 10 s o menos); en la de un rival, lo
+   * que está haciendo («pensando…», «pone 7 roja»). Dos líneas de alto fijo, para que el tapete
+   * no cambie de tamaño. Durante el reparto, las fichas que ya le han llegado a cada uno.
    */
-  pintarRivales() {
+  pintarJugadores() {
+    if (!this.jugadoresEl) return;
     const { p } = this;
-    [1, 2, 3].forEach((j, k) => {
-      const x = p.jugadores[j];
+    const restante = this.restanteTurno();
+    p.jugadores.forEach((x, j) => {
       const n = this.reparto ? this.reparto[j] : x.atril.length;
       const activo = !p.terminada && p.turno === j;
-      const el = this.rivalesEl[k];
+      const fichas = n === 1 ? '1 ficha' : `${n} fichas`;
+      let linea = fichas;
+      let nombre = x.nombre;
+      if (activo && j === 0) {
+        // Tras la jugada del último rival hay un momento en que el turno ya es tuyo pero aún no puedes tocar
+        linea = this.miTurno ? 'tu turno' : 'te toca…';
+        // El tiempo por turno, junto a «Tú» (en la línea de abajo no cabe en vertical)
+        if (this.miTurno && restante !== null) nombre = `Tú · ${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`;
+      } else if (activo && this.animando) {
+        linea = this.textoRival || 'pensando…';
+      }
+      const el = this.jugadoresEl[j];
       el.classList.toggle('activo', activo);
-      const linea = activo && this.animando ? (this.textoRival || 'pensando…') : (n === 1 ? '1 ficha' : `${n} fichas`);
-      if (!el.firstChild) el.append(carita(x.nombre), h('span', { class: 'rival-texto' }));
+      el.classList.toggle('apurado', activo && j === 0 && !!this.miTurno && restante !== null && restante <= 10);
+      if (!el.firstChild) el.append(carita(x.nombre), h('span', { class: 'jugador-texto' }));
       el.lastChild.replaceChildren(
-        h('span', { class: 'rival-nombre' }, x.nombre),
-        h('span', { class: 'rival-linea' }, linea));
+        h('span', { class: 'jugador-nombre' }, nombre),
+        h('span', { class: 'jugador-linea' }, linea));
     });
   }
 
@@ -267,7 +281,7 @@ class PartidaRummy {
     const mesa = this.vistaMesa || (turnoMio ? this.mesaT : p.mesa);
     const antes = new Set((this.mesaAntes || []).flat());
     const puedoMoverMesa = turnoMio && p.jugadores[0].bajado;
-    this.pintarRivales();
+    this.pintarJugadores();
 
     // Mesa
     const combos = mesa.map((combo, k) => {
@@ -296,7 +310,6 @@ class PartidaRummy {
       ? h('button', { type: 'button', class: 'zona-nueva', dataset: { destino: 'nueva' }, on: { click: () => this.soltarEn('nueva') } }, 'Nueva combinación')
       : null;
     this.mesaEl.replaceChildren(...combos, ...(nueva ? [nueva] : []));
-    this.pintarCartel();
 
     // Atril (dos baldas)
     const mio = turnoMio ? this.atrilT : p.jugadores[0].atril;
@@ -404,7 +417,7 @@ class PartidaRummy {
   /** Un dorso viaja de `desde` (el montón) a la tarjeta del rival `j`. */
   dorsoAl(j, desde, duracion, { retraso = 0, alLlegar = null } = {}) {
     if (!this.conMovimiento()) { alLlegar?.(); return Promise.resolve(); }
-    const tarjeta = this.rivalesEl[j - 1];
+    const tarjeta = this.jugadoresEl[j];
     const destino = recta((tarjeta.querySelector('.carita') || tarjeta).getBoundingClientRect());
     // Sale del montón del tamaño de una ficha de la mesa y llega a la mitad, desvaneciéndose
     const fm = parseFloat(getComputedStyle(this.raiz).getPropertyValue('--fm-ancho')) || 48;
@@ -440,7 +453,7 @@ class PartidaRummy {
     const viajes = R.ordenReparto().map((j, i) => {
       const retraso = i * REPARTO_CADENCIA;
       if (j !== 0) {
-        return this.dorsoAl(j, monton, REPARTO_VUELO, { retraso, alLlegar: () => { this.reparto[j]++; this.pintarRivales(); } });
+        return this.dorsoAl(j, monton, REPARTO_VUELO, { retraso, alLlegar: () => { if (this.reparto) this.reparto[j]++; this.pintarJugadores(); } });
       }
       const id = mias[k++];
       const el = this.raiz.querySelector(`.ficha-r[data-f="${id}"]:not(.volando)`);
@@ -448,7 +461,11 @@ class PartidaRummy {
       const hasta = recta(el.getBoundingClientRect());
       return this.lanzar(el, id, centrada(monton, hasta), hasta, REPARTO_VUELO, {
         retraso, bocaAbajo: true,
-        alLlegar: (ahora) => ahora?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }),   // se da la vuelta
+        alLlegar: (ahora) => {
+          ahora?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });   // se da la vuelta
+          if (this.reparto) this.reparto[0]++;
+          this.pintarJugadores();
+        },
       });
     });
     await Promise.all(viajes);
@@ -528,20 +545,6 @@ class PartidaRummy {
     return Math.max(0, Math.ceil(this.limiteTurno - this.relojTurno.segundos()));
   }
 
-  /** De quién es el turno, en el centro de la barra (v1.7; antes, un cartel sobre el tapete). */
-  pintarCartel() {
-    if (!this.info) return;
-    const { p } = this;
-    const restante = this.restanteTurno();
-    // Tras la jugada del último rival hay un momento en que el turno ya es tuyo pero aún no puedes tocar.
-    const mio = p.turno === 0 && !!this.miTurno;   // !!: con undefined, classList.toggle añadiría la clase
-    this.info.textContent = p.terminada ? 'Partida terminada'
-      : mio ? (restante === null ? 'Tu turno' : `Tu turno · ${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`)
-        : (p.turno === 0 ? 'Ahora te toca…' : `Juega ${p.jugadores[p.turno].nombre}…`);
-    this.info.classList.toggle('mio', mio && !p.terminada);
-    this.info.classList.toggle('apurado', mio && restante !== null && restante <= 10);
-  }
-
   iniciarTiempoTurno() {
     this.pararTiempoTurno();
     if (!this.limiteTurno) return;
@@ -555,7 +558,7 @@ class PartidaRummy {
   }
 
   alPasarSegundoTurno() {
-    this.pintarCartel();
+    this.pintarJugadores();
     if (this.restanteTurno() === 0 && this.esMiTurno()) this.tiempoAgotado();
   }
 
@@ -821,7 +824,7 @@ class PartidaRummy {
     this.pintar();
     const paso = RAPIDO ? 30 : R.pasoRivales(this.ctx.ajustes.obtener('rummy.velocidad'));
     const vuelo = Math.min(VUELO_MAX_RIVAL, Math.round(paso * 0.6));
-    const tarjeta = recta(this.rivalesEl[j - 1].querySelector('.carita').getBoundingClientRect());   // de aquí salen sus fichas
+    const tarjeta = recta(this.jugadoresEl[j].querySelector('.carita').getBoundingClientRect());   // de aquí salen sus fichas
     const inicio = Date.now();
     const decision = await this.pensar({
       mesa: p.mesa, atril: yo.atril, bajado: yo.bajado, nivel: p.nivel,
