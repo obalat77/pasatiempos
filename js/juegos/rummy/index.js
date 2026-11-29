@@ -72,6 +72,8 @@ class PartidaRummy {
     this.vuelos = new Set();      // animaciones en curso (para terminarlas de golpe)
     this.reparto = null;          // durante el reparto animado: fichas que ya tiene cada uno
     this.alCambiarVisibilidad = () => this.visibilidad();
+    this.horizontal = matchMedia('(orientation: landscape)');
+    this.alGirar = () => this.colocarJugadores();
   }
 
   // ---------- Arranque ----------
@@ -199,10 +201,16 @@ class PartidaRummy {
       ordenarBtn('Ordenar por escaleras', [[7, 'b'], [8, 'b'], [9, 'b']], R.agruparPorColor),
       this.accionBtn);
 
+    // La fila de jugadores va encima del tapete; en horizontal, dentro de la barra (v1.8)
+    this.filaJugadores = h('div', { class: 'jugadores' }, ...this.jugadoresEl);
+    this.centroEl = h('div', { class: 'rummy-centro' }, this.filaJugadores, this.marcoMesa);
+    this.centroBarra = cabecera.querySelector('.barra-centro');
     this.raiz.replaceChildren(
       cabecera,
-      h('div', { class: 'rummy-centro' }, h('div', { class: 'jugadores' }, ...this.jugadoresEl), this.marcoMesa),
+      this.centroEl,
       h('div', { class: 'rummy-abajo' }, this.zonaAtril, this.botones));
+    this.colocarJugadores();
+    this.horizontal.addEventListener('change', this.alGirar);
 
     // Tocar cualquier cosa quita el aviso (sin repintar: el toque debe llegar a su sitio).
     // El de «Se acabó tu tiempo» se queda durante la ronda de los rivales.
@@ -217,6 +225,17 @@ class PartidaRummy {
     this.raiz.addEventListener('pointercancel', (e) => {
       if (this.arrastre?.puntero === e.pointerId) this.cancelarArrastre();
     });
+  }
+
+  /**
+   * En horizontal (v1.8), los jugadores van dentro de la barra, entre «Inicio» y el cronómetro,
+   * con el texto debajo de la carita: así el tapete gana alto, que es lo que falta. En vertical,
+   * en su fila encima del tapete (ahí la barra no tiene sitio y sobra alto).
+   */
+  colocarJugadores() {
+    const enBarra = this.horizontal.matches;
+    if (enBarra && this.filaJugadores.parentNode !== this.centroBarra) this.centroBarra.append(this.filaJugadores);
+    if (!enBarra && this.filaJugadores.parentNode !== this.centroEl) this.centroEl.prepend(this.filaJugadores);
   }
 
   /** Mi turno ya preparado (empezarMiTurno) y sin animaciones en curso. */
@@ -962,6 +981,7 @@ class PartidaRummy {
   desmontar() {
     this.vivo = false;
     document.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
+    this.horizontal.removeEventListener('change', this.alGirar);
     this.observador?.disconnect();
     this.cancelarArrastre();
     this.terminarVuelos();

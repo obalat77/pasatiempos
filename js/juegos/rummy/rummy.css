@@ -251,9 +251,15 @@
     padding: max(24px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right))
              max(24px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
   }
-  .jugadores { align-self: center; width: min(100%, 1000px); gap: 12px; }
-  .jugador { padding-right: 14px; }
-  .carita { width: 3rem; height: 3rem; }
+  /* Jugadores dentro de la barra (v1.8): la columna del centro ocupa lo que dejan «Inicio» y lo
+     de la derecha; cada tarjeta, con la carita arriba y el nombre y la línea debajo */
+  .rummy-cabecera { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .rummy-cabecera .barra-centro { display: block; }
+  .rummy-cabecera .jugadores { max-width: 40rem; margin: 0 auto; gap: 8px; }
+  .rummy-cabecera .jugador { flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 20px; }
+  .rummy-cabecera .jugador-texto { width: 100%; align-items: center; text-align: center; line-height: 1.15; }
+  .rummy-cabecera .jugador-nombre, .rummy-cabecera .jugador-linea { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rummy-cabecera .carita { width: 2.25rem; height: 2.25rem; }   /* 36 px */
   .rummy-abajo { flex-direction: row; align-items: stretch; gap: 16px; }
   .zona-atril { align-self: auto; flex: none; }
   .rummy-botones { flex: 1; min-width: 150px; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; gap: 8px; }
