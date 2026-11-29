@@ -11,12 +11,12 @@ export const AYUDA = {
     { titulo: 'Cómo se juega', pasos: [
       'En tu turno, toca una ficha de tu atril y después dónde ponerla: una combinación de la mesa o «Nueva combinación». También puedes arrastrarla.',
       'Cuando todo esté bien, toca «Terminar turno».',
-      'Si no puedes o no quieres poner nada, toca «Robar ficha».',
+      'Si no puedes o no quieres poner nada, toca «Robar ficha» (es el mismo botón: dice una cosa u otra según hayas puesto fichas o no).',
     ] },
     { titulo: 'La primera vez', texto: 'Tus primeras fichas en la mesa tienen que sumar al menos 30 puntos, solo con fichas tuyas. Después ya puedes cambiar de sitio las fichas de la mesa, siempre que al terminar todo quede bien.' },
     { titulo: 'Los botones', puntos: [
-      '«Ordenar 1 2 3» y «Ordenar por color»: colocan tu atril y separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas.',
-      '«Deshacer jugada»: devuelve todo a como estaba al empezar tu turno.',
+      'Los dos «Ordenar»: el de los tres sietes junta los números iguales y el del 7 8 9, las escaleras; separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas.',
+      '«Deshacer jugada»: devuelve todo a como estaba al empezar tu turno; tócalo también si has puesto fichas y prefieres robar.',
     ] },
     { titulo: 'Consejo', texto: 'Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.' },
   ],

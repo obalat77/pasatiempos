@@ -6,6 +6,7 @@ import {
   ordenarPorNumero, ordenarPorColor, todasLasFichas, COMODINES, nombreFicha, moverFicha,
   agruparPorNumero, agruparPorColor, limpiarHuecos, HUECO,
   colocarEnCasillas, ajustarCasillas, moverEnCasillas, fichasEnCasillas,
+  hayCambios, accionPrincipal, ordenReparto,
 } from '../js/juegos/rummy/reglas.js';
 import { buscar } from '../js/juegos/rummy/buscador.js';
 
@@ -344,4 +345,38 @@ test('combinaciones que cambia una jugada (para resaltarlas)', async () => {
   assert.deepEqual(r.quitadas, [10, 11, 12]);
   assert.deepEqual(r.puestas, [10, 11, 12, 13, 20, 21, 22]);
   assert.deepEqual(combinacionesCambiadas(antes, antes), { quitadas: [], puestas: [] });
+});
+
+test('botón único de tu turno (v1.8): robar, pasar o terminar según lo que hayas cambiado', () => {
+  const mesaAntes = [F('r1', 'r2', 'r3'), F('b5', 'k5', 'o5')];
+  const atrilAntes = F('r4', 'b9');
+  // Sin cambios (aunque las combinaciones salgan en otro orden): robar, o pasar sin montón
+  const igual = { mesaAntes, atrilAntes, mesa: [F('o5', 'k5', 'b5'), F('r1', 'r2', 'r3')], atril: atrilAntes };
+  assert.equal(hayCambios(igual), false);
+  assert.equal(accionPrincipal({ cambios: false, pozo: 12 }), 'robar');
+  assert.equal(accionPrincipal({ cambios: false, pozo: 0 }), 'pasar');
+  // Con una ficha puesta o la mesa reorganizada: terminar
+  assert.equal(hayCambios({ mesaAntes, atrilAntes, mesa: [F('r1', 'r2', 'r3', 'r4'), F('b5', 'k5', 'o5')], atril: F('b9') }), true);
+  assert.equal(hayCambios({ mesaAntes, atrilAntes, mesa: [F('r1', 'r2'), F('r3'), F('b5', 'k5', 'o5')], atril: atrilAntes }), true);
+  assert.equal(accionPrincipal({ cambios: true, pozo: 12 }), 'terminar');
+  assert.equal(accionPrincipal({ cambios: true, pozo: 0 }), 'terminar');
+});
+
+test('reparto animado (v1.8): 14 fichas a cada uno, de una en una y empezando por ti', () => {
+  const orden = ordenReparto();
+  assert.equal(orden.length, 56);
+  assert.deepEqual(orden.slice(0, 5), [0, 1, 2, 3, 0]);
+  for (const j of [0, 1, 2, 3]) assert.equal(orden.filter((x) => x === j).length, 14);
+});
+
+test('vuelo de fichas (v1.8): transformación de origen a destino y recta centrada', async () => {
+  const { transformacion, centrada, seMueve } = await import('../js/juegos/rummy/vuelo.js');
+  const hasta = { left: 100, top: 200, width: 50, height: 70 };
+  assert.equal(transformacion({ left: 300, top: 50, width: 25, height: 35 }, hasta),
+    'translate(200.0px, -150.0px) scale(0.500, 0.500)');
+  assert.equal(transformacion(hasta, hasta), 'translate(0.0px, 0.0px) scale(1.000, 1.000)');
+  assert.deepEqual(centrada({ left: 0, top: 0, width: 200, height: 100 }, { width: 50, height: 70 }),
+    { left: 75, top: 15, width: 50, height: 70 });
+  assert.equal(seMueve(hasta, { ...hasta, left: 101 }), false);
+  assert.equal(seMueve(hasta, { ...hasta, top: 260 }), true);
 });

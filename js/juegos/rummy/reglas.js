@@ -126,6 +126,26 @@ export function crearPartida({ azar, nivel = 'intermedio' }) {
 /** Clave de una mesa para comparar contenidos (sin importar el orden de las combinaciones). */
 const claveMesa = (mesa) => mesa.map((c) => [...c].sort((a, b) => a - b).join(',')).sort().join('|');
 
+/** ¿Has cambiado algo en este turno (fichas puestas o mesa reorganizada)? */
+export function hayCambios({ mesaAntes, atrilAntes, mesa, atril }) {
+  return atril.length !== atrilAntes.length || claveMesa(mesa) !== claveMesa(mesaAntes);
+}
+
+/**
+ * Botón único de tu turno (v1.8): «Terminar turno» en cuanto has cambiado algo; si no, «Robar
+ * ficha» (o «Pasar turno» con el montón vacío). Para robar después de poner fichas, primero
+ * «Deshacer jugada».
+ */
+export const accionPrincipal = ({ cambios, pozo }) => (cambios ? 'terminar' : pozo > 0 ? 'robar' : 'pasar');
+
+/**
+ * Orden del reparto animado (v1.8): de una en una y por turnos, empezando por ti
+ * (0 = tú, 1 = Lola, 2 = Paco, 3 = Carmen). Devuelve el jugador que recibe cada ficha.
+ */
+export function ordenReparto(jugadores = NOMBRES.length, fichas = FICHAS_INICIALES) {
+  return Array.from({ length: jugadores * fichas }, (_, k) => k % jugadores);
+}
+
 /**
  * ¿Es válido terminar el turno pasando de (mesaAntes, atrilAntes) a (mesa, atril)?
  * Devuelve null si sí, o el motivo:

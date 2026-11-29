@@ -66,6 +66,7 @@ const ARCHIVOS = [
   'js/juegos/rummy/reglas.js',
   'js/juegos/rummy/rummy.css',
   'js/juegos/rummy/worker.js',
+  'js/juegos/rummy/vuelo.js',
   'js/pantallas/ajustes.js',
   'js/pantallas/elegir-partida.js',
   'js/pantallas/estadisticas.js',
