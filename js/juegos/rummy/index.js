@@ -290,7 +290,8 @@ class PartidaRummy {
       }
       const el = this.jugadoresEl[j];
       el.classList.toggle('activo', activo);
-      el.classList.toggle('apurado', activo && restante !== null && restante <= 10);
+      el.classList.toggle('apurado', activo && restante !== null && restante <= 10);   // contorno rojo
+      el.classList.toggle('urgente', activo && restante !== null && restante <= 5);    // y el fondo late
       if (!el.firstChild) el.append(carita(x.nombre), h('span', { class: 'jugador-texto' }), this.bordeTiempo());
       // Tiempo por turno (v1.8): el contorno de la tarjeta se va consumiendo; sin límite, no se ve
       el.classList.toggle('con-tiempo', fraccion !== null);
