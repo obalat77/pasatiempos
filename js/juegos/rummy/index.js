@@ -190,13 +190,13 @@ class PartidaRummy {
 
     this.atrilEl = h('div', { class: 'atril', role: 'group', 'aria-label': 'Tu atril', dataset: { destino: 'atril' } });
     this.zonaAtril = h('section', { class: 'zona-atril', 'aria-label': 'Tu atril' }, this.atrilEl);
-    // «Ordenar» con un ejemplo de lo que hace (v1.8): tres sietes de colores (series) o 7 8 9 (escaleras)
+    // Ordenar (v1.8): el botón es solo el ejemplo de lo que hace: tres sietes de colores (series) o
+    // 7 8 9 (escaleras); para el lector de pantalla, «Ordenar por números iguales» / «por escaleras»
     const ordenarBtn = (etiqueta, muestra, agrupar) => h('button', {
       type: 'button', class: 'ordenar', 'aria-label': etiqueta, on: { click: () => this.ordenar(agrupar) },
-    }, h('span', { class: 'muestra', 'aria-hidden': 'true' }, muestra.map(([n, c]) => h('span', { class: `mini c-${c}` }, String(n)))),
-    h('span', {}, 'Ordenar'));
+    }, h('span', { class: 'muestra', 'aria-hidden': 'true' }, muestra.map(([n, c]) => h('span', { class: `mini c-${c}` }, String(n)))));
     // Botón único (v1.8): «Robar ficha · quedan 33» si no has cambiado nada; «Terminar turno» en
-    // cuanto pones una ficha («Robar · quedan 33» en vertical: « ficha» se oculta)
+    // cuanto pones una ficha (en horizontal, «quedan 33» debajo)
     this.accionBtn = h('button', { type: 'button', class: 'robar', on: { click: () => this.accion() } });
     this.botones = h('div', { class: 'rummy-botones' },
       ordenarBtn('Ordenar por números iguales', [[7, 'r'], [7, 'b'], [7, 'k']], R.agruparPorNumero),
@@ -364,7 +364,7 @@ class PartidaRummy {
     this.accionBtn.replaceChildren(...(accion === 'terminar' ? ['Terminar turno']
       : accion === 'robar'
         // En horizontal, en dos líneas: «Robar ficha» y debajo «quedan 23» (sin el punto)
-        ? ['Robar', h('span', { class: 'solo-horizontal' }, '\u00A0ficha'), h('span', { class: 'robar-sep' }, '\u00A0·\u00A0'),
+        ? ['Robar ficha', h('span', { class: 'robar-sep' }, '\u00A0·\u00A0'),
           h('span', { class: 'robar-quedan' }, `quedan\u00A0${numero(p.pozo.length)}`)]
         : ['Pasar turno']));
     this.accionBtn.setAttribute('aria-label', accion === 'robar' ? `Robar ficha, quedan ${numero(p.pozo.length)}`
@@ -507,10 +507,10 @@ class PartidaRummy {
   }
 
   /**
-   * Tamaños (v1.8). Las fichas del atril son como las del tapete: 68 px en horizontal y 52 en
+   * Tamaños (v1.8). Las fichas del atril son como las del tapete: 62 px en horizontal y 52 en
    * vertical (lo que caben 12 por balda). El atril tiene siempre sitio para 24 fichas (12 por
    * balda) y su ancho no depende de nada más; con más fichas se ensancha (en horizontal, a costa
-   * de la columna de botones, que conserva al menos 150 px) y, si no cabe, las fichas se hacen
+   * de los botones, que conservan al menos 240 px) y, si no cabe, las fichas se hacen
    * más pequeñas. Mesa: fichas de ese mismo tamaño mientras quepan; si no, más pequeñas.
    */
   ajustarTamaños() {
@@ -518,8 +518,9 @@ class PartidaRummy {
     const horizontal = matchMedia('(orientation: landscape)').matches;
     const estilo = getComputedStyle(this.raiz);
     const interior = this.raiz.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
-    const anchoMaximo = horizontal ? interior - 166 : interior;
-    const tamFicha = horizontal ? 68 : 52;
+    // En horizontal, a la derecha del atril, los botones (240 px como mínimo): por eso 62 px
+    const anchoMaximo = horizontal ? interior - 256 : interior;
+    const tamFicha = horizontal ? 62 : 52;
     // Cada balda: relleno 28 px, separación 6 px entre casillas
     const anchoBalda = (fa, { ancho, piezas }) => ancho * fa + (piezas - 1) * 6 + 28;
     const fa = Math.floor(Math.min(tamFicha,
