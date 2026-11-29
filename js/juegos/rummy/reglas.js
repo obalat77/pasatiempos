@@ -426,6 +426,40 @@ export const fichasEnCasillas = (casillas) => casillas.filter((x) => x !== null)
 
 // ---------- Jugadas de los rivales (v1.7) ----------
 
+/**
+ * Orden de las combinaciones de la mesa tras una jugada (v1.8). El buscador devuelve la mesa
+ * en cualquier orden; para que no se mueva todo, cada combinación nueva ocupa el sitio de la de
+ * antes con la que comparte más fichas (si un rival añade una ficha o reorganiza solo una parte,
+ * lo demás se queda donde estaba). Las que no se parecen a ninguna ocupan los sitios que han
+ * quedado libres y, si no hay, van al final.
+ */
+export function mantenerOrden(antes, despues) {
+  const pares = [];
+  despues.forEach((c, i) => {
+    const fichas = new Set(c);
+    antes.forEach((a, k) => {
+      const comunes = a.filter((x) => fichas.has(x)).length;
+      if (comunes) pares.push({ i, k, comunes });
+    });
+  });
+  pares.sort((x, y) => y.comunes - x.comunes || x.k - y.k || x.i - y.i);
+  const enSitio = new Map();   // sitio de antes → combinación nueva
+  const usadas = new Set();
+  for (const { i, k } of pares) {
+    if (usadas.has(i) || enSitio.has(k)) continue;
+    enSitio.set(k, i);
+    usadas.add(i);
+  }
+  const sueltas = despues.map((_, i) => i).filter((i) => !usadas.has(i));
+  const orden = [];
+  for (let k = 0; k < antes.length; k++) {
+    if (enSitio.has(k)) orden.push(enSitio.get(k));
+    else if (sueltas.length) orden.push(sueltas.shift());
+  }
+  orden.push(...sueltas);
+  return orden.map((i) => despues[i]);
+}
+
 const clave = (combo) => [...combo].sort((x, y) => x - y).join(',');
 
 /**

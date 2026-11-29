@@ -854,6 +854,8 @@ class PartidaRummy {
     if (!this.vivo) return;
 
     if (decision.tipo === 'jugar') {
+      // Lo que no cambia se queda en su sitio de la mesa (v1.8): el buscador la devuelve en cualquier orden
+      decision.mesa = R.mantenerOrden(p.mesa, decision.mesa);
       // Se enseña despacio: primero la mesa reorganizada sin sus fichas nuevas, luego cada ficha.
       const puestas = decision.puestas;
       const sinNuevas = decision.mesa.map((c) => c.filter((id) => !puestas.includes(id))).filter((c) => c.length);

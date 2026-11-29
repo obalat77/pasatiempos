@@ -395,3 +395,18 @@ test('vuelo de fichas (v1.8): transformación de origen a destino y recta centra
   assert.equal(seMueve(hasta, { ...hasta, left: 101 }), false);
   assert.equal(seMueve(hasta, { ...hasta, top: 260 }), true);
 });
+
+test('jugada de un rival (v1.8): las combinaciones se quedan en su sitio', async () => {
+  const { mantenerOrden } = await import('../js/juegos/rummy/reglas.js');
+  const A = [1, 2, 3], B = [10, 11, 12], C = [20, 21, 22];
+  // El buscador las devuelve en otro orden y con una ficha añadida a B: el orden de antes se mantiene
+  assert.deepEqual(mantenerOrden([A, B, C], [C, [10, 11, 12, 13], A]), [A, [10, 11, 12, 13], C]);
+  // Una combinación nueva del todo va al final
+  assert.deepEqual(mantenerOrden([A, B], [[30, 31, 32], B, A]), [A, B, [30, 31, 32]]);
+  // B se parte en dos: la parte mayor se queda en su sitio y la otra va al final
+  assert.deepEqual(mantenerOrden([A, B, C], [[12, 40, 41], A, C, [10, 11, 50]]), [A, [10, 11, 50], C, [12, 40, 41]]);
+  // Si una desaparece (sus fichas pasan a otras), su sitio lo ocupa una nueva
+  assert.deepEqual(mantenerOrden([A, B, C], [A, C, [60, 61, 62]]), [A, [60, 61, 62], C]);
+  // Mesa vacía
+  assert.deepEqual(mantenerOrden([], [A, B]), [A, B]);
+});
