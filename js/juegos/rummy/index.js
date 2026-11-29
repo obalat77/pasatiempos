@@ -377,7 +377,7 @@ class PartidaRummy {
     const { p } = this;
     const restante = this.restanteTurno();
     // Tras la jugada del último rival hay un momento en que el turno ya es tuyo pero aún no puedes tocar.
-    const mio = p.turno === 0 && this.miTurno;
+    const mio = p.turno === 0 && !!this.miTurno;   // !!: con undefined, classList.toggle añadiría la clase
     this.info.textContent = p.terminada ? 'Partida terminada'
       : mio ? (restante === null ? 'Tu turno' : `Tu turno · ${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`)
         : (p.turno === 0 ? 'Ahora te toca…' : `Juega ${p.jugadores[p.turno].nombre}…`);
