@@ -26,6 +26,9 @@
                        max(40px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left)); }
 }
 
+/* Estadísticas y Ajustes llevan la barra de juego (v1.8): mismo margen de arriba que los juegos */
+.pantalla.estadisticas, .pantalla.ajustes { padding-top: max(24px, env(safe-area-inset-top)); }
+
 /* ---------- Inicio (v1.6: baldosas por juego; diseno/estilo-a.html) ---------- */
 .inicio { gap: 20px; }
 

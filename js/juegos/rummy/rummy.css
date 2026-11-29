@@ -15,8 +15,9 @@
 
   height: 100vh;
   height: 100dvh;
+  background: var(--tapete);         /* v1.8: el tapete ocupa toda la pantalla */
   padding:
-    max(44px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-top))   /* v1.8: barra sin bloque, más cerca del borde */
     max(48px, env(safe-area-inset-right))
     max(24px, env(safe-area-inset-bottom))   /* v1.7: abajo, menos margen para agrandar el tapete */
     max(48px, env(safe-area-inset-left));
@@ -28,6 +29,10 @@
 }
 
 /* ---------- Cabecera ---------- */
+/* v1.8: sobre el tapete y sin título a la vista («Rummy» queda para el lector de pantalla):
+   en el centro, la pastilla de turno; el cronómetro, en blanco */
+.rummy-cabecera { color: var(--sobre-tapete); }
+.rummy-cabecera .barra-sub { font-size: 1.25rem; }
 .boton-deshacer {
   min-height: 3.5rem;
   padding: 0 1.25rem;
@@ -62,9 +67,10 @@
   text-align: center;
 }
 .rival-cab { display: flex; align-items: center; gap: 8px; min-height: 1.75rem; }
+.rival { color: var(--sobre-tapete); }   /* v1.8: sobre el tapete */
 .rival-nombre { font-size: 1.25rem; font-weight: 700; }
 .rival-mano { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 8px; }
-.rival-fichas { font-size: 1.125rem; color: var(--texto-2); white-space: nowrap; }
+.rival-fichas { font-size: 1.125rem; white-space: nowrap; }
 .rival-estado { font-size: 1.125rem; min-height: 1.5em; line-height: 1.5; }
 .rival-estado.marca {               /* «aún no ha bajado» */
   padding: 0 12px;
@@ -101,10 +107,7 @@
   min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  background: var(--tapete);
-  box-shadow: inset 0 0 0 6px var(--tapete-borde);
-  border-radius: 28px;
-  padding: 24px 24px;
+  padding: 8px;                /* v1.8: sin marco: la mesa es el propio fondo */
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
@@ -150,18 +153,18 @@
 .aviso-mesa[hidden] { display: none; }
 .aviso-mesa.error { color: var(--error); box-shadow: 0 0 0 3px var(--error); }
 
-/* De quién es el turno: pastilla en la barra, debajo de «Rummy» (v1.7). Rellena si te toca;
+/* De quién es el turno: pastilla en el centro de la barra (v1.7; v1.8 en blanco sobre el tapete). Rellena si te toca;
    solo con contorno si juega un rival. */
 .rummy-info {
   align-self: center;
   padding: 1px 14px;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 2px var(--j-texto);
+  box-shadow: inset 0 0 0 2px var(--sobre-tapete);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.rummy-info.mio { background: var(--j-texto); color: var(--j-fondo); font-weight: 800; }
+.rummy-info.mio { background: var(--sobre-tapete); color: var(--tapete); font-weight: 800; }
 .rummy-info.apurado { box-shadow: 0 0 0 3px var(--error); }   /* tiempo por turno: 10 s o menos */
 
 /* ---------- Fichas ---------- */
@@ -238,7 +241,7 @@
 }
 .rummy-botones button { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; white-space: pre-wrap; }
 .rummy-botones .solo-horizontal { display: none; }
-.rummy-botones .terminar { background: var(--tapete); color: var(--sobre-tapete); border-color: transparent; font-weight: 800; }
+.rummy-botones .terminar { background: var(--j-texto); color: var(--j-fondo); border-color: transparent; font-weight: 800; }
 .rummy-botones button:disabled { opacity: 0.45; }
 
 /* ---------- Final ---------- */
@@ -246,14 +249,14 @@
 .tabla-puntos { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 24px; font-size: 1.25rem; text-align: left; margin: 4px auto; }
 .tabla-puntos .ganador { font-weight: 700; color: var(--acento-texto); }
 .tabla-puntos .cifras { text-align: right; }
-.rummy-preparando { margin: auto; font-size: 1.5rem; color: var(--texto-2); }
+.rummy-preparando { margin: auto; font-size: 1.5rem; color: var(--sobre-tapete); }
 
 /* ---------- Horizontal ---------- */
 /* v1.7: a la izquierda, tapete y debajo atril + botones (mismo ancho); a la derecha, los rivales
    en una columna que llega hasta abajo. La barra sigue igual, a todo el ancho. */
 @media (orientation: landscape) {
   .rummy {
-    padding: max(40px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right))
+    padding: max(24px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right))
              max(24px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
     display: grid;
     grid-template-columns: minmax(0, 1fr) 160px;   /* rivales: ancho fijo, también con texto Grande */

@@ -129,12 +129,13 @@ class PartidaRummy {
     this.limiteTurno = R.segundosPorTurno(ajustes.obtener('rummy.tiempoTurno'));
     this.tiempoEl = h('span', { class: 'barra-tiempo', role: 'timer', 'aria-label': 'Tiempo de juego',
       hidden: !this.mostrarReloj });
-    // v1.7: de quién es el turno (y cuánto te queda) va en la barra, debajo de «Rummy»
+    // De quién es el turno (y cuánto te queda), en el centro de la barra. v1.8: sobre el tapete,
+    // sin título a la vista («Rummy» queda solo para el lector de pantalla)
     this.info = h('span', { class: 'rummy-info' });
     this.deshacerBtn = h('button', { type: 'button', class: 'boton-deshacer', on: { click: () => this.deshacer() } },
       icono('deshacer'), 'Deshacer jugada');
     const cabecera = barraJuego({
-      alInicio: () => this.ctx.navegar(''), titulo: 'Rummy', subtitulo: this.info,
+      alInicio: () => this.ctx.navegar(''), titulo: h('h1', { class: 'solo-lectores' }, 'Rummy'), subtitulo: this.info,
       derecha: [this.tiempoEl, this.deshacerBtn,
         botonAyuda({ ayuda: AYUDA, clase: 'juego-rummy', alAbrir: () => { this.reloj.parar(); this.relojTurno?.parar(); }, alCerrar: () => this.visibilidad() })], clase: 'rummy-cabecera',
     });
@@ -370,7 +371,7 @@ class PartidaRummy {
     return Math.max(0, Math.ceil(this.limiteTurno - this.relojTurno.segundos()));
   }
 
-  /** De quién es el turno, en la barra debajo de «Rummy» (v1.7; antes, un cartel sobre el tapete). */
+  /** De quién es el turno, en el centro de la barra (v1.7; antes, un cartel sobre el tapete). */
   pintarCartel() {
     if (!this.info) return;
     const { p } = this;
