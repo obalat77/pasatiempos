@@ -4,7 +4,7 @@ import { botonAyuda } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
-import { tarjetaFinal, datoDestacado, esRecord } from '../../core/final.js';
+import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante } from '../../core/final.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -238,8 +238,7 @@ class PartidaCalculos {
       partida: { dificultad, inicio: this.inicio, segundos },
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
     this.avisar('¡Todas las cuentas son correctas!');
-    this.bandejaEl.hidden = true;
-    this.controles.replaceWith(tarjetaFinal({
+    mostrarFlotante(this.raiz, tarjetaFinal({
       titulo: '¡Enhorabuena!',
       texto: `Nivel ${DIFICULTADES[dificultad].toLowerCase()} terminado en`,
       segundos,

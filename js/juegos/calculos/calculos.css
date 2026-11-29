@@ -107,7 +107,6 @@
   /* Los tres botones en una fila, icono encima del texto, para que todo quepa sin desplazarse */
   .calculos-controles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .calculos .herramienta { min-height: 76px; flex-direction: column; gap: 4px; font-size: 1.125rem; padding: 0 4px; }
-  .calculos .tarjeta-final { flex: 0 1 auto; }
 }
 @media (orientation: portrait) {
   .calculos-lateral { display: contents; }
@@ -115,5 +114,5 @@
   .calculos-instruccion { order: 1; }
   .calculos-zona { order: 2; }
   .calculos-bandeja { order: 3; }
-  .calculos-controles, .calculos .tarjeta-final { order: 4; }
+  .calculos-controles { order: 4; }
 }

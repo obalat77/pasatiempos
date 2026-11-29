@@ -325,7 +325,14 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
 .tarjeta-final .tiempo-final { font-size: 2.75rem; line-height: 1.1; font-weight: 700; color: var(--texto); font-variant-numeric: tabular-nums; }
 .tarjeta-final .destacado { font-weight: 700; color: var(--acento-texto); }
 .tarjeta-final .botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
-@media (orientation: landscape) {
-  .tarjeta-final { flex: 1; justify-content: center; gap: 14px; padding: 28px; }
-  .tarjeta-final .botones { grid-template-columns: 1fr; }
+/* Flotando sobre el juego (v1.8): centrada, con el velo de las ventanas detrás; lo de debajo no se mueve */
+.capa-final {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--velo);
 }
+.capa-final .tarjeta-final { width: min(560px, 100%); gap: 12px; padding: 28px; box-shadow: 0 8px 32px var(--velo); }

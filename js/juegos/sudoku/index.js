@@ -5,7 +5,7 @@ import { botonAyuda } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
-import { tarjetaFinal, datoDestacado, esRecord } from '../../core/final.js';
+import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante } from '../../core/final.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import { generarSudoku } from './generador.js';
@@ -252,18 +252,17 @@ class PartidaSudoku {
     if (this.terminada) return;
     this.pausada = !this.pausada;
     if (this.pausada) { this.pararReloj(); this.mostrarAvisoPausa(); this.guardar(); }
-    else { this.controles.hidden = false; this.avisoPausa?.remove(); this.arrancarReloj(); }
+    else { this.avisoPausa?.remove(); this.arrancarReloj(); }
     this.pintar();
   }
 
   mostrarAvisoPausa() {
-    this.avisoPausa = h('section', { class: 'tarjeta-final' },
+    // Flotando sobre el tablero (v1.8): nada cambia de sitio
+    this.avisoPausa = mostrarFlotante(this.raiz, h('section', { class: 'tarjeta-final' },
       h('h2', {}, 'En pausa'),
       h('p', {}, 'El tiempo está parado.'),
       h('button', { type: 'button', class: 'boton boton-principal boton-grande boton-ancho',
-        on: { click: () => this.alternarPausa() } }, 'Seguir jugando'));
-    this.controles.hidden = true;
-    this.controles.after(this.avisoPausa);
+        on: { click: () => this.alternarPausa() } }, 'Seguir jugando')));
   }
 
   visibilidad() {
@@ -319,7 +318,7 @@ class PartidaSudoku {
       alOtraPartida: () => this.otraPartida(),
       alInicio: () => this.ctx.navegar(''),
     });
-    this.controles.replaceWith(aviso);
+    mostrarFlotante(this.raiz, aviso);
   }
 
   async otraPartida() {

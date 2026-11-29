@@ -4,7 +4,7 @@ import { botonAyuda } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
-import { tarjetaFinal, datoDestacado, esRecord } from '../../core/final.js';
+import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante } from '../../core/final.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -261,7 +261,7 @@ class PartidaParejas {
           texto: `Ya no hay parejas ni números para añadir. Quedaban ${quedaban === 1 ? '1 número' : `${quedaban} números`}.`,
           destacado: this.p.parejas === 1 ? 'Has quitado 1 pareja' : `Has quitado ${this.p.parejas} parejas` });
     this.avisar(resultado === 'ganada' ? '¡Tablero vacío!' : 'Partida terminada.');
-    this.controles.replaceWith(tarjeta);
+    mostrarFlotante(this.raiz, tarjeta);
   }
 
   async otraPartida() {

@@ -4,7 +4,7 @@ import { botonAyuda } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { numero } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
-import { tarjetaFinal } from '../../core/final.js';
+import { tarjetaFinal, mostrarFlotante } from '../../core/final.js';
 import * as R from './reglas.js';
 
 const ID = 'palabras';
@@ -408,14 +408,12 @@ class PartidaPalabras {
       .catch((e) => console.error('No se pudo guardar el nivel', e));
     this.camino = [];
     this.pintar();
-    this.enCurso.hidden = true;
-    this.mandos.hidden = true;
     const extras = p.extras.length;
     const destacado = extras
       ? (extras === 1 ? '1 palabra extra' : `${extras} palabras extra`)
       : (p.pistas ? (p.pistas === 1 ? 'Con 1 pista' : `Con ${p.pistas} pistas`) : 'Sin usar ninguna pista');
     const ultimo = p.nivel >= (niveles?.length || 0);
-    this.raiz.querySelector('.palabras-derecha').append(tarjetaFinal({
+    mostrarFlotante(this.raiz, tarjetaFinal({
       titulo: '¡Nivel completado!',
       texto: `Nivel ${numero(p.nivel)} terminado en`,
       segundos,

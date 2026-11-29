@@ -8,6 +8,7 @@ import { Reloj } from '../../core/reloj.js';
 import { crearAzar } from '../../core/azar.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
+import { mostrarFlotante } from '../../core/final.js';
 import * as R from './reglas.js';
 import { volar, centrada, seMueve, sinMovimiento } from './vuelo.js';
 import { carita } from './caritas.js';
@@ -975,7 +976,7 @@ class PartidaRummy {
       h('div', { class: 'botones' },
         h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => this.otraPartida() } }, 'Otra partida'),
         h('button', { type: 'button', class: 'boton boton-secundario', on: { click: () => this.ctx.navegar('') } }, 'Inicio')));
-    this.raiz.querySelector('.rummy-abajo').replaceWith(tarjeta);
+    mostrarFlotante(this.raiz, tarjeta);   // v1.8: flotando; la mesa y el atril se quedan como están
   }
 
   async otraPartida() {

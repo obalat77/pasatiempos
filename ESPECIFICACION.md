@@ -203,7 +203,7 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 
 ### 4.4 Comunes a todos los juegos
 - Pausa automática del cronómetro cuando la app pasa a segundo plano.
-- Al terminar: pantalla de enhorabuena sencilla (sin animaciones bruscas) con tiempo, dato destacado y botones «Otra partida» e «Inicio».
+- Al terminar: pantalla de enhorabuena sencilla (sin animaciones bruscas) con tiempo, dato destacado y botones «Otra partida» e «Inicio». (v1.8) Es una tarjeta que **flota en el centro, sobre el juego**, con el velo de las ventanas (`--velo`) detrás; el tablero y los controles se quedan como estaban (antes la tarjeta ocupaba el sitio de los controles y todo cambiaba de tamaño). Lo mismo la tarjeta «En pausa» del Sudoku. El foco va a su primer botón.
 - «Inicio» durante una partida guarda y sale sin preguntar.
 - **Deshacer** ilimitado dentro de la partida.
 

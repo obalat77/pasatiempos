@@ -92,12 +92,11 @@
   .parejas-controles { grid-template-columns: 1fr; }
   .parejas .herramienta { min-height: 76px; }
   .boton-añadir { flex-direction: row; gap: 10px; }
-  .parejas .tarjeta-final { flex: 0 1 auto; }
 }
 @media (orientation: portrait) {
   .parejas-lateral { display: contents; }
   .parejas-cabecera { order: 0; }
   .parejas-instruccion { order: 1; }
   .parejas-tablero { order: 2; }
-  .parejas-controles, .parejas .tarjeta-final { order: 3; }
+  .parejas-controles { order: 3; }
 }

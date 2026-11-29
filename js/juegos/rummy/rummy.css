@@ -244,7 +244,6 @@
 .rummy-botones button:disabled { opacity: 0.45; }
 
 /* ---------- Final ---------- */
-.rummy .tarjeta-final { align-self: center; width: min(640px, 100%); }
 .tabla-puntos { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 24px; font-size: 1.25rem; text-align: left; margin: 4px auto; }
 .tabla-puntos .ganador { font-weight: 700; color: var(--acento-texto); }
 .tabla-puntos .cifras { text-align: right; }

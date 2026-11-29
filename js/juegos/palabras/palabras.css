@@ -130,7 +130,7 @@
 .palabras-extra { font-size: 1.25rem; color: var(--texto-2); text-align: center; }
 .palabras-extra strong { color: var(--texto); }
 .palabras-preparando { margin: auto; font-size: 1.5rem; color: var(--texto-2); }
-.palabras .tarjeta-final { align-self: stretch; }
+.palabras > .tarjeta-final { align-self: stretch; }   /* «Has completado todos los niveles» (pantalla entera) */
 
 /* ---------- Horizontal: tablero a la izquierda; rueda y botones a la derecha ---------- */
 @media (orientation: landscape) {
@@ -159,7 +159,6 @@
   .palabra-en-curso { order: 2; }
   .palabras-mandos { order: 3; }
   .palabras-extra { order: 4; }
-  .palabras .tarjeta-final { order: 5; }
   .palabras-mandos .botones-rueda { display: contents; }
   .palabras-mandos .boton-mezclar { order: 0; }
   .palabras-mandos .rueda { order: 1; }

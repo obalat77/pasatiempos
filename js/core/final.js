@@ -18,6 +18,19 @@ export function tarjetaFinal({ titulo, texto, segundos, destacado, alOtraPartida
       h('button', { type: 'button', class: 'boton boton-secundario', on: { click: alInicio } }, 'Inicio')));
 }
 
+/**
+ * Muestra una tarjeta (final de partida, pausa) flotando en el centro, sobre el juego, con un
+ * velo detrás (v1.8). Lo de debajo no cambia de tamaño ni de sitio; antes la tarjeta ocupaba el
+ * lugar de los controles y todo se recolocaba. Devuelve la capa, para quitarla con `.remove()`.
+ */
+export function mostrarFlotante(raiz, tarjeta) {
+  const titulo = tarjeta.querySelector('h2')?.textContent || '';
+  const capa = h('div', { class: 'capa-final', role: 'dialog', 'aria-modal': 'true', 'aria-label': titulo }, tarjeta);
+  raiz.append(capa);
+  tarjeta.querySelector('button')?.focus({ preventScroll: true });
+  return capa;
+}
+
 /** «¡Nuevo mejor tiempo!», «Sin usar ninguna pista», «Con 1 pista», «Con 3 pistas». */
 export function datoDestacado({ record, pistas }) {
   if (record) return '¡Nuevo mejor tiempo!';
