@@ -109,16 +109,21 @@
   align-content: flex-start;
   gap: calc(var(--fm-ancho) * 0.5) calc(var(--fm-ancho) * 0.5);
 }
-.combinacion { display: flex; flex-wrap: wrap; max-width: 100%; gap: 4px; padding: 4px; margin: -4px; border-radius: 10px; }
+/* v1.8: una combinación ocupa como mínimo lo de 3 fichas (lo mínimo de una válida) y «Nueva
+   combinación» mide exactamente eso: así la primera ficha que pones en ella aparece justo donde
+   estaba la zona (antes la zona medía 4 fichas, bajaba de fila y la ficha salía en otro sitio) */
+.combinacion { display: flex; flex-wrap: wrap; max-width: 100%; min-width: calc(var(--fm-ancho) * 3 + 16px); gap: 4px; padding: 4px; margin: -4px; border-radius: 10px; }
 .combinacion.no-valida { box-shadow: 0 0 0 3px var(--error); }
 .combinacion.cambiada { outline: 3px dashed var(--resalte-rival); outline-offset: 4px; }   /* la está cambiando un rival (solo durante su jugada) */
 .combinacion.destino { cursor: pointer; }
 /* La combinación (o «Nueva combinación») que recibirá la ficha que arrastras (v1.7) */
 .combinacion.apuntada, .zona-nueva.apuntada { box-shadow: 0 0 0 4px var(--sobre-tapete); }
 .zona-nueva {
-  min-width: calc(var(--fm-ancho) * 4);
+  width: calc(var(--fm-ancho) * 3 + 8px);
   min-height: calc(var(--fm-ancho) * 1.375);
-  padding: 0 12px;
+  padding: 0 6px;
+  line-height: 1.15;
+  text-align: center;
   border-radius: 12px;
   border: 3px dashed var(--nueva-zona);
   background: transparent;
