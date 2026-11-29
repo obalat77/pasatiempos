@@ -86,7 +86,8 @@
   min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px;                /* v1.8: sin marco: la mesa es el propio fondo */
+  padding: 12px;               /* v1.8: sin marco: la mesa es el propio fondo. 12 px: lo que sobresale
+                                  el marco amarillo de una combinación (relleno 4 + separación 4 + 3) */
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
