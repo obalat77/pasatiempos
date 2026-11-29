@@ -872,15 +872,17 @@ class PartidaRummy {
       R.aplicarJugada(p, j, decision.mesa, decision.atril);
       this.ultimaAccion[j] = `ha puesto ${puestas.length === 1 ? '1 ficha' : `${puestas.length} fichas`}`;
     } else {
-      const monton = recta(this.accionBtn.getBoundingClientRect());
+      // Mientras aún es su turno, un dorso va del montón a su tarjeta; después roba de verdad
+      // (y el turno pasa al siguiente)
+      if (p.pozo.length) {
+        this.textoRival = 'roba una ficha';
+        this.pintar();
+        await this.dorsoAl(j, recta(this.accionBtn.getBoundingClientRect()), vuelo);
+        if (!this.vivo) return;
+      }
       const ficha = R.robar(p, j);
       this.ultimaAccion[j] = ficha === undefined ? 'ha pasado' : 'ha robado una ficha';
       this.textoRival = null;
-      if (ficha !== undefined) {
-        this.animando = false;
-        this.pintar();
-        await this.dorsoAl(j, monton, vuelo);   // un dorso va del montón a su tarjeta
-      }
     }
     this.animando = false;
     this.pintar();
