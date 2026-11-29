@@ -10,6 +10,7 @@ import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
 import { volar, centrada, seMueve, sinMovimiento } from './vuelo.js';
+import { carita } from './caritas.js';
 
 const ID = 'rummy';
 // En el ordenador de desarrollo, ?rapido acelera los turnos de los rivales para probar partidas enteras.
@@ -66,7 +67,6 @@ class PartidaRummy {
     this.sel = null;              // id de la ficha elegida
     this.nuevas = new Set();      // fichas que han puesto los rivales en esta ronda (resaltadas)
     this.tocadas = new Set();     // combinaciones que está cambiando el rival (marco mientras juega)
-    this.ultimaAccion = {};       // lo último que ha hecho cada rival, en su tarjeta (v1.7)     // fichas de las combinaciones que han cambiado en esta ronda (enmarcadas)
     this.mensaje = null;          // { texto, aviso }
     this.enVuelo = new Set();     // fichas que están viajando: en su sitio aún no se ven (v1.8)
     this.vuelos = new Set();      // animaciones en curso (para terminarlas de golpe)
@@ -168,7 +168,7 @@ class PartidaRummy {
         botonAyuda({ ayuda: AYUDA, clase: 'juego-rummy', alAbrir: () => { this.reloj.parar(); this.relojTurno?.parar(); }, alCerrar: () => this.visibilidad() })], clase: 'rummy-cabecera',
     });
 
-    // Lola, Paco y Carmen juntos: en fila sobre el tapete (vertical) o en columna a su derecha (horizontal)
+    // Lola, Paco y Carmen en una fila sobre el tapete (v1.8: también en horizontal)
     this.rivalesEl = [1, 2, 3].map(() => h('div', { class: 'rival', 'aria-live': 'polite' }));
     this.mesaEl = h('section', { class: 'mesa', 'aria-label': 'Mesa' });
     // Con una ficha elegida, tocar el tapete junto a una combinación (a menos de una ficha) la pone ahí
@@ -240,7 +240,11 @@ class PartidaRummy {
       'aria-pressed': String(elegida), dataset: { ficha: id, f: id } }, contenido);
   }
 
-  /** Tarjetas de Lola, Paco y Carmen (durante el reparto, con las fichas que ya les han llegado). */
+  /**
+   * Tarjetas de Lola, Paco y Carmen (v1.8): carita, nombre y, debajo, sus fichas o, mientras
+   * juega, lo que está haciendo («pensando…», «pone 7 roja»). Dos líneas de alto fijo, para
+   * que el tapete no cambie de tamaño. Durante el reparto, las fichas que ya les han llegado.
+   */
   pintarRivales() {
     const { p } = this;
     [1, 2, 3].forEach((j, k) => {
@@ -249,18 +253,11 @@ class PartidaRummy {
       const activo = !p.terminada && p.turno === j;
       const el = this.rivalesEl[k];
       el.classList.toggle('activo', activo);
-      // Tres líneas de alto fijo, para que el tapete no cambie de tamaño: nombre (y «Le toca»),
-      // fichas, y lo que está haciendo o «aún no ha bajado».
-      const accion = this.ultimaAccion[j];
-      const estado = activo && this.animando ? (this.textoRival || 'pensando…')
-        : (accion || (!x.bajado ? 'aún no ha bajado' : ''));
-      el.replaceChildren(
-        h('span', { class: 'rival-cab' }, h('span', { class: 'rival-nombre' }, x.nombre),
-          activo ? h('span', { class: 'rival-turno' }, 'Le toca') : null),
-        h('span', { class: 'rival-mano' },
-          h('span', { class: 'dorsos', 'aria-hidden': 'true' }, Array.from({ length: Math.min(n, 14) }, () => h('span', { class: 'dorso' }))),
-          h('span', { class: 'rival-fichas' }, n === 1 ? '1 ficha' : `${n} fichas`)),
-        h('span', { class: `rival-estado${estado && !activo && !accion ? ' marca' : ''}` }, estado));
+      const linea = activo && this.animando ? (this.textoRival || 'pensando…') : (n === 1 ? '1 ficha' : `${n} fichas`);
+      if (!el.firstChild) el.append(carita(x.nombre), h('span', { class: 'rival-texto' }));
+      el.lastChild.replaceChildren(
+        h('span', { class: 'rival-nombre' }, x.nombre),
+        h('span', { class: 'rival-linea' }, linea));
     });
   }
 
@@ -332,7 +329,9 @@ class PartidaRummy {
     this.accionBtn.className = accion === 'terminar' ? 'terminar' : 'robar';
     this.accionBtn.replaceChildren(...(accion === 'terminar' ? ['Terminar turno']
       : accion === 'robar'
-        ? ['Robar', h('span', { class: 'solo-horizontal' }, '\u00A0ficha'), `\u00A0· quedan\u00A0${numero(p.pozo.length)}`]
+        // En horizontal, en dos líneas: «Robar ficha» y debajo «quedan 23» (sin el punto)
+        ? ['Robar', h('span', { class: 'solo-horizontal' }, '\u00A0ficha'), h('span', { class: 'robar-sep' }, '\u00A0·\u00A0'),
+          h('span', { class: 'robar-quedan' }, `quedan\u00A0${numero(p.pozo.length)}`)]
         : ['Pasar turno']));
     this.accionBtn.setAttribute('aria-label', accion === 'robar' ? `Robar ficha, quedan ${numero(p.pozo.length)}`
       : accion === 'terminar' ? 'Terminar turno' : 'Pasar turno');
@@ -406,8 +405,7 @@ class PartidaRummy {
   dorsoAl(j, desde, duracion, { retraso = 0, alLlegar = null } = {}) {
     if (!this.conMovimiento()) { alLlegar?.(); return Promise.resolve(); }
     const tarjeta = this.rivalesEl[j - 1];
-    const dorsos = tarjeta.querySelector('.dorsos');
-    const destino = recta((dorsos?.getBoundingClientRect().width ? dorsos : tarjeta).getBoundingClientRect());
+    const destino = recta((tarjeta.querySelector('.carita') || tarjeta).getBoundingClientRect());
     // Sale del montón del tamaño de una ficha de la mesa y llega a la mitad, desvaneciéndose
     const fm = parseFloat(getComputedStyle(this.raiz).getPropertyValue('--fm-ancho')) || 48;
     const hasta = centrada(destino, { width: fm / 2, height: fm * 0.6875 });
@@ -471,32 +469,30 @@ class PartidaRummy {
   }
 
   /**
-   * Tamaños (v1.7). Atril: siempre con sitio para 20 fichas (10 por balda) y su ancho no depende
-   * de nada más; con más fichas se ensancha (en horizontal, quitando sitio a los botones) y, si
-   * no cabe, las fichas se hacen más pequeñas. Fichas del atril: máx. 64 px (60 en horizontal).
-   * Mesa: fichas tan grandes como quepan (máx. 56 / 68).
+   * Tamaños (v1.8). Las fichas del atril son como las del tapete: 68 px en horizontal y 52 en
+   * vertical (lo que caben 12 por balda). El atril tiene siempre sitio para 24 fichas (12 por
+   * balda) y su ancho no depende de nada más; con más fichas se ensancha (en horizontal, a costa
+   * de la columna de botones, que conserva al menos 150 px) y, si no cabe, las fichas se hacen
+   * más pequeñas. Mesa: fichas de ese mismo tamaño mientras quepan; si no, más pequeñas.
    */
   ajustarTamaños() {
     if (!this.atrilEl) return;
     const horizontal = matchMedia('(orientation: landscape)').matches;
     const estilo = getComputedStyle(this.raiz);
     const interior = this.raiz.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
-    // En horizontal, atril y botones van bajo el tapete (mismo ancho que él); los botones
-    // conservan al menos 280 px (+16 de separación)
-    const anchoMaximo = horizontal ? this.marcoMesa.clientWidth - 296 : interior;
-    const maxAtril = horizontal ? 60 : 64;
-    // Cada balda: relleno 28 px, separación 6 px entre piezas (fichas y huecos)
+    const anchoMaximo = horizontal ? interior - 166 : interior;
+    const tamFicha = horizontal ? 68 : 52;
+    // Cada balda: relleno 28 px, separación 6 px entre casillas
     const anchoBalda = (fa, { ancho, piezas }) => ancho * fa + (piezas - 1) * 6 + 28;
-    const fa = Math.floor(Math.min(maxAtril,
+    const fa = Math.floor(Math.min(tamFicha,
       ...this.medidaBaldas.map(({ ancho, piezas }) => (anchoMaximo - 28 - (piezas - 1) * 6) / ancho)));
     this.raiz.style.setProperty('--fa-ancho', `${fa}px`);
     this.atrilEl.style.width = `${Math.ceil(Math.max(...this.medidaBaldas.map((m) => anchoBalda(fa, m))))}px`;
-    // Mesa: empezar grande e ir reduciendo hasta que quepa (o llegar a 34 px y desplazar;
-    // si aun así una combinación no cabe a lo ancho, se parte en dos líneas)
+    // Mesa: empezar con el tamaño de las fichas del atril e ir reduciendo hasta que quepa (o
+    // llegar a 34 px y desplazar; si aun así una combinación no cabe a lo ancho, se parte)
     const mesa = this.mesaEl;
-    let fm = horizontal ? 68 : 56;
+    let fm = tamFicha;
     this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
-    // Que quepa a lo alto y también a lo ancho (una escalera larga no debe cortarse)
     const desborda = () => mesa.scrollHeight > mesa.clientHeight + 1 || mesa.scrollWidth > mesa.clientWidth + 1;
     while (fm > 34 && desborda()) {
       fm -= 4;
@@ -825,7 +821,7 @@ class PartidaRummy {
     this.pintar();
     const paso = RAPIDO ? 30 : R.pasoRivales(this.ctx.ajustes.obtener('rummy.velocidad'));
     const vuelo = Math.min(VUELO_MAX_RIVAL, Math.round(paso * 0.6));
-    const tarjeta = recta(this.rivalesEl[j - 1].getBoundingClientRect());   // de aquí salen sus fichas
+    const tarjeta = recta(this.rivalesEl[j - 1].querySelector('.carita').getBoundingClientRect());   // de aquí salen sus fichas
     const inicio = Date.now();
     const decision = await this.pensar({
       mesa: p.mesa, atril: yo.atril, bajado: yo.bajado, nivel: p.nivel,
@@ -844,7 +840,7 @@ class PartidaRummy {
       // 1) Se enmarcan las combinaciones de la mesa que va a cambiar, aún sin tocarlas
       if (quitadas.length) {
         for (const id of quitadas) this.tocadas.add(id);
-        this.textoRival = reorganiza ? 'va a reorganizar la mesa' : 'va a añadir fichas';
+        this.textoRival = reorganiza ? 'va a cambiar la mesa' : 'va a añadir fichas';
         this.pintar();
         await espera(paso);
         if (!this.vivo) return;
@@ -870,7 +866,6 @@ class PartidaRummy {
       }
       this.vistaMesa = null;
       R.aplicarJugada(p, j, decision.mesa, decision.atril);
-      this.ultimaAccion[j] = `ha puesto ${puestas.length === 1 ? '1 ficha' : `${puestas.length} fichas`}`;
     } else {
       // Mientras aún es su turno, un dorso va del montón a su tarjeta; después roba de verdad
       // (y el turno pasa al siguiente)
@@ -880,8 +875,7 @@ class PartidaRummy {
         await this.dorsoAl(j, recta(this.accionBtn.getBoundingClientRect()), vuelo);
         if (!this.vivo) return;
       }
-      const ficha = R.robar(p, j);
-      this.ultimaAccion[j] = ficha === undefined ? 'ha pasado' : 'ha robado una ficha';
+      R.robar(p, j);   // con el montón vacío, pasa
       this.textoRival = null;
     }
     this.animando = false;
