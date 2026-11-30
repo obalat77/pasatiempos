@@ -138,13 +138,24 @@ test('si aun así no cabe, fichas más pequeñas (el tamaño más grande que que
 });
 
 test('filasDeMas: al encoger, deja sitio para más filas', () => {
-  const mesa = Array.from({ length: 12 }, () => combo(3));
-  const justo = crearDisposicion().colocar(mesa, { ...MEDIDAS, H: CUATRO_FILAS_36 });
-  const holgado = crearDisposicion().colocar(mesa, { ...MEDIDAS, H: CUATRO_FILAS_36, filasDeMas: 1 });
-  assert.equal(justo.fm, 36);
-  assert.equal(holgado.fm, FICHA_MIN);
+  // 24 combinaciones: 7 filas con «Nueva»; con fichas de 40 no caben en 500 de alto, con 39 sí;
+  // 8 filas (una de más) caben con 34
+  const mesa = Array.from({ length: 24 }, () => combo(3));
+  const justo = crearDisposicion().colocar(mesa, { ...MEDIDAS, H: 500 });
+  const holgado = crearDisposicion().colocar(mesa, { ...MEDIDAS, H: 500, filasDeMas: 1 });
+  assert.equal(justo.fm, 39);
+  assert.equal(holgado.fm, 34);
+  assert.equal(holgado.filas.length, 6, 'la séptima fila es la de «Nueva combinación»');
   // Sin necesidad de encoger, filasDeMas no cambia nada
   assert.equal(crearDisposicion().colocar(ocho(), { ...MEDIDAS, filasDeMas: 2 }).fm, 40);
+});
+
+test('filasDeMas: si ni con el mínimo cabe la fila de más, el tamaño más grande sin ella', () => {
+  // 12 combinaciones: 4 filas, que caben con 36; 5 filas no caben ni con 34
+  const mesa = Array.from({ length: 12 }, () => combo(3));
+  const r = crearDisposicion().colocar(mesa, { ...MEDIDAS, H: CUATRO_FILAS_36, filasDeMas: 1 });
+  assert.equal(r.fm, 36, 'no baja al mínimo sin necesidad');
+  assert.equal(r.desborda, false);
 });
 
 test('nunca por debajo del mínimo; si no cabe ni así, avisa (la mesa se desplaza)', () => {

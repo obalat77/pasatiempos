@@ -118,24 +118,21 @@ export function crearDisposicion() {
       for (const id of orden) ponerAlFinal(filas, id, fm);
       return filas;
     };
-    // El tamaño más grande (hasta `desde`) con el que cabe todo recolocado sin huecos; si hay que
-    // encoger, con sitio para `filasDeMas` filas más
+    // El tamaño más grande (hasta `desde`, al píxel) con el que cabe todo recolocado sin huecos.
+    // Si hay que encoger, con sitio para `filasDeMas` filas más; si ni con el mínimo cabe esa
+    // fila de más, el más grande sin ella (si no, las fichas bajarían al mínimo sin necesidad)
+    const mayorQueCabe = (orden, desde, deMas) => {
+      for (let p = desde; p >= FICHA_MIN; p--) {
+        const filas = repartir(orden, p);
+        if (cabe(filas, p, deMas)) return { fm: p, filas };
+      }
+      return null;
+    };
     const ajustar = (orden, desde) => {
-      let fm = desde;
-      let filas = repartir(orden, fm);
-      if (cabe(filas, fm)) return { fm, filas };
-      while (fm > FICHA_MIN && !cabe(filas, fm, filasDeMas)) {
-        fm = Math.max(FICHA_MIN, fm - 4);
-        filas = repartir(orden, fm);
-      }
-      // Afinar de 1 en 1 hacia arriba: el más grande que quepa
-      for (let p = fm + 1; p < Math.min(desde, fm + 4); p++) {
-        const f = repartir(orden, p);
-        if (!cabe(f, p, filasDeMas)) break;
-        fm = p;
-        filas = f;
-      }
-      return { fm, filas };
+      const filas = repartir(orden, desde);
+      if (cabe(filas, desde)) return { fm: desde, filas };
+      return mayorQueCabe(orden, desde - 1, filasDeMas) || mayorQueCabe(orden, desde - 1, 0)
+        || { fm: FICHA_MIN, filas: repartir(orden, FICHA_MIN) };
     };
 
     const presentes = new Set(combos.map((c) => c.id));
