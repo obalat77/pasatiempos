@@ -104,6 +104,7 @@
   min-width: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
+  overflow-anchor: none;        /* v1.8: el navegador no la recoloca sola si cambia lo de arriba */
   padding: 24px 12px 12px;     /* v1.8: sin marco: la mesa es el propio fondo. 12 px: lo que sobresale
                                   el marco amarillo de una combinación (relleno 4 + separación 4 + 3);
                                   arriba, 24, para que la primera fila no quede pegada a los jugadores */
@@ -121,6 +122,7 @@
 .combinacion.destino { cursor: pointer; }
 /* La combinación (o «Nueva combinación») que recibirá la ficha que arrastras (v1.7) */
 .combinacion.apuntada, .zona-nueva.apuntada { box-shadow: 0 0 0 4px var(--sobre-tapete); }
+.zona-nueva.oculta { visibility: hidden; }   /* v1.8: guarda su sitio fuera de tu turno */
 .zona-nueva {
   width: calc(var(--fm-ancho) * 3 + 8px);
   min-height: calc(var(--fm-ancho) * 1.375);
@@ -273,7 +275,7 @@
 .mini.c-k { color: var(--negro); }
 .mini.c-o { color: var(--verde); }
 /* La ficha que pone un rival, dibujada en su tarjeta (v1.8: «pone [13]» en vez de «pone 13 verde») */
-.mini-linea { width: 1.5rem; height: 1.625rem; font-size: 1.125rem; vertical-align: middle; box-shadow: none; }
+.mini-linea { width: 1.5rem; height: 1.625rem; font-size: 1.125rem; vertical-align: middle; box-shadow: none; margin: -0.3rem 0; }   /* sin agrandar la línea (la tarjeta, la barra y la mesa no se mueven) */
 .mini-linea.comodin { color: var(--rojo); }
 .mini-linea.comodin svg { width: 80%; height: auto; }
 .rummy-botones .terminar { background: var(--j-texto); color: var(--j-fondo); border-color: transparent; font-weight: 800; }

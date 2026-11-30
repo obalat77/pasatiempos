@@ -390,10 +390,13 @@ class PartidaRummy {
         });
       }));
     });
+    // v1.8: «Nueva combinación» ocupa siempre su sitio (fuera de tu turno, invisible y sin poder
+    // tocarse): si apareciera y desapareciera, las fichas cambiarían de tamaño en cada turno y
+    // toda la mesa se movería
     const nueva = turnoMio
       ? h('button', { type: 'button', class: 'zona-nueva', dataset: { destino: 'nueva' }, on: { click: () => this.soltarEn('nueva') } }, 'Nueva combinación')
-      : null;
-    this.mesaEl.replaceChildren(...combos, ...(nueva ? [nueva] : []));
+      : h('button', { type: 'button', class: 'zona-nueva oculta', disabled: true, tabindex: '-1', 'aria-hidden': 'true' }, 'Nueva combinación');   // mismo elemento: mide igual
+    this.mesaEl.replaceChildren(...combos, nueva);
 
     // Atril (dos baldas)
     const mio = turnoMio ? this.atrilT : p.jugadores[0].atril;
