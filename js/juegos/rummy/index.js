@@ -668,6 +668,7 @@ class PartidaRummy {
     this.mesaT = this.p.mesa.map((c) => [...c]);
     this.atrilT = [...yo.atril];
     this.copiaMesa = this.disposicion.instantanea();   // «Deshacer jugada»: cada combinación, a su sitio
+    this.casillasAntes = [...this.casillas];          // … y cada ficha, a su casilla del atril
     this.sel = null;
     this.miTurno = true;
     this.iniciarTiempoTurno();
@@ -813,6 +814,7 @@ class PartidaRummy {
     this.mesaT = this.mesaAntes.map((c) => [...c]);
     this.atrilT = [...this.atrilAntes];
     if (this.copiaMesa) this.disposicion.restaurar(this.copiaMesa);
+    if (this.casillasAntes) this.casillas = [...this.casillasAntes];
     this.sel = null;
     this.mensaje = null;
     this.pintarMoviendo({ duracion: VUELO_ORDENAR });
