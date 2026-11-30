@@ -112,6 +112,7 @@
   align-items: center;
   gap: 20px;
 }
+.baldosa-dibujo { flex: none; width: 150px; display: flex; justify-content: center; }
 .baldosa-texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .baldosa-nombre { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }   /* 30 px */
 .baldosa-sub { font-size: 1.25rem; line-height: 1.25; }                          /* 20 px */
@@ -127,14 +128,6 @@
   display: inline-flex;
   align-items: center;
 }
-.baldosa.juego-rummy {
-  grid-column: 1 / -1;
-  min-height: 0;
-  flex-direction: row;
-  align-items: center;
-  gap: 22px;
-}
-.baldosa.juego-rummy .baldosa-jugar { margin: 0 0 0 auto; }
 
 /* Dibujos de las baldosas (84 px de alto), con el color del juego */
 .icono-juego { --icono: 72px; flex: none; height: var(--icono); display: flex; align-items: center; gap: 8px; font-weight: 800; }
@@ -180,13 +173,13 @@
     align-items: stretch;
   }
   .inicio-izquierda { display: flex; flex-direction: column; gap: 24px; min-height: 100%; }
-  .inicio .juegos { grid-column: 2; grid-row: 1; grid-template-rows: 1fr 1fr auto; }
+  .inicio .juegos { grid-column: 2; grid-row: 1; }
   .inicio .baldosa { min-height: 0; }
   .continuar { grid-template-columns: minmax(0, 1fr); }
   .continuar-reanudar { width: 100%; }
   .inicio .icono-juego { --icono: 64px; }
-  .inicio .baldosa { padding: 18px 22px 16px; gap: 6px; }
-  .inicio .baldosa.juego-rummy { gap: 18px; }
+  .inicio .baldosa { padding: 12px 22px; gap: 18px; }
+  .inicio .baldosa-dibujo { width: 140px; }
   .inicio-nav { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   html[data-texto="grande"] .inicio .icono-juego { --icono: 52px; }
   html[data-texto="grande"] .inicio-nav .boton { min-height: 4.25rem; }
@@ -196,16 +189,15 @@
 html[data-texto="grande"] .inicio { gap: 12px; }
 html[data-texto="grande"] .continuar { padding: 16px 24px; gap: 10px 16px; }
 html[data-texto="grande"] .juegos { gap: 12px; }
-html[data-texto="grande"] .baldosa { min-height: 0; padding: 14px 20px; gap: 6px; }
+html[data-texto="grande"] .baldosa { min-height: 0; padding: 12px 20px; gap: 16px; }
 html[data-texto="grande"] .icono-juego { --icono: 64px; }
-html[data-texto="grande"] .baldosa.juego-rummy { gap: 18px; }
 @media (orientation: landscape) {
   html[data-texto="grande"] .inicio { padding-top: max(36px, env(safe-area-inset-top)); padding-bottom: max(36px, env(safe-area-inset-bottom)); }
 }
 @media (orientation: portrait) {
   .inicio-izquierda { display: contents; }
   .inicio .continuar { order: 1; }
-  .inicio .juegos { order: 2; }
+  .inicio .juegos { order: 2; flex: 1 0 auto; }   /* v1.8: las cinco filas reparten el alto que sobra */
   .inicio .inicio-nav { order: 3; }
 }
 
@@ -213,14 +205,28 @@ html[data-texto="grande"] .baldosa.juego-rummy { gap: 18px; }
 .ajustes-columnas { display: flex; flex-direction: column; gap: 24px; }
 .ajustes-columna { display: contents; }              /* vertical: una sola columna ordenada */
 .seccion-ajustes { display: flex; flex-direction: column; gap: 24px; }
+/* v1.8: cada tarjeta empieza con una cabecera con su título, todas del mismo color (el acento
+   suave de la app). Dentro, el nombre de cada ajuste */
+.seccion-ajustes { padding-top: 0; overflow: hidden; }
+.titulo-seccion {
+  margin: 0 -28px;
+  padding: 16px 28px;
+  font-size: 1.75rem;
+  font-weight: 800;
+  background: var(--acento-suave);
+  color: var(--texto);
+}
 .grupo-ajuste { display: flex; flex-direction: column; gap: 12px; }
-.grupo-ajuste h2, .seccion-interruptores > h2 { font-size: 1.5rem; font-weight: 700; }
-.seccion-interruptores { padding-top: 8px; padding-bottom: 8px; display: flex; flex-direction: column; }
-.seccion-interruptores > h2 { margin: 16px 0 4px; }
+.grupo-ajuste h3 { font-size: 1.375rem; font-weight: 700; }
+.generales-grupos { display: flex; flex-direction: column; gap: 24px; }
+.seccion-interruptores { gap: 0; }
+.seccion-interruptores > .titulo-seccion { margin-bottom: 4px; }
 .segmentado .texto-grande { font-size: 1.5625rem; } /* 25 px: muestra el tamaño «Grande» */
-.nota { font-size: 1.1875rem; color: var(--texto-2); }
 .pie { margin-top: auto; padding-top: 8px; text-align: center; font-size: 1.125rem; color: var(--texto-2); }
 @media (orientation: landscape) {
+  /* v1.8: los generales en una fila a todo el ancho (Tema y Tamaño del texto, uno al lado del
+     otro) y los de los juegos en dos columnas: Sudoku, Palabras y Cálculos | Rummy */
+  .generales-grupos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
   .ajustes-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
   .ajustes-columna { display: flex; flex-direction: column; gap: 20px; }
 }

@@ -179,7 +179,7 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Sin control de v
 ### 4.1 Inicio
 - Cabecera: título «Pasatiempos» (50 px, 800) y fecha de hoy debajo. (v1.6: sin el icono «P».)
 - Tarjeta **«Continuar partida»** (solo si hay una en curso; la más reciente): título «Sigue con el <juego>», detalle (p. ej. «Intermedio, te quedan 16 fichas» o «Fácil, 37 de 81 casillas»), botón «Reanudar» (píldora blanca). Fondo: el tapete del Rummy si es una partida de Rummy, con las primeras fichas del atril; en los demás juegos, `--j-fondo` de ese juego con su barra de progreso.
-- **Juegos**, en este orden: Sudoku, Palabras, Parejas de números, Cálculos cruzados, Rummy, como **baldosas de juego** (§3.3) en dos columnas: Sudoku y Palabras; Parejas y Cálculos; Rummy ocupa la fila entera (icono, nombre y «Jugar» en una sola línea).
+- **Juegos**, en este orden: Sudoku, Palabras, Parejas de números, Cálculos cruzados, Rummy, como **baldosas de juego** (§3.3) en una **lista de cinco filas iguales** (v1.8, a petición del usuario: antes dos columnas y el Rummy, más bajo, a lo ancho, y las baldosas no medían lo mismo): en cada fila, el dibujo del juego (en un hueco del mismo ancho para todos), el nombre y el subtítulo, y «Jugar» a la derecha. Las cinco filas reparten el alto disponible. Se descartó 3 + 2 (tres arriba, dos abajo): con tres columnas, «Parejas de números» no cabe con texto Grande.
 - Botones grandes **Estadísticas** y **Ajustes** (botones secundarios), abajo.
 - Horizontal: columna izquierda de 420 px con cabecera, «Continuar» y Estadísticas/Ajustes; a la derecha las baldosas, con la misma disposición.
 - Al elegir un juego con dificultades, preguntar la dificultad con botones grandes (Fácil / Medio / Difícil / Experto), recordando la última elegida (se resalta).
@@ -202,12 +202,12 @@ Disposición (v1.8, a petición del usuario): en horizontal, arriba y a todo el 
 Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen cuando ese juego está disponible:
 - **Tema:** Claro / Oscuro / Automático.
 - **Tamaño del texto:** Normal / Grande.
+- **Sonido** (v1.8, §3.5): sí por defecto.
 - **Sudoku:** Marcar errores en rojo (sí), Mostrar cronómetro (sí), Resaltar números iguales (no).
 - **Palabras: modo de juego:** Crucigrama / Lista (más difícil).
 - **Cálculos cruzados:** Marcar errores en rojo (sí).
-- **Sonido** (v1.8, §3.5): sí por defecto.
-- **Rummy: nivel de los rivales:** Principiante / Intermedio / Experto (común a los tres; se aplica desde la próxima partida).
-- **Rummy: tiempo por turno** (v1.6): Sin límite (por defecto) / 2 min / 1 min / 30 s. Nota: «Si se acaba, robas una ficha. Se aplica desde tu próximo turno.»
+- **Rummy: nivel de los rivales:** Principiante / Intermedio / Experto (común a los tres; se aplica desde la próxima partida; v1.8: sin nota debajo, a petición del usuario).
+- **Rummy: tiempo por turno** (v1.6): Sin límite (por defecto) / 2 min / 1 min / 30 s. (v1.8: sin nota debajo; antes «Si se acaba, robas una ficha. Se aplica desde tu próximo turno.»)
 - **Rummy: mostrar cronómetro** (v1.6): sí por defecto.
 - **Rummy: velocidad de los rivales** (v1.7): Normal (0,6 s por paso) / Despacio (1,2 s, por defecto) / Muy despacio (2 s). (v1.8: sin nota debajo) Se aplica desde el siguiente turno de un rival.
 - Pie: versión de la app.

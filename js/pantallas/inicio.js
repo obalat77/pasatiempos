@@ -31,7 +31,7 @@ function iconoJuego(id) {
 
 function baldosa(juego, ctx) {
   const contenido = (sub) => [
-    iconoJuego(juego.id),
+    h('span', { class: 'baldosa-dibujo' }, iconoJuego(juego.id)),   // v1.8: todos en un hueco del mismo ancho
     h('span', { class: 'baldosa-texto' },
       h('span', { class: 'baldosa-nombre' }, juego.nombre),
       sub),
