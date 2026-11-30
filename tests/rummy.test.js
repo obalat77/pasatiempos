@@ -387,6 +387,20 @@ test('casillas: mover, intercambiar, robar y crecer', () => {
   assert.deepEqual(ajustarCasillas(vieja, [1, 2, 3]), [...fila([1, 2]), ...fila([3])]);
 });
 
+test('mismoSitio: para «Deshacer jugada», si el atril sigue como al empezar el turno', async () => {
+  const { mismoSitio } = await import('../js/juegos/rummy/reglas.js');
+  const _ = null;
+  const fila = (xs, n = 10) => [...xs, ...Array(n - xs.length).fill(null)];
+  const antes = [...fila([1, 2, 3, _, 5, 6]), ...fila([7, 8])];
+  // Has puesto el 5 y el 6 en la mesa: lo demás sigue en su sitio
+  assert.ok(mismoSitio([...fila([1, 2, 3]), ...fila([7, 8])], antes));
+  // También si las baldas han cambiado de tamaño (la de abajo sigue siendo la de abajo)
+  assert.ok(mismoSitio([...fila([1, 2, 3], 11), ...fila([7, 8], 11)], antes));
+  // Has cambiado el 2 de sitio (o has ordenado): no
+  assert.ok(!mismoSitio([...fila([1, _, 3, 2]), ...fila([7, 8])], antes));
+  assert.ok(!mismoSitio([...fila([7, 8]), ...fila([1, 2, 3])], antes));
+});
+
 test('velocidad de los rivales: por defecto despacio (1,2 s por paso)', async () => {
   const { AJUSTES_POR_DEFECTO } = await import('../js/core/ajustes.js');
   const R = await import('../js/juegos/rummy/reglas.js');

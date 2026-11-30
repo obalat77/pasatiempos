@@ -452,6 +452,16 @@ export function moverEnCasillas(casillas, id, destino) {
   return c;
 }
 
+/**
+ * ¿Están las fichas de `casillas` en la misma balda y casilla que en `antes`? (Las que faltan no
+ * cuentan: son las que están en la mesa.) Las baldas pueden tener distinto número de casillas.
+ */
+export function mismoSitio(casillas, antes) {
+  const sitio = (c, k) => { const n = porBaldaDe(c); return k < n ? k : 1000 + k - n; };
+  const enAntes = new Map(antes.map((id, k) => [id, sitio(antes, k)]));
+  return casillas.every((id, k) => id === null || enAntes.get(id) === sitio(casillas, k));
+}
+
 /** Las fichas del atril en el orden de sus casillas (arriba y después abajo). */
 export const fichasEnCasillas = (casillas) => casillas.filter((x) => x !== null);
 

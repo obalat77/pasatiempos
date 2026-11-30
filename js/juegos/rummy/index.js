@@ -825,7 +825,9 @@ class PartidaRummy {
     this.mesaT = this.mesaAntes.map((c) => [...c]);
     this.atrilT = [...this.atrilAntes];
     if (this.copiaMesa) this.disposicion.restaurar(this.copiaMesa);
-    if (this.casillasAntes) this.casillas = [...this.casillasAntes];
+    // Si no has cambiado de sitio las fichas del atril, cada una vuelve a su casilla; si lo has
+    // reordenado, se respeta tu orden y las que vuelven de la mesa van detrás
+    if (this.casillasAntes && R.mismoSitio(this.casillas, this.casillasAntes)) this.casillas = [...this.casillasAntes];
     this.sel = null;
     this.mensaje = null;
     this.pintarMoviendo({ duracion: VUELO_ORDENAR });
