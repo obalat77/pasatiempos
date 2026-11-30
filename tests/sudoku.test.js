@@ -211,3 +211,21 @@ test('la partida se puede guardar como JSON y seguir', () => {
   assert.equal(deshacer(copia), 2);
   assert.equal(copia.valores[2], 0);
 });
+
+test('unidades completas al poner un número (para el sonido, v1.8)', async () => {
+  const R = await import('../js/juegos/sudoku/reglas.js');
+  const { generarSudoku } = await import('../js/juegos/sudoku/generador.js');
+  const p = R.crearPartida(generarSudoku('facil', { semilla: 5 }));
+  // Rellenar la fila 0 salvo una casilla vacía; al poner la última, la fila queda completa
+  const huecos = [...Array(9).keys()].filter((i) => !R.esDado(p, i));
+  assert.ok(huecos.length >= 1);
+  for (const i of huecos.slice(0, -1)) R.ponerNumero(p, i, p.solucion[i]);
+  const ultima = huecos.at(-1);
+  assert.equal(R.unidadesCompletas(p, ultima), 0);
+  R.ponerNumero(p, ultima, p.solucion[ultima]);
+  assert.ok(R.unidadesCompletas(p, ultima) >= 1);
+  // Un número equivocado no completa nada
+  const otra = [...Array(81).keys()].find((i) => !R.esDado(p, i) && !p.valores[i]);
+  R.ponerNumero(p, otra, (p.solucion[otra] % 9) + 1);
+  assert.equal(R.unidadesCompletas(p, otra), 0);
+});

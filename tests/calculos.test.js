@@ -162,3 +162,12 @@ test('sin «× 1» ni «÷ 1», y como mucho 1 de cada 10 números es un 1', asy
     }
   }
 });
+
+test('cuentas completas y correctas al colocar (para el sonido, v1.8)', async () => {
+  const R = await import('../js/juegos/calculos/reglas.js');
+  const p = R.crearPartida(R.generarCalculos('facil', { semilla: 9 }));
+  const k = p.huecos[0];
+  assert.equal(R.cuentasCompletasCon(p, k), 0);
+  for (const h of p.huecos) R.colocar(p, h, p.solucion[h]);
+  assert.ok(R.cuentasCompletasCon(p, k) >= 1);
+});

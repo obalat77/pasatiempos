@@ -115,6 +115,46 @@ export const SONIDOS = Object.freeze({
     [523, 659, 784].forEach((f, i) => nota(c, t + i * 0.15, f, 0.45, { tipo: 'triangle', vol: 0.7 * v }));
     nota(c, t + 0.3, 1046, 0.5, { vol: 0.15 * v });
   },
+  /** Poner un número o una ficha en un tablero (Sudoku, Cálculos): clic de madera suave */
+  clic: (c, t, v) => {
+    nota(c, t, 820, 0.05, { tipo: 'triangle', vol: 0.6 * v, hasta: 500 });
+  },
+  /** Completar algo (fila, columna o bloque del Sudoku; una cuenta de Cálculos): dos notas subiendo */
+  logro: (c, t, v) => {
+    nota(c, t, 659, 0.3, { tipo: 'triangle', vol: 0.55 * v });
+    nota(c, t + 0.12, 880, 0.4, { tipo: 'triangle', vol: 0.55 * v });
+  },
+  /** Pista: campanita suave */
+  pista: (c, t, v) => {
+    nota(c, t, 988, 0.45, { vol: 0.4 * v, ataque: 0.01 });
+    nota(c, t, 1976, 0.2, { vol: 0.06 * v });
+  },
+  /** Palabras: una nota por letra, cada una un poco más aguda (escala pentatónica, sin chirriar) */
+  letra: (c, t, v, { paso = 0 } = {}) => {
+    const escala = [0, 2, 4, 7, 9, 12, 14, 16];
+    const f = 440 * 2 ** (escala[Math.min(paso, escala.length - 1)] / 12);
+    nota(c, t, f, 0.18, { tipo: 'triangle', vol: 0.4 * v });
+  },
+  /** Palabra correcta: campanita brillante (dos notas a la vez) */
+  campanita: (c, t, v) => {
+    nota(c, t, 784, 0.6, { vol: 0.45 * v, ataque: 0.01 });
+    nota(c, t + 0.08, 1175, 0.6, { vol: 0.35 * v, ataque: 0.01 });
+  },
+  /** Palabra extra: campanita más suave y corta */
+  campanitaSuave: (c, t, v) => nota(c, t, 880, 0.35, { vol: 0.3 * v, ataque: 0.01 }),
+  /** Mezclar: soplido corto */
+  soplido: (c, t, v) => roce(c, t, 0.25, { desde: 2200, hasta: 700, vol: 0.45 * v }),
+  /** Parejas: «pop» doble al quitar una pareja */
+  pop: (c, t, v) => {
+    nota(c, t, 520, 0.07, { vol: 0.6 * v, hasta: 780 });
+    nota(c, t + 0.08, 620, 0.07, { vol: 0.6 * v, hasta: 930 });
+  },
+  /** Parejas: se elimina una fila entera (barrido suave) */
+  barrido: (c, t, v) => roce(c, t, 0.35, { desde: 500, hasta: 2600, vol: 0.4 * v }),
+  /** Parejas: «Añadir números» (cascada de clics bajando) */
+  cascada: (c, t, v) => {
+    for (let i = 0; i < 6; i++) nota(c, t + i * 0.06, 900 - i * 70, 0.05, { tipo: 'triangle', vol: 0.4 * v });
+  },
   /** Perder o sin jugadas: dos notas bajando, neutras */
   perder: (c, t, v) => {
     nota(c, t, 392, 0.35, { tipo: 'triangle', vol: 0.55 * v });
@@ -126,16 +166,16 @@ export const SONIDOS = Object.freeze({
  * Suena `nombre` (una clave de SONIDOS) si el sonido está activado. `volumen` (0–1) para los
  * flojos (lo que hacen los rivales, el reparto). Nunca falla: sin sonido disponible, no hace nada.
  */
-export function sonar(nombre, { volumen = 1 } = {}) {
+export function sonar(nombre, { volumen = 1, ...opciones } = {}) {
   try {
     if (!ajustes?.obtener('sonido') || !SONIDOS[nombre]) return;
     const ahora = Date.now();
-    if (ahora - (ultimo.get(nombre) ?? 0) < SEPARACION_MS) return;
+    if (nombre !== 'letra' && ahora - (ultimo.get(nombre) ?? 0) < SEPARACION_MS) return;   // las letras, todas
     ultimo.set(nombre, ahora);
     const c = contexto();
     if (!c) return;
     if (c.state !== 'running') { c.resume().catch(() => {}); return; }
-    SONIDOS[nombre](c, c.currentTime + 0.005, volumen);
+    SONIDOS[nombre](c, c.currentTime + 0.005, volumen, opciones);
   } catch (e) {
     console.warn('No se pudo reproducir el sonido', e);
   }

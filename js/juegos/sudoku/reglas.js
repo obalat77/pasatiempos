@@ -1,7 +1,7 @@
 // Reglas de una partida de Sudoku (ESPECIFICACION.md §5.1), sin pantalla.
 // La partida es un objeto simple (se puede guardar tal cual en IndexedDB).
 // Las funciones lo modifican y apuntan cada cambio en `historial` para poder deshacer.
-import { VECINAS, candidatosDe, contarBits } from './tablero.js';
+import { VECINAS, UNIDADES, candidatosDe, contarBits } from './tablero.js';
 
 /**
  * @param {{ tablero: number[], solucion: number[], dificultad: string }} sudoku
@@ -116,3 +116,11 @@ export function resumen(p) {
   return { llenas, progreso: llenas / 81, texto: `${llenas} de 81 casillas` };
 }
 
+
+/**
+ * Cuántas unidades (fila, columna, bloque) de la casilla i quedan completas y correctas
+ * (v1.8: para el sonido de «completar»).
+ */
+export function unidadesCompletas(p, i) {
+  return UNIDADES.filter((u) => u.includes(i) && u.every((k) => p.valores[k] === p.solucion[k])).length;
+}

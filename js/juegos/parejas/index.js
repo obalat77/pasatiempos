@@ -8,6 +8,7 @@ import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante } from '../../co
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
+import { sonar } from '../../core/sonido.js';
 
 const ID = 'parejas';
 const FILAS_MINIMAS = 8; // el tablero siempre muestra al menos 8 filas, como en el diseño
@@ -162,17 +163,22 @@ class PartidaParejas {
     const motivo = R.motivoNoPareja(this.p, this.sel, i);
     if (motivo) {
       // Aviso suave; queda seleccionado el segundo número.
+      sonar('error');
       this.sel = i;
       this.avisar(MOTIVOS[motivo] || null);
       this.pintar();
       return;
     }
+    const antes = this.p.valores.length;
     R.emparejar(this.p, this.sel, i);
+    // v1.8: «pop» al quitar la pareja; si se va una fila entera, el barrido (salvo al ganar: suena el final)
+    if (!R.vacio(this.p)) sonar(this.p.valores.length < antes ? 'barrido' : 'pop');
     this.despuesDeJugar();
   }
 
   añadir() {
     if (this.terminada || !R.añadirNumeros(this.p)) return;
+    sonar('cascada');
     this.despuesDeJugar();
     this.tablero.scrollTop = this.tablero.scrollHeight; // que se vean los números nuevos
   }
@@ -185,6 +191,7 @@ class PartidaParejas {
   pista() {
     if (this.terminada) return;
     const pista = R.darPista(this.p);
+    if (pista) sonar('pista');
     this.pistaMarcada = pista;
     this.sel = -1;
     if (pista === 'añadir') this.avisar('No quedan parejas a la vista. Toca «Añadir números».');
@@ -237,6 +244,7 @@ class PartidaParejas {
   async terminar(resultado) {
     if (this.terminada) return;
     this.terminada = true; // desde ya, el tablero no admite más jugadas
+    sonar(resultado === 'ganada' ? 'ganar' : 'perder');
     const segundos = this.reloj.detenerFinal();
     this.pintar();
     const anteriores = (await this.ctx.partidas.resultados(ID).catch(() => [])).filter((r) => r.resultado === 'ganada');

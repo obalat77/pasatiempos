@@ -331,3 +331,9 @@ export function resumen(p) {
     texto: faltan === 0 ? 'Todos los números colocados' : faltan === 1 ? 'Falta 1 número' : `Faltan ${faltan} números`,
   };
 }
+
+/** Cuántas cuentas que pasan por el hueco k están completas y salen bien (v1.8: para el sonido). */
+export function cuentasCompletasCon(p, k) {
+  return cuentas(p).filter((c) => c.celdas.includes(k) && c.celdas.every((x) => p.valores[x])
+    && evaluar(c.celdas.map((x) => p.valores[x]), c.operadores) === c.resultado).length;
+}

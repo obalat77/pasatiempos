@@ -8,8 +8,9 @@ test('el sonido viene activado y se puede quitar en Ajustes', () => {
   assert.equal(AJUSTES_POR_DEFECTO.sonido, true);
 });
 
-test('están los sonidos del Rummy', () => {
-  for (const nombre of ['ficha', 'fichaSuave', 'robar', 'turno', 'error', 'ganar', 'perder']) {
+test('están los sonidos de todos los juegos', () => {
+  for (const nombre of ['ficha', 'fichaSuave', 'robar', 'turno', 'error', 'ganar', 'perder',
+    'clic', 'logro', 'pista', 'letra', 'campanita', 'campanitaSuave', 'soplido', 'pop', 'barrido', 'cascada']) {
     assert.equal(typeof SONIDOS[nombre], 'function', nombre);
   }
 });

@@ -8,6 +8,7 @@ import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante } from '../../co
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
+import { sonar } from '../../core/sonido.js';
 
 const ID = 'calculos';
 const CASILLA_MAXIMA = 88;   // tamaño del diseño
@@ -124,7 +125,7 @@ class PartidaCalculos {
         const k = R.darPista(this.p, this.sel);
         if (k >= 0) this.sel = k;
         return k >= 0;
-      })));
+      }, () => sonar('pista'))));
 
     this.lateral = h('div', { class: 'calculos-lateral' }, this.instruccion, this.bandejaEl, this.controles);
     this.raiz.replaceChildren(cabecera, this.zona, this.lateral);
@@ -187,14 +188,21 @@ class PartidaCalculos {
       k = vacios[0];
       this.sel = k;
     }
-    this.accion(() => R.colocar(this.p, k, n));
+    this.accion(() => R.colocar(this.p, k, n), () => {
+      // v1.8: clic al colocar; «toc» si está mal (solo con «Marcar errores en rojo»); dos notas si sale una cuenta
+      const mal = this.p.valores[k] !== this.p.solucion[k];
+      if (mal && this.ctx.ajustes.obtener('calculos.marcarErrores')) sonar('error');
+      else if (R.cuentasCompletasCon(this.p, k)) sonar('logro');
+      else sonar('clic');
+    });
   }
 
-  accion(fn) {
+  accion(fn, alHacer = null) {
     if (this.terminada || !fn()) return;
     this.avisar(null);
     this.pintar();
     if (R.resuelto(this.p)) { this.terminar(); return; }
+    alHacer?.();
     if (R.bandeja(this.p).length === 0) {
       this.avisar('Están todos colocados, pero alguna cuenta no sale. Cambia algún número.');
     }
@@ -226,6 +234,7 @@ class PartidaCalculos {
   async terminar() {
     if (this.terminada) return;
     this.terminada = true; // desde ya, el tablero no admite más jugadas
+    sonar('ganar');
     const segundos = this.reloj.detenerFinal();
     this.sel = -1;
     this.pintar();

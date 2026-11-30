@@ -11,6 +11,7 @@ import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import { generarSudoku } from './generador.js';
 import { fila, columna, bloque } from './tablero.js';
 import * as R from './reglas.js';
+import { sonar } from '../../core/sonido.js';
 
 const ID = 'sudoku';
 
@@ -126,7 +127,7 @@ class PartidaSudoku {
           const i = R.darPista(this.p, this.sel);
           if (i >= 0) this.sel = i;
           return i >= 0;
-        }))),
+        }, () => sonar('pista')))),
       h('div', { class: 'sudoku-teclado' }, this.teclas));
 
     this.lateral = h('div', { class: 'sudoku-lateral' }, this.controles);
@@ -193,7 +194,15 @@ class PartidaSudoku {
 
   numero(n) {
     if (this.sel < 0) return;
-    this.accion(() => (this.modoNotas ? R.alternarNota(this.p, this.sel, n) : R.ponerNumero(this.p, this.sel, n)));
+    const i = this.sel;
+    this.accion(() => (this.modoNotas ? R.alternarNota(this.p, i, n) : R.ponerNumero(this.p, i, n)), () => {
+      if (this.modoNotas) return;
+      // v1.8: clic al poner; «toc» si está mal (solo con «Marcar errores en rojo»); dos notas si completa algo
+      const mal = this.p.valores[i] !== this.p.solucion[i];
+      if (mal && this.ctx.ajustes.obtener('sudoku.marcarErrores')) sonar('error');
+      else if (!mal && R.unidadesCompletas(this.p, i)) sonar('logro');
+      else sonar('clic');
+    });
   }
 
   alternarNotas() {
@@ -203,12 +212,12 @@ class PartidaSudoku {
   }
 
   /** Ejecuta una jugada; si cambió algo, repinta, guarda y comprueba si se ha terminado. */
-  accion(fn) {
+  accion(fn, alHacer = null) {
     if (this.pausada || this.terminada) return;
     if (!fn()) return;
     this.pintar();
     if (R.resuelto(this.p)) this.terminar();
-    else this.guardar();
+    else { alHacer?.(); this.guardar(); }   // al resolverlo suena el final, no lo de la jugada
   }
 
   tecla(e) {
@@ -295,6 +304,7 @@ class PartidaSudoku {
   async terminar() {
     if (this.terminada) return;
     this.terminada = true; // desde ya, el tablero no admite más jugadas
+    sonar('ganar');
     const segundos = this.reloj.detenerFinal(); // el reloj de arriba y el tiempo final coinciden
     this.sel = -1;
     this.pintar();

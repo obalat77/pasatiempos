@@ -6,6 +6,7 @@ import { numero } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, mostrarFlotante } from '../../core/final.js';
 import * as R from './reglas.js';
+import { sonar } from '../../core/sonido.js';
 
 const ID = 'palabras';
 const CLAVE_NIVEL = 'palabras.nivel';
@@ -292,7 +293,7 @@ class PartidaPalabras {
     try { this.rueda.setPointerCapture(e.pointerId); } catch { /* sin captura también funciona */ }
     this.mensajeHasta = 0;
     let añadidas = 0;
-    if (!this.camino.includes(i)) { this.camino.push(i); añadidas = 1; }
+    if (!this.camino.includes(i)) { this.camino.push(i); añadidas = 1; sonar('letra', { paso: this.camino.length - 1 }); }
     else if (this.camino.at(-1) === i && this.camino.length > 0) { /* volver a tocar la última: se quita al soltar */ }
     this.arrastre = { puntero: e.pointerId, añadidas, inicial: i, movido: false, x, y };
     this.pintarRueda();
@@ -308,6 +309,7 @@ class PartidaPalabras {
         this.camino.pop();                      // volver atrás deshace la última letra
       } else if (!this.camino.includes(i)) {
         this.camino.push(i);
+        sonar('letra', { paso: this.camino.length - 1 });   // v1.8: cada letra, una nota más aguda
         this.arrastre.movido = true;
       }
     }
@@ -342,6 +344,11 @@ class PartidaPalabras {
     this.camino = [];
     if (!intento) { this.pintarRueda(); return; }
     const resultado = R.comprobar(this.p, this.nivel, intento, this.modo);
+    // v1.8: campanita si es del nivel (salvo la última: suena el final), más suave si es extra,
+    // «toc» si no vale o está repetida (las de menos de 3 letras, sin sonido: suelen ser sin querer)
+    if (resultado === 'nueva' && !R.completo(this.p, this.nivel)) sonar('campanita');
+    else if (resultado === 'extra') sonar('campanitaSuave');
+    else if (resultado !== 'nueva' && resultado !== 'corta') sonar('error');
     if (resultado === 'nueva') this.mensajeHasta = 0;
     else this.avisar(MENSAJES[resultado]);
     this.pintar();
@@ -352,6 +359,7 @@ class PartidaPalabras {
     if (this.terminada) return;
     this.camino = [];
     R.mezclar(this.p);
+    sonar('soplido');
     this.colocarLetras();
     this.pintarRueda();
     this.guardar();
@@ -361,6 +369,7 @@ class PartidaPalabras {
     if (this.terminada) return;
     const r = R.darPista(this.p, this.nivel, this.modo);
     if (!r) return;
+    if (!R.completo(this.p, this.nivel)) sonar('pista');
     this.pintar();
     this.despuesDeJugar();
   }
@@ -397,6 +406,7 @@ class PartidaPalabras {
 
   async terminar() {
     this.terminada = true;
+    sonar('ganar');
     const segundos = this.reloj.detenerFinal();
     const { p } = this;
     await this.ctx.partidas.cerrar(ID, 'terminada', {
