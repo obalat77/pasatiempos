@@ -160,3 +160,27 @@ test('modo lista: las palabras no comparten letras; la pista empieza por la prim
   assert.ok(p.encontradas.includes('MORA'));
   assert.equal(p.pistas, 4);
 });
+
+test('una palabra que queda entera a la vista por cruces y pistas cuenta como encontrada (nivel 142)', () => {
+  const n = niveles[141];   // TEN cruza con TENIA y ANTE
+  const p = crearPartida(n);
+  // Pistas hasta descubrir dos letras de TEN, sin completarla
+  while (!['4,0', '4,1'].every((k) => p.reveladas.includes(k))) darPista(p, n);
+  for (const w of n.palabras.filter((x) => x !== 'TEN')) comprobar(p, n, w);
+  assert.ok(p.encontradas.includes('TEN'));
+  assert.ok(completo(p, n));
+});
+
+test('jugando a la vez con palabras y pistas, en los 1.000 niveles Pista nunca se queda sin hacer nada', () => {
+  for (const modo of ['crucigrama', 'lista']) {
+    for (const n of niveles) {
+      const p = crearPartida(n);
+      let k = 0;
+      for (let paso = 0; paso < 300 && !completo(p, n); paso++) {
+        if (paso % 2) assert.ok(darPista(p, n, modo), `nivel ${n.id} (${modo})`);
+        else { const w = n.palabras[k++ % n.palabras.length]; comprobar(p, n, w, modo); }
+      }
+      assert.ok(completo(p, n), `nivel ${n.id} (${modo})`);
+    }
+  }
+});

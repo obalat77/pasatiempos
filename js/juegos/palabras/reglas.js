@@ -151,11 +151,12 @@ export function crearPartida(nivel) {
  * Comprueba un intento. Devuelve:
  * 'nueva' | 'repetida' | 'extra' | 'extra-repetida' | 'corta' | 'no'
  */
-export function comprobar(p, nivel, intento) {
+export function comprobar(p, nivel, intento, modo = 'crucigrama') {
   if (intento.length < 3) return 'corta';
   if (nivel.palabras.includes(intento)) {
     if (p.encontradas.includes(intento)) return 'repetida';
     p.encontradas.push(intento);
+    completarVisibles(p, nivel, modo);
     return 'nueva';
   }
   if (nivel.extra.includes(intento)) {
@@ -198,6 +199,9 @@ export function letraVisible(p, nivel, c, k, modo = 'crucigrama') {
  * Devuelve { clave, palabra, completada } o null.
  */
 export function darPista(p, nivel, modo = 'crucigrama') {
+  // Una palabra que ya está entera a la vista no necesita pista: cuenta como encontrada.
+  const vista = completarVisibles(p, nivel, modo)[0];
+  if (vista) return { clave: null, palabra: vista, completada: true };
   const pendientes = nivel.crucigrama
     .filter((c) => !p.encontradas.includes(c.palabra))
     .sort((a, b) => a.palabra.length - b.palabra.length);
@@ -212,6 +216,23 @@ export function darPista(p, nivel, modo = 'crucigrama') {
     return { clave: claves[k], palabra: c.palabra, completada };
   }
   return null;
+}
+
+/**
+ * Las palabras pendientes que ya se ven enteras (en crucigrama, porque sus letras las han
+ * descubierto otras palabras y pistas) pasan a encontradas. Devuelve las que han pasado.
+ * Sin esto, Pista no tendría nada que descubrir y el nivel parecería atascado.
+ */
+export function completarVisibles(p, nivel, modo = 'crucigrama') {
+  const nuevas = [];
+  for (const c of nivel.crucigrama) {
+    if (p.encontradas.includes(c.palabra)) continue;
+    if (casillasDe(c).every((_, k) => letraVisible(p, nivel, c, k, modo))) {
+      p.encontradas.push(c.palabra);
+      nuevas.push(c.palabra);
+    }
+  }
+  return nuevas;
 }
 
 /** Reordena la rueda (siempre distinta de la anterior si hay más de una letra distinta). */

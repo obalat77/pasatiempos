@@ -341,7 +341,7 @@ class PartidaPalabras {
     const intento = this.camino.map((i) => this.p.letras[i]).join('');
     this.camino = [];
     if (!intento) { this.pintarRueda(); return; }
-    const resultado = R.comprobar(this.p, this.nivel, intento);
+    const resultado = R.comprobar(this.p, this.nivel, intento, this.modo);
     if (resultado === 'nueva') this.mensajeHasta = 0;
     else this.avisar(MENSAJES[resultado]);
     this.pintar();

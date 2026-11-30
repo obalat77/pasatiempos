@@ -243,7 +243,7 @@ Reglas:
 - Crear un **script de validación** (`tests/`) que compruebe los 1.000 niveles; además, cada palabra ocupa una tira completa del crucigrama (no puede quedar dentro de otra). Fuentes: diccionario es_ES de LibreOffice (MPL 1.1) y FrequencyWords (CC BY-SA 4.0), citadas en `data/palabras/FUENTES.md`; todas las palabras de los niveles revisadas a mano (`excluidas.txt`).
 - **Interacción:** deslizar el dedo por las letras **y también** tocar letras una a una. La palabra en curso aparece sobre la rueda; se comprueba al levantar el dedo o, en modo toque, al tocar la palabra en curso. Tocar fuera la borra.
 - Palabras **extra** (válidas pero no del nivel): se guardan y se muestran como «Palabras extra encontradas».
-- Botones: **Mezclar** (reordena la rueda) y **Pista** (descubre una letra de una palabra pendiente). Pistas ilimitadas pero contadas.
+- Botones: **Mezclar** (reordena la rueda) y **Pista** (descubre una letra de una palabra pendiente; si con eso se ve entera, cuenta como encontrada). Pistas ilimitadas pero contadas. En el crucigrama, una palabra pendiente que queda entera a la vista porque sus letras las han descubierto otras palabras y pistas también cuenta como encontrada (v1.8; antes no contaba y «Pista» dejaba de hacer nada: el nivel parecía atascado).
 - Al completar: «¡Nivel completado!» y «Siguiente nivel». Se guarda el nivel alcanzado. «Jugar» en Inicio abre directamente el nivel en curso (sin ventana de elección); Inicio muestra «Nivel N de 1.000». Estadísticas de Palabras: último nivel completado, palabras extra, racha, tiempo total y últimos niveles.
 - Diseños: `Palabras-Light`, `Palabras-H-Light` (crucigrama), `Palabras-Lista-Light`, `Palabras-Lista-H-Light` (lista) y oscuros.
 
