@@ -133,22 +133,6 @@
   color: var(--sobre-acento);
 }
 
-/* ---------- Ajustes de sí o no (v1.8; antes, interruptor de 76 × 44) ----------
-   Fila con el nombre en negrita y, a la derecha, un selector «Sí | No» de dos botones fijos. */
-.fila-ajuste {
-  padding: 12px 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  border-bottom: 1px solid var(--pista);
-  font-size: 1.375rem;          /* 22 px, como los nombres de los demás ajustes */
-  font-weight: 700;
-}
-.fila-ajuste:last-child { border-bottom: 0; }
-.segmentado-si-no { flex: none; grid-auto-columns: 64px; }   /* fijo: con texto Grande, el nombre cabe en una línea */
-.grupo-ajuste > .segmentado-si-no { align-self: flex-start; }   /* Sonido: no se estira a lo ancho */
-
 /* ---------- Ventana modal (v1.6) ----------
    Barra con el color del juego (título + «Cerrar»), «Seguir» destacado y niveles en 2 × 2. */
 .dialogo {

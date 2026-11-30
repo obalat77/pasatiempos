@@ -219,15 +219,15 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
 .grupo-ajuste { display: flex; flex-direction: column; gap: 12px; }
 .grupo-ajuste h3 { font-size: 1.375rem; font-weight: 700; }
 .generales-grupos { display: flex; flex-direction: column; gap: 24px; }
-.seccion-filas { gap: 0; }
-.seccion-filas > .titulo-seccion { margin-bottom: 4px; }
 .segmentado .texto-grande { font-size: 1.5625rem; } /* 25 px: muestra el tamaño «Grande» */
 .pie { margin-top: auto; padding-top: 8px; text-align: center; font-size: 1.125rem; color: var(--texto-2); }
 @media (orientation: landscape) {
   /* v1.8: los generales en una fila a todo el ancho (Tema, Tamaño del texto y Sonido, uno al
      lado del otro) y los de los juegos en dos columnas: Sudoku, Palabras y Cálculos | Rummy */
-  /* Tema (tres opciones) más ancho que Tamaño del texto (dos); Sonido, lo que mide */
-  .generales-grupos { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) auto; gap: 28px; }
+  /* Ancho según el número de botones (3, 2 y 2): los siete miden lo mismo. Con texto Grande,
+     «Automático» y «Grande» no cabrían, así que Tema y Tamaño se llevan más y Sonido cede */
+  .generales-grupos { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr); gap: 28px; }
+  html[data-texto="grande"] .generales-grupos { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 2fr); }
   .ajustes-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
   .ajustes-columna { display: flex; flex-direction: column; gap: 20px; }
 }

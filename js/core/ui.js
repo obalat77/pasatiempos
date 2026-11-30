@@ -132,8 +132,3 @@ export function siNo(etiqueta, activo, alCambiar) {
   control.classList.add('segmentado-si-no');
   return control;
 }
-
-/** Fila con el nombre del ajuste en negrita y, a la derecha, el selector «Sí | No». */
-export function filaSiNo(texto, etiqueta, activo, alCambiar) {
-  return h('div', { class: 'fila-ajuste' }, h('span', {}, texto), siNo(etiqueta, activo, alCambiar));
-}
