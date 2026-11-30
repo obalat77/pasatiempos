@@ -31,7 +31,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // Movimientos de las fichas (v1.8), en milisegundos
 const MIN_POR_BALDA = R.MIN_CASILLAS / 2;   // 10: con esto se calcula el tamaño normal de las fichas
 // Al tener que hacer más pequeñas las fichas de la mesa, sitio que se deja para filas de más
-const FILAS_DE_MAS = 0;
+const FILAS_DE_MAS = 1;   // v1.8: comparado en 300 partidas simuladas (ESPECIFICACION.md, Rummy)
 const AVISO_TIEMPO_MS = 8000;   // «Se acabó tu tiempo» se quita solo a los 8 s (o al tocar)
 const VUELO_MIO = 400;          // una ficha que mueves tú
 const VUELO_ORDENAR = 600;      // «Ordenar» y «Deshacer jugada»
