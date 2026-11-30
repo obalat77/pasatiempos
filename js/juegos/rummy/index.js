@@ -637,13 +637,17 @@ class PartidaRummy {
    * tuyas nuevas, al final. Si no cabe la mesa, primero se cierran los huecos y luego las fichas
    * se hacen más pequeñas (34 px como mínimo; si ni así, la mesa se desplaza).
    */
-  colocarMesa(tope) {
+  colocarMesa(tope, corrigiendo = false) {
     const vista = this.mesaVista;
     if (!vista) return;
     const mesa = this.mesaEl;
     const estilo = getComputedStyle(mesa);
     const W = mesa.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
-    const H = mesa.clientHeight - parseFloat(estilo.paddingTop) - parseFloat(estilo.paddingBottom) - (this.correccionMesa || 0);
+    // La corrección de alto vale para estas medidas; si cambian (al girar el iPad, al crecer el
+    // atril…), se vuelve a empezar sin ella (no mientras se corrige: el límite de 60 px lo para)
+    const medidas = `${mesa.clientWidth}×${mesa.clientHeight}×${tope}`;
+    if (!corrigiendo && this.correccionMesa?.medidas !== medidas) this.correccionMesa = { medidas, px: 0 };
+    const H = mesa.clientHeight - parseFloat(estilo.paddingTop) - parseFloat(estilo.paddingBottom) - this.correccionMesa.px;
     if (!(W > 0 && H > 0)) return;
     const r = this.disposicion.colocar(vista.mesa, {
       W, H, tope, propias: this.esMiTurno(), reservar: this.reservaMesa, filasDeMas: FILAS_DE_MAS,
@@ -659,9 +663,9 @@ class PartidaRummy {
     // Por si las medidas calculadas no coinciden con las de verdad: si sobresale, se descuenta
     // ese alto y se vuelve a colocar (nunca a costa de desplazar sin necesidad)
     const exceso = mesa.scrollHeight - mesa.clientHeight;
-    if (exceso > 0 && !r.desborda && (this.correccionMesa || 0) < 60) {
-      this.correccionMesa = (this.correccionMesa || 0) + exceso;
-      this.colocarMesa(tope);
+    if (exceso > 0 && !r.desborda && this.correccionMesa.px < 60) {
+      this.correccionMesa.px += exceso;
+      this.colocarMesa(tope, true);
     }
   }
 
