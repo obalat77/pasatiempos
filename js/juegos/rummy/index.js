@@ -27,12 +27,12 @@ const MOTIVOS = {
 };
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // Movimientos de las fichas (v1.8), en milisegundos
-const VUELO_MIO = 250;          // una ficha que mueves tú
-const VUELO_ORDENAR = 400;      // «Ordenar» y «Deshacer jugada»
-const VUELO_ROBAR = 600;        // la ficha que robas, del montón a tu atril
-const VUELO_MAX_RIVAL = 700;    // lo que hacen los rivales (y nunca más del 60 % de su paso)
-const REPARTO_VUELO = 450;      // reparto al empezar: cada ficha tarda esto…
-const REPARTO_CADENCIA = 30;    // …y sale una cada tanto (56 fichas ≈ 2 s)
+const VUELO_MIO = 400;          // una ficha que mueves tú
+const VUELO_ORDENAR = 600;      // «Ordenar» y «Deshacer jugada»
+const VUELO_ROBAR = 900;        // la ficha que robas, del montón a tu atril
+const VUELO_MAX_RIVAL = 1000;   // lo que hacen los rivales (y nunca más del 75 % de su paso)
+const REPARTO_VUELO = 650;      // reparto al empezar: cada ficha tarda esto…
+const REPARTO_CADENCIA = 40;    // …y sale una cada tanto (56 fichas ≈ 3 s)
 const recta = (r) => ({ left: r.left, top: r.top, width: r.width, height: r.height });
 
 const CARITA = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 14.5c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4"/><circle cx="9" cy="9.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1.2" fill="currentColor" stroke="none"/></svg>';
@@ -876,7 +876,7 @@ class PartidaRummy {
     this.tocadas.clear();
     this.pintar();
     const paso = RAPIDO ? 30 : R.pasoRivales(this.ctx.ajustes.obtener('rummy.velocidad'));
-    const vuelo = Math.min(VUELO_MAX_RIVAL, Math.round(paso * 0.6));
+    const vuelo = Math.min(VUELO_MAX_RIVAL, Math.round(paso * 0.75));
     const tarjeta = recta(this.jugadoresEl[j].querySelector('.carita').getBoundingClientRect());   // de aquí salen sus fichas
     const inicio = Date.now();
     const decision = await this.pensar({
