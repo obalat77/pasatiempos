@@ -293,24 +293,39 @@ test('limpiar huecos y colocar el atril en casillas sin partir combinaciones', (
   assert.deepEqual(limpiarHuecos([H, 1, H, H, 2, H]), [1, H, 2]);
   // 3 + hueco + 3 + hueco + 3 + hueco + 5 (12 casillas por balda): las combinaciones arriba, las sueltas abajo
   const orden = [1, 2, 3, H, 4, 5, 6, H, 7, 8, 9, H, 10, 11, 12, 13, 14];
-  assert.deepEqual(colocarEnCasillas(orden), [
+  assert.deepEqual(colocarEnCasillas(orden, 24), [
     1, 2, 3, _, 4, 5, 6, _, 7, 8, 9, _,
     10, 11, 12, 13, 14, _, _, _, _, _, _, _,
   ]);
-  // Lo mismo con 10 por balda: la tercera combinación no cabe arriba y baja entera
-  assert.deepEqual(colocarEnCasillas(orden, 20), [
+  // Lo mismo con 10 por balda (lo normal desde que las fichas son más grandes): la tercera combinación no cabe arriba y baja entera
+  assert.deepEqual(colocarEnCasillas(orden), [
     1, 2, 3, _, 4, 5, 6, _, _, _,
     7, 8, 9, _, 10, 11, 12, 13, 14, _,
   ]);
-  // Con 10 por balda, tres tríos y 8 sueltas (17 fichas): el tercer trío no cabe entero arriba y baja entero
-  // (antes se partía entre las dos baldas); las dos primeras sueltas rellenan arriba
+  // Con 10 por balda, tres tríos y 8 sueltas (17 fichas): el tercer trío no cabe entero arriba
+  // (antes se partía entre las dos baldas). Bajarlo dejaría solo 2 casillas libres arriba para
+  // las sueltas que sobran, y 2 sueltas junto a un trío parecerían otra combinación (v1.8):
+  // las baldas crecen a 11 y caben los tres tríos arriba y las sueltas abajo.
   const sueltas = F('b2', 'o2', 'b7', 'o9', 'o12', 'r13', 'b13', 'J');
   assert.deepEqual(colocarEnCasillas([...F('r1', 'k1', 'o1'), H, ...F('r10', 'k10', 'o10'), H, ...F('b11', 'k11', 'o11'), H, ...sueltas], 20), [
-    ...F('r1', 'k1', 'o1'), _, ...F('r10', 'k10', 'o10'), _, ...sueltas.slice(0, 2),
-    ...F('b11', 'k11', 'o11'), _, ...sueltas.slice(2),
+    ...F('r1', 'k1', 'o1'), _, ...F('r10', 'k10', 'o10'), _, ...F('b11', 'k11', 'o11'),
+    ...sueltas, _, _, _,
+  ]);
+  // El atril del usuario (v1.8): un trío y 16 sueltas. Antes subían solo las 4 que no cabían
+  // abajo (3 4 4 5 junto al trío, y parecían otra combinación); ahora llenan el final de arriba
+  const trio = F('r4', 'k4', 'o4');
+  const resto = F('o3', 'r4', 'k4', 'k5', 'o5', 'r6', 'o6', 'b8', 'k9', 'o9', 'o10', 'b11', 'b12', 'r13', 'r13', 'J');
+  assert.deepEqual(colocarEnCasillas([...trio, H, ...resto], 24), [
+    ...trio, _, ...resto.slice(0, 8),
+    ...resto.slice(8), _, _, _, _,
+  ]);
+  // El mismo atril con 10 por balda: 6 sueltas arriba y 10 abajo
+  assert.deepEqual(colocarEnCasillas([...trio, H, ...resto]), [
+    ...trio, _, ...resto.slice(0, 6),
+    ...resto.slice(6),
   ]);
   // Sin huecos: se llena arriba primero
-  assert.deepEqual(colocarEnCasillas([1, 2, 3]), [1, 2, 3, ...Array(21).fill(_)]);
+  assert.deepEqual(colocarEnCasillas([1, 2, 3]), [1, 2, 3, ...Array(17).fill(_)]);
   // 28 fichas: 14 casillas por balda
   const muchas = Array.from({ length: 28 }, (_x, k) => k);
   const c = colocarEnCasillas(muchas);
@@ -318,26 +333,52 @@ test('limpiar huecos y colocar el atril en casillas sin partir combinaciones', (
   assert.deepEqual(fichasEnCasillas(c), muchas);
 });
 
+test('ordenar de una forma o de otra no cambia el tamaño del atril (v1.8)', async () => {
+  const R = await import('../js/juegos/rummy/reglas.js');
+  // El atril del usuario: 20 fichas; con «7 7 7» no necesita crecer, con «7 8 9» (dos escaleras
+  // y 14 sueltas) sí: los dos órdenes usan el tamaño del que más ocupa, y no se pierden las separaciones
+  const atril = F('r11', 'r12', 'r13', 'o7', 'o8', 'o9', 'r2', 'r3', 'b1', 'b4', 'b5', 'b10', 'b11', 'k2', 'k9', 'k10', 'o5', 'J', 'k5', 'b13');
+  const n = R.casillasNecesarias(atril);
+  assert.ok(n > 20);
+  for (const agrupar of [R.agruparPorNumero, R.agruparPorColor]) {
+    const orden = agrupar(atril);
+    const c = R.colocarEnCasillas(orden, n);
+    assert.equal(c.length, n);
+    assert.deepEqual(R.fichasEnCasillas(c).sort((a, b) => a - b), [...atril].sort((a, b) => a - b));
+  }
+  // Con pocas fichas, 10 por balda
+  assert.equal(R.casillasNecesarias(F('r1', 'k1', 'o1', 'b5')), 20);
+  // Atriles al azar: el tamaño nunca depende del orden elegido
+  const { crearAzar } = await import('../js/core/azar.js');
+  const az = crearAzar(7);
+  const ids = [...Array(106).keys()];
+  for (let k = 0; k < 500; k++) {
+    const a = az.barajar(ids).slice(0, az.entero(1, 28));
+    const m = R.casillasNecesarias(a);
+    for (const agrupar of [R.agruparPorNumero, R.agruparPorColor]) assert.equal(R.colocarEnCasillas(agrupar(a), m).length, m);
+  }
+});
+
 test('casillas: mover, intercambiar, robar y crecer', () => {
   const _ = null;
-  const fila = (xs) => [...xs, ...Array(12 - xs.length).fill(null)];
+  const fila = (xs) => [...xs, ...Array(10 - xs.length).fill(null)];   // 10 por balda (v1.8; antes 12)
   let c = [...fila([1, 2, 3]), ...fila([4])];
   // A una casilla vacía: se mueve
-  assert.deepEqual(moverEnCasillas(c, 1, 6), [_, 2, 3, _, _, _, 1, _, _, _, _, _, ...fila([4])]);
+  assert.deepEqual(moverEnCasillas(c, 1, 6), [_, 2, 3, _, _, _, 1, _, _, _, ...fila([4])]);
   // Encima de otra: se intercambian
-  assert.deepEqual(moverEnCasillas(c, 1, 12), [4, 2, 3, ...Array(9).fill(_), ...fila([1])]);
+  assert.deepEqual(moverEnCasillas(c, 1, 10), [4, 2, 3, ...Array(7).fill(_), ...fila([1])]);
   // La que sale del atril deja su casilla vacía; la robada va detrás de la última de arriba
   c = ajustarCasillas(c, [1, 3, 4, 9]);
   assert.deepEqual(c, [...fila([1, _, 3, 9]), ...fila([4])]);
-  // Atril lleno (24): la 25.ª hace crecer las dos baldas una casilla
-  const llena = Array.from({ length: 24 }, (_x, k) => k);
-  const c25 = ajustarCasillas(llena, [...llena, 50]);
-  assert.equal(c25.length, 26);
-  assert.equal(c25[12], 50);
-  // Y al volver a 24 o menos, se quita la casilla sobrante
-  assert.equal(ajustarCasillas(c25, llena.slice(0, 22)).length, 24);
-  // Una partida guardada con 10 por balda pasa a 12 sin mover las fichas de balda
-  const vieja = [1, 2, ...Array(8).fill(_), 3, ...Array(9).fill(_)];
+  // Atril lleno (20): la 21.ª hace crecer las dos baldas una casilla
+  const llena = Array.from({ length: 20 }, (_x, k) => k);
+  const c21 = ajustarCasillas(llena, [...llena, 50]);
+  assert.equal(c21.length, 22);
+  assert.equal(c21[10], 50);
+  // Y al volver a 20 o menos, se quita la casilla sobrante
+  assert.equal(ajustarCasillas(c21, llena.slice(0, 18)).length, 20);
+  // Una partida guardada con 12 por balda pasa a 10 sin mover las fichas de balda
+  const vieja = [1, 2, ...Array(10).fill(_), 3, ...Array(11).fill(_)];
   assert.deepEqual(ajustarCasillas(vieja, [1, 2, 3]), [...fila([1, 2]), ...fila([3])]);
 });
 

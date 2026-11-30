@@ -9,6 +9,7 @@ import { crearAzar } from '../../core/azar.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import { mostrarFlotante } from '../../core/final.js';
+import { sonar } from '../../core/sonido.js';
 import * as R from './reglas.js';
 import { volar, centrada, seMueve, sinMovimiento } from './vuelo.js';
 import { carita } from './caritas.js';
@@ -27,6 +28,7 @@ const MOTIVOS = {
 };
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // Movimientos de las fichas (v1.8), en milisegundos
+const AVISO_TIEMPO_MS = 8000;   // «Se acabó tu tiempo» se quita solo a los 8 s (o al tocar)
 const VUELO_MIO = 400;          // una ficha que mueves tú
 const VUELO_ORDENAR = 600;      // «Ordenar» y «Deshacer jugada»
 const VUELO_ROBAR = 900;        // la ficha que robas, del montón a tu atril
@@ -97,7 +99,7 @@ class PartidaRummy {
     const atrilInicial = this.p.jugadores[0].atril;
     this.casillas = Array.isArray(this.p.casillas)
       ? R.ajustarCasillas(this.p.casillas, atrilInicial)
-      : R.colocarEnCasillas(R.agruparPorNumero(atrilInicial));
+      : R.colocarEnCasillas(R.agruparPorNumero(atrilInicial), R.casillasNecesarias(atrilInicial));
     // Se guarda antes de construir la pantalla: así no se puede tocar «Inicio» a mitad del arranque.
     if (actual !== this) return;
     await this.guardar();
@@ -199,10 +201,12 @@ class PartidaRummy {
     // Botón único (v1.8): «Robar ficha · quedan 33» si no has cambiado nada; «Terminar turno» en
     // cuanto pones una ficha (en horizontal, «quedan 33» debajo)
     this.accionBtn = h('button', { type: 'button', class: 'robar', on: { click: () => this.accion() } });
-    this.botones = h('div', { class: 'rummy-botones' },
+    // v1.8: los dos «Ordenar» a la izquierda del atril y el botón único a la derecha (en
+    // horizontal; en vertical, los dos grupos debajo del atril, igual que antes)
+    this.ordenarCol = h('div', { class: 'rummy-botones ordenar-col' },
       ordenarBtn('Ordenar por números iguales', [[7, 'r'], [7, 'b'], [7, 'k']], R.agruparPorNumero),
-      ordenarBtn('Ordenar por escaleras', [[7, 'b'], [8, 'b'], [9, 'b']], R.agruparPorColor),
-      this.accionBtn);
+      ordenarBtn('Ordenar por escaleras', [[7, 'b'], [8, 'b'], [9, 'b']], R.agruparPorColor));
+    this.accionCol = h('div', { class: 'rummy-botones accion-col' }, this.accionBtn);
 
     // La fila de jugadores va encima del tapete; en horizontal, dentro de la barra (v1.8)
     this.filaJugadores = h('div', { class: 'jugadores' }, ...this.jugadoresEl);
@@ -211,14 +215,14 @@ class PartidaRummy {
     this.raiz.replaceChildren(
       cabecera,
       this.centroEl,
-      h('div', { class: 'rummy-abajo' }, this.zonaAtril, this.botones));
+      h('div', { class: 'rummy-abajo' }, this.ordenarCol, this.zonaAtril, this.accionCol));
     this.colocarJugadores();
     this.horizontal.addEventListener('change', this.alGirar);
 
-    // Tocar cualquier cosa quita el aviso (sin repintar: el toque debe llegar a su sitio).
-    // El de «Se acabó tu tiempo» se queda durante la ronda de los rivales.
+    // Tocar cualquier cosa quita el aviso (sin repintar: el toque debe llegar a su sitio),
+    // también el de «Se acabó tu tiempo» (v1.8; antes se quedaba toda la ronda de los rivales).
     this.raiz.addEventListener('pointerdown', () => {
-      if (this.mensaje && !this.mensaje.fijo) { this.mensaje = null; this.avisoEl.hidden = true; }
+      if (this.mensaje) this.quitarAviso();
       if (this.reparto) this.terminarVuelos();   // tocar la pantalla salta el reparto
     }, { capture: true });
     // Arrastrar fichas (además de tocar ficha → tocar destino)
@@ -289,13 +293,16 @@ class PartidaRummy {
         linea = this.textoRival || 'pensando…';
       }
       const el = this.jugadoresEl[j];
+      // Turno que empieza: el contorno se pone entero de golpe (sin esto, la transición de 1 s lo
+      // rellenaba deprisa desde como quedó en el turno anterior, y a veces a medias)
+      const empieza = fraccion !== null && !el.classList.contains('con-tiempo');
       el.classList.toggle('activo', activo);
       el.classList.toggle('apurado', activo && restante !== null && restante <= 10);   // contorno rojo
       el.classList.toggle('urgente', activo && restante !== null && restante <= 5);    // y el fondo late
       if (!el.firstChild) el.append(carita(x.nombre), h('span', { class: 'jugador-texto' }), this.bordeTiempo());
       // Tiempo por turno (v1.8): el contorno de la tarjeta se va consumiendo; sin límite, no se ve
       el.classList.toggle('con-tiempo', fraccion !== null);
-      if (fraccion !== null) this.pintarBorde(el, fraccion);
+      if (fraccion !== null) this.pintarBorde(el, fraccion, empieza);
       el.querySelector('.jugador-texto').replaceChildren(
         h('span', { class: 'jugador-nombre' }, nombre),
         h('span', { class: 'jugador-linea' }, linea));
@@ -314,7 +321,7 @@ class PartidaRummy {
    * Dibuja el contorno de la tarjeta `el` (del tamaño que tenga) empezando arriba en el centro y
    * en el sentido de las agujas del reloj, y deja a la vista la parte `fraccion` que queda.
    */
-  pintarBorde(el, fraccion) {
+  pintarBorde(el, fraccion, deGolpe = false) {
     const w = el.offsetWidth;
     const alto = el.offsetHeight;
     const r = Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, alto / 2, w / 2);
@@ -322,7 +329,13 @@ class PartidaRummy {
       + `H${r}A${r} ${r} 0 0 1 0 ${alto - r}V${r}A${r} ${r} 0 0 1 ${r} 0Z`;
     const svg = el.querySelector('.borde-tiempo');
     for (const camino of svg.children) camino.setAttribute('d', d);
-    svg.lastChild.style.strokeDashoffset = String(100 * (1 - fraccion));
+    const resto = svg.lastChild;
+    if (deGolpe) resto.style.transition = 'none';
+    resto.style.strokeDashoffset = String(100 * (1 - fraccion));
+    if (deGolpe) {
+      resto.getBoundingClientRect();   // que se aplique ya, sin transición
+      resto.style.transition = '';
+    }
   }
 
   pintar() {
@@ -503,7 +516,7 @@ class PartidaRummy {
     const viajes = R.ordenReparto().map((j, i) => {
       const retraso = i * REPARTO_CADENCIA;
       if (j !== 0) {
-        return this.dorsoAl(j, monton, REPARTO_VUELO, { retraso, alLlegar: () => { if (this.reparto) this.reparto[j]++; this.pintarJugadores(); } });
+        return this.dorsoAl(j, monton, REPARTO_VUELO, { retraso, alLlegar: () => { if (this.reparto) this.reparto[j]++; this.pintarJugadores(); sonar('ficha', { volumen: 0.3 }); } });
       }
       const id = mias[k++];
       const el = this.raiz.querySelector(`.ficha-r[data-f="${id}"]:not(.volando)`);
@@ -515,6 +528,7 @@ class PartidaRummy {
           ahora?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 });   // se da la vuelta
           if (this.reparto) this.reparto[0]++;
           this.pintarJugadores();
+          sonar('ficha', { volumen: 0.3 });
         },
       });
     });
@@ -530,15 +544,15 @@ class PartidaRummy {
    */
   ordenar(agrupar) {
     const mio = this.esMiTurno() ? this.atrilT : this.p.jugadores[0].atril;
-    this.casillas = R.colocarEnCasillas(agrupar(mio));
+    this.casillas = R.colocarEnCasillas(agrupar(mio), R.casillasNecesarias(mio));   // mismo tamaño con los dos órdenes
     this.pintarMoviendo({ duracion: VUELO_ORDENAR });
     this.guardar();
   }
 
   /**
-   * Tamaños (v1.8). Las fichas del atril son como las del tapete: 62 px en horizontal y 52 en
-   * vertical (lo que caben 12 por balda). El atril tiene siempre sitio para 24 fichas (12 por
-   * balda) y su ancho no depende de nada más; con más fichas se ensancha (en horizontal, a costa
+   * Tamaños (v1.8). Las fichas del atril son como las del tapete: las que caben con 10 por balda
+   * (72 px como mucho; en el iPad, 71 en horizontal y 64 en vertical). El atril tiene siempre sitio
+   * para 20 fichas (10 por balda) y su ancho no depende de nada más; con más fichas se ensancha (en horizontal, a costa
    * de lo que sobre, nunca de los botones, que tienen un ancho fijo) y, si no cabe, las fichas se hacen
    * más pequeñas. Mesa: fichas de ese mismo tamaño mientras quepan; si no, más pequeñas.
    */
@@ -547,9 +561,10 @@ class PartidaRummy {
     const horizontal = matchMedia('(orientation: landscape)').matches;
     const estilo = getComputedStyle(this.raiz);
     const interior = this.raiz.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
-    // En horizontal, a la derecha del atril, los botones (de ancho fijo: unos 240 px): por eso 62 px
-    const anchoMaximo = horizontal ? interior - this.botones.offsetWidth - 16 : interior;
-    const tamFicha = horizontal ? 62 : 52;
+    // En horizontal, a los lados del atril, los botones (de ancho fijo: unos 240 px entre los dos)
+    const hueco = parseFloat(getComputedStyle(this.zonaAtril.parentElement).columnGap) || 0;
+    const anchoMaximo = horizontal ? interior - this.ordenarCol.offsetWidth - this.accionCol.offsetWidth - 2 * hueco : interior;
+    const tamFicha = 72;   // como mucho; lo normal es que lo limite el ancho (10 casillas por balda)
     // Cada balda: relleno 28 px, separación 6 px entre casillas
     const anchoBalda = (fa, { ancho, piezas }) => ancho * fa + (piezas - 1) * 6 + 28;
     const fa = Math.floor(Math.min(tamFicha,
@@ -559,7 +574,7 @@ class PartidaRummy {
     // Mesa: empezar con el tamaño de las fichas del atril e ir reduciendo hasta que quepa (o
     // llegar a 34 px y desplazar; si aun así una combinación no cabe a lo ancho, se parte)
     const mesa = this.mesaEl;
-    let fm = tamFicha;
+    let fm = fa;   // el mismo tamaño que en el atril (si el atril ha tenido que encoger, la mesa también)
     this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
     const desborda = () => mesa.scrollHeight > mesa.clientHeight + 1 || mesa.scrollWidth > mesa.clientWidth + 1;
     while (fm > 34 && desborda()) {
@@ -579,6 +594,7 @@ class PartidaRummy {
     this.sel = null;
     this.miTurno = true;
     this.iniciarTiempoTurno();
+    sonar('turno');   // v1.8: avisa sin tener que mirar
     // Al empezar tu turno manda «Tu turno…» (lo que han puesto los rivales sigue resaltado en la mesa)
     if (this.mensaje && !this.mensaje.aviso) this.mensaje = null;
     this.pintar();
@@ -611,6 +627,13 @@ class PartidaRummy {
   alPasarSegundoTurno() {
     this.pintarJugadores();
     if (this.restanteTurno() === 0 && this.esMiTurno()) this.tiempoAgotado();
+  }
+
+  /** Quita el aviso de la mesa sin repintar el resto. */
+  quitarAviso() {
+    this.mensaje = null;
+    this.avisoEl.hidden = true;
+    this.avisoEl.textContent = '';
   }
 
   /** Se acabó tu tiempo: lo mismo que tocar «Robar ficha» (lo puesto vuelve a tu atril). */
@@ -662,7 +685,7 @@ class PartidaRummy {
       if (mio.includes(id)) {
         this.casillas = R.moverEnCasillas(this.casillas, id, casilla);
         this.sel = null;
-        this.pintarMoviendo({ duracion: VUELO_MIO, origenes });
+        this.pintarMoviendo({ duracion: VUELO_MIO, origenes }).then(() => sonar('ficha', { volumen: 0.6 }));
         this.guardar();
         return;
       }
@@ -671,6 +694,7 @@ class PartidaRummy {
     if (!this.esMiTurno()) return;
     const deMiAtril = this.atrilAntes.includes(id);
     if (destino === 'atril' && !deMiAtril) {
+      sonar('error');
       this.mensaje = { texto: MOTIVOS.fichas, aviso: true };
       this.sel = null;
       this.pintar();
@@ -681,7 +705,7 @@ class PartidaRummy {
     this.quitarResaltes();
     this.sel = null;
     this.mensaje = null;
-    this.pintarMoviendo({ duracion: VUELO_MIO, origenes });
+    this.pintarMoviendo({ duracion: VUELO_MIO, origenes }).then(() => sonar('ficha'));   // al llegar a su sitio
   }
 
   /** Lo que han hecho los rivales sigue marcado hasta que mueves algo. */
@@ -710,6 +734,7 @@ class PartidaRummy {
         ? `La primera bajada debe sumar 30 puntos, solo con tus fichas (llevas ${R.puntosBajada(this.mesaAntes, this.mesaT)}).`
         : MOTIVOS[motivo];
       this.mensaje = { texto, aviso: true };
+      sonar('error');
       this.pintar();
       return;
     }
@@ -723,14 +748,19 @@ class PartidaRummy {
   }
 
   /**
-   * `avisoTiempo`: texto si se roba porque se acabó el tiempo. Ese aviso es «fijo»: se ve durante
-   * toda la ronda de los rivales (no lo tapan sus mensajes) y se quita al empezar tu turno.
+   * `avisoTiempo`: texto si se roba porque se acabó el tiempo. Ese aviso es «fijo»: no lo tapan
+   * los mensajes de los rivales; se quita al tocar la pantalla, a los AVISO_TIEMPO_MS o, como
+   * tarde, al empezar tu turno (v1.8; antes duraba toda la ronda de los rivales).
    */
   async robar(avisoTiempo = null) {
     if (!this.esMiTurno()) return;
     const monton = recta(this.accionBtn.getBoundingClientRect());   // de aquí sale la ficha
     if (this.hayCambios()) this.deshacer();   // se devuelven al atril las fichas puestas
-    if (avisoTiempo) this.mensaje = { texto: avisoTiempo, fijo: true };
+    if (avisoTiempo) {
+      const aviso = { texto: avisoTiempo, fijo: true };
+      this.mensaje = aviso;
+      setTimeout(() => { if (this.vivo && this.mensaje === aviso) this.quitarAviso(); }, AVISO_TIEMPO_MS);
+    }
     this.miTurno = false;
     this.pararTiempoTurno();
     const ficha = R.robar(this.p, 0);
@@ -738,6 +768,7 @@ class PartidaRummy {
     this.quitarResaltes();
     if (ficha !== undefined) {
       this.ultimaRobada = ficha;
+      sonar('robar');
       // La ficha viaja del montón (el botón) a su casilla del atril
       await this.pintarMoviendo({ duracion: VUELO_ROBAR, origenes: new Map([[ficha, { ...monton, centrar: true }]]) });
     }
@@ -920,6 +951,7 @@ class PartidaRummy {
         const t1 = Date.now();
         // La ficha sale de la tarjeta del rival y va a su sitio en la mesa
         await this.pintarMoviendo({ duracion: vuelo, origenes: new Map([[id, { ...tarjeta, centrar: true }]]) });
+        sonar('ficha', { volumen: 0.5 });   // más flojo que las tuyas
         await espera(Math.max(0, paso - (Date.now() - t1)));
       }
       this.vistaMesa = null;
@@ -930,6 +962,7 @@ class PartidaRummy {
       if (p.pozo.length) {
         this.textoRival = 'roba una ficha';
         this.pintar();
+        sonar('robar', { volumen: 0.5 });
         await this.dorsoAl(j, recta(this.accionBtn.getBoundingClientRect()), vuelo);
         if (!this.vivo) return;
       }
@@ -991,6 +1024,7 @@ class PartidaRummy {
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
     this.mensaje = null;
     this.pintar();
+    sonar(p.ganador === 0 ? 'ganar' : 'perder');
     const ganador = p.jugadores[p.ganador];
     const porAtrilVacio = ganador.atril.length === 0;
     const filas = p.jugadores.map((x, i) => [

@@ -71,6 +71,9 @@
   color: var(--j-texto);
   box-shadow: 0 0 0 3px var(--j-texto);
 }
+/* v1.8: sobre el fondo claro de la tarjeta de quien juega, los fondos pastel de las caritas se
+   pierden: un aro del color del texto las separa (sobre el tapete no hace falta) */
+.jugador.activo .carita { border-radius: 50%; box-shadow: 0 0 0 2px var(--j-texto); }
 .jugador.activo .jugador-nombre { font-weight: 800; }
 .jugador.activo .jugador-linea { font-weight: 700; }
 /* Tiempo por turno (v1.8): el contorno de la tarjeta de quien juega se va consumiendo según se le
@@ -201,8 +204,10 @@
 .ficha-r.boca-abajo > * { visibility: hidden; }
 
 /* ---------- Atril ---------- */
-.rummy-abajo { display: flex; flex-direction: column; gap: 10px; }
-.zona-atril { align-self: center; display: flex; flex-direction: column; max-width: 100%; }
+/* v1.8: abajo, «Ordenar» | atril | botón único. En vertical el atril va en su propia línea, encima,
+   y debajo los dos grupos de botones centrados (los «Ordenar» a la izquierda y el botón único a la derecha) */
+.rummy-abajo { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 8px; }
+.zona-atril { order: -1; flex-basis: 100%; display: flex; flex-direction: column; align-items: center; max-width: 100%; }
 .atril {
   max-width: 100%;             /* el ancho lo pone index.js (sitio para 20 fichas como mínimo) */
   background: var(--madera);
@@ -223,14 +228,11 @@
   min-height: calc(var(--fa-ancho) * 1.375 + 12px);
   border-bottom: 12px solid var(--balda);
 }
-/* v1.8: «7 7 7» y «7 8 9» uno encima del otro y, a su derecha, el botón único con el alto de los dos */
-.rummy-botones { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; }
-.rummy-botones .ordenar { grid-column: 1; padding: 4px 8px; }
-.rummy-botones .robar, .rummy-botones .terminar { grid-column: 2; grid-row: 1 / span 2; }
-/* En vertical, el grupo centrado bajo el atril y el botón único con un ancho fijo (no todo lo que sobra) */
-@media (orientation: portrait) {
-  .rummy-botones { grid-template-columns: auto 14rem; justify-content: center; }
-}
+/* v1.8: «7 7 7» y «7 8 9» uno encima del otro; el botón único, con el alto de los dos y un ancho fijo */
+.ordenar-col { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; }
+.rummy-botones .ordenar { padding: 4px 8px; }
+.accion-col { display: flex; flex: none; width: 14rem; }
+.accion-col > button { flex: 1; }
 .rummy-botones button {
   min-height: 3.5rem;
   padding: 4px 6px;
@@ -246,7 +248,7 @@
 /* Botón único (v1.8): «Robar ficha» / «Terminar turno» a 22 px y, justo debajo, «quedan 23» */
 .rummy-botones .robar, .rummy-botones .terminar { font-size: 1.375rem; gap: 2px 0; }
 .rummy-botones .robar-sep { display: none; }
-.rummy-botones .robar-quedan { flex-basis: 100%; font-size: 1.125rem; font-weight: 600; }
+.rummy-botones .robar-quedan { flex-basis: 100%; margin-top: 16px; font-size: 1.125rem; font-weight: 600; }   /* v1.8: algo separado de «Robar ficha» */
 /* «Ordenar» con un ejemplo (v1.8): tres fichas pequeñas (7 7 7 de colores, o 7 8 9) y la palabra */
 .rummy-botones .ordenar { gap: 4px 10px; }
 .muestra { display: inline-flex; gap: 3px; }
@@ -293,10 +295,12 @@
   .rummy-cabecera .jugador-texto { width: 100%; align-items: center; text-align: center; line-height: 1.15; }
   .rummy-cabecera .jugador-nombre, .rummy-cabecera .jugador-linea { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rummy-cabecera .carita { width: 36px; height: 36px; }
-  .rummy-abajo { flex-direction: row; align-items: stretch; justify-content: center; gap: 16px; }
-  .zona-atril { align-self: auto; flex: none; }
+  /* «Ordenar» a la izquierda del atril y el botón único a la derecha, con el alto del atril */
+  .rummy-abajo { flex-wrap: nowrap; align-items: stretch; gap: 32px; }   /* v1.8: más aire entre los botones y el atril (antes 16 px) */
+  .zona-atril { order: 0; flex: none; }
   /* Ancho fijo: no se estiran con lo que sobre (en pantallas más anchas, el atril y los botones van centrados) */
-  .rummy-botones { flex: none; grid-template-columns: auto 128px; }
+  .ordenar-col { flex: none; }
+  .accion-col { width: 128px; }
   /* Fichitas de «Ordenar» más grandes: el botón es alto (en px, para que no crezcan con texto Grande) */
   .rummy-botones .mini { width: 30px; height: 40px; font-size: 22px; }
   .rummy-botones .ordenar { padding: 4px 6px; }

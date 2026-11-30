@@ -321,17 +321,20 @@ export function limpiarHuecos(orden) {
 
 // ---------- Atril con casillas (v1.7) ----------
 // El atril es una lista de casillas: la balda de arriba y después la de abajo, con el mismo
-// número de casillas cada una (12 como mínimo; v1.8, antes 10). Cada casilla tiene una ficha o null (vacía).
+// número de casillas cada una (10 como mínimo; v1.8: fichas más grandes, durante un tiempo fueron 12). Cada casilla tiene una ficha o null (vacía).
 
-export const MIN_CASILLAS = 24;
+export const MIN_CASILLAS = 20;   // 10 por balda (v1.8: fichas más grandes; antes 12)
 const porBaldaDe = (casillas) => casillas.length / 2;
 
 /**
  * Coloca un orden (con huecos) en casillas sin partir ninguna combinación: las combinaciones
  * llenan la balda de arriba y, la que no cabe entera, pasa abajo (con una casilla vacía entre
  * una y otra). Las fichas sueltas (lo que va detrás del último hueco) van abajo; si no caben,
- * las primeras rellenan el final de la balda de arriba. Sin combinaciones, se llena arriba
- * primero. Solo si así no cabe todo, las baldas crecen una casilla.
+ * las primeras llenan entero el final de la balda de arriba (si quedan 5 casillas o más) y el
+ * resto sigue abajo. Sin combinaciones, se llena arriba primero.
+ * Si así no cabe, las baldas crecen una casilla (las vacías de separación también cuentan).
+ * Para que el tamaño no cambie al pasar de un orden a otro, la vista pasa como `minimo` lo que
+ * necesitaría el que más ocupa (casillasNecesarias).
  */
 export function colocarEnCasillas(orden, minimo = MIN_CASILLAS) {
   const lista = limpiarHuecos(orden);
@@ -342,14 +345,27 @@ export function colocarEnCasillas(orden, minimo = MIN_CASILLAS) {
   }
   // Lo último es el resto (fichas sueltas), salvo que sea una combinación
   const sueltas = tramos.length === 1 || !esValida(tramos.at(-1)) ? tramos.pop() : [];
-  for (let n = Math.max(minimo / 2, Math.ceil(lista.length / 2)); ; n++) {
-    const filas = repartirEnFilas(tramos, sueltas, n);
+  const fichas = lista.filter((x) => x !== HUECO).length;
+  for (let n = Math.max(minimo / 2, Math.ceil(fichas / 2)); ; n++) {
+    const filas = repartirEnFilas(tramos, sueltas, n, MIN_SUELTAS_ARRIBA);
     if (filas) return filas.flatMap((f) => [...f, ...Array(n - f.length).fill(null)]);
   }
 }
 
+/**
+ * Casillas que necesita el atril para ordenarse de cualquiera de las dos formas sin partir
+ * combinaciones ni quitar las casillas vacías de separación (v1.8, a petición del usuario: el
+ * atril crece si hace falta, pero igual con «7 7 7» que con «7 8 9», para que no cambie de
+ * tamaño al pasar de un orden a otro).
+ */
+export function casillasNecesarias(atril, minimo = MIN_CASILLAS) {
+  return Math.max(...[agruparPorNumero, agruparPorColor].map((agrupar) => colocarEnCasillas(agrupar(atril), minimo).length));
+}
+
+const MIN_SUELTAS_ARRIBA = 5;
+
 /** Reparte combinaciones y sueltas en dos filas de `n` casillas (null = vacía), o null si no cabe. */
-function repartirEnFilas(combos, sueltas, n) {
+function repartirEnFilas(combos, sueltas, n, minArriba) {
   const filas = [[], []];
   const libre = (fila) => n - fila.length - (fila.length ? 1 : 0);   // lo que cabe detrás, tras una vacía
   const poner = (fila, xs) => {
@@ -367,9 +383,16 @@ function repartirEnFilas(combos, sueltas, n) {
     if (sueltas.length > 2 * n) return null;
     return [sueltas.slice(0, n), sueltas.slice(n)];
   }
-  const abajo = Math.min(sueltas.length, Math.max(0, libre(filas[1])));
-  const arriba = sueltas.length - abajo;
-  if (arriba > 0 && arriba > libre(filas[0])) return null;
+  // Las sueltas van abajo. Si no caben, llenan entero el final de la balda de arriba y siguen
+  // abajo: una tira larga y mezclada no parece una combinación (v1.8; antes subían solo las que
+  // sobraban, y 3 o 4 sueltas junto a una serie parecían otra). Si arriba quedan menos de
+  // `minArriba` casillas, no se usan.
+  if (sueltas.length <= Math.max(0, libre(filas[1]))) {
+    poner(filas[1], sueltas);
+    return filas;
+  }
+  const arriba = Math.max(0, libre(filas[0]));
+  if (arriba < minArriba || sueltas.length - arriba > Math.max(0, libre(filas[1]))) return null;
   poner(filas[0], sueltas.slice(0, arriba));
   poner(filas[1], sueltas.slice(arriba));
   return filas;
@@ -382,7 +405,7 @@ const crecer = (c) => { const n = porBaldaDe(c); return [...c.slice(0, n), null,
  * Pone las casillas al día con las fichas del atril: quita las que ya no están y coloca las
  * nuevas (la robada, la que vuelve de la mesa) detrás de la última ficha de la balda de arriba;
  * si no cabe, de la de abajo; si no, en cualquier casilla vacía; si no, el atril crece.
- * Si sobran casillas al final de las dos baldas (más de 12 por balda), se quitan.
+ * Si sobran casillas al final de las dos baldas (más de 10 por balda), se quitan.
  */
 export function ajustarCasillas(casillas, atril) {
   const quedan = new Set(atril);
