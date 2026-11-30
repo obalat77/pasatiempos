@@ -172,6 +172,7 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Sin control de v
 - **Rummy (hecho):** dejar una ficha (clic de madera; más flojo al cambiarla de sitio en el atril), robar (deslizamiento), ficha que pone un rival y su robo (los mismos, más flojos), **te toca** (campanita de dos notas subiendo), reparto (clics flojos), no se puede terminar el turno o la ficha no puede volver al atril («toc»), fin de partida (ganar / perder).
 - **Pendiente, aprobado por el usuario:** Sudoku (poner número: clic; número equivocado con «Marcar errores» activado: «toc»; completar fila, columna o bloque: dos notas subiendo), Palabras (una nota por letra, cada una más aguda; palabra correcta: campanita; extra: campanita más suave; repetida o no válida: «toc»; Mezclar: soplido), Parejas (pareja: «pop» doble; fila eliminada: barrido; Añadir números: cascada de clics), Cálculos (colocar: clic; cuenta completa y correcta: dos notas subiendo).
 
+---
 
 ## 4. Pantallas de la plataforma
 
@@ -196,6 +197,8 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Sin control de v
 ### 4.3 Ajustes
 Estilo (v1.6): pantalla sobria, con `--acento`, sin colores de juego.
 
+Disposición (v1.8, a petición del usuario): en horizontal, arriba y a todo el ancho los ajustes generales (Tema y Tamaño del texto, uno al lado del otro); debajo, los de los juegos en dos columnas: Sudoku, Palabras y Cálculos a la izquierda y Rummy a la derecha (antes los generales ocupaban solos la columna izquierda). En vertical, una sola columna en el mismo orden (dos columnas no caben: los selectores del Rummy necesitan todo el ancho). Cada tarjeta empieza con una **cabecera** con su título (28 px, 800), todas iguales: fondo `--acento-suave` y texto `--texto` (v1.8, a petición del usuario; se probó con el color de cada juego y era demasiado color, sin ayudar a reconocerlos). Títulos: «Generales», «Sudoku», «Palabras», «Cálculos cruzados», «Rummy»; dentro, cada ajuste con su nombre corto (22 px, 700): «Nivel de los rivales», «Tiempo por turno», «Velocidad de los rivales», «Mostrar cronómetro», «Modo de juego» (antes «Rummy: nivel de los rivales»…; para el lector de pantalla los selectores siguen llevando el nombre del juego delante).
+
 Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen cuando ese juego está disponible:
 - **Tema:** Claro / Oscuro / Automático.
 - **Tamaño del texto:** Normal / Grande.
@@ -206,7 +209,7 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - **Rummy: nivel de los rivales:** Principiante / Intermedio / Experto (común a los tres; se aplica desde la próxima partida).
 - **Rummy: tiempo por turno** (v1.6): Sin límite (por defecto) / 2 min / 1 min / 30 s. Nota: «Si se acaba, robas una ficha. Se aplica desde tu próximo turno.»
 - **Rummy: mostrar cronómetro** (v1.6): sí por defecto.
-- **Rummy: velocidad de los rivales** (v1.7): Normal (0,6 s por paso) / Despacio (1,2 s, por defecto) / Muy despacio (2 s). Nota: «Lo despacio que se ven las jugadas de Lola, Paco y Carmen.» Se aplica desde el siguiente turno de un rival.
+- **Rummy: velocidad de los rivales** (v1.7): Normal (0,6 s por paso) / Despacio (1,2 s, por defecto) / Muy despacio (2 s). (v1.8: sin nota debajo) Se aplica desde el siguiente turno de un rival.
 - Pie: versión de la app.
 
 ### 4.4 Comunes a todos los juegos

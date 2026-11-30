@@ -12,72 +12,66 @@ export function montar(contenedor, { ajustes, navegar }) {
     segmentado(etiqueta, opciones, ajustes.obtener(clave), (v) => ajustes.cambiar(clave, v));
   const interruptor = (clave, texto) =>
     filaInterruptor(texto, ajustes.obtener(clave), (v) => ajustes.cambiar(clave, v));
-  const seccionOpciones = (titulo, clave, opciones, orden) =>
-    h('section', { class: 'tarjeta seccion-ajustes', style: { order: orden } },
-      h('div', { class: 'grupo-ajuste' }, h('h2', {}, titulo), opcion(clave, titulo, opciones)));
+  // v1.8: cada tarjeta lleva su título («Generales», «Sudoku», «Rummy»…) y dentro, cada ajuste
+  // con su nombre corto («Nivel de los rivales»; para el lector de pantalla, con el del juego delante)
+  const seccion = (titulo, orden, clase, ...hijos) =>
+    h('section', { class: `tarjeta seccion-ajustes ${clase}`, style: { order: orden } },
+      h('h2', { class: 'titulo-seccion' }, titulo), ...hijos);
+  const grupo = (nombre, control) => h('div', { class: 'grupo-ajuste' }, h('h3', {}, nombre), control);
 
-  const apariencia = h('section', { class: 'tarjeta seccion-ajustes', style: { order: 1 } },
-    h('div', { class: 'grupo-ajuste' },
-      h('h2', {}, 'Tema'),
-      opcion('tema', 'Tema', [
+  const generales = seccion('Generales', 1, 'seccion-generales',
+    h('div', { class: 'generales-grupos' },
+      grupo('Tema', opcion('tema', 'Tema', [
         { valor: 'claro', texto: 'Claro' },
         { valor: 'oscuro', texto: 'Oscuro' },
         { valor: 'auto', texto: 'Automático' },
       ])),
-    h('div', { class: 'grupo-ajuste' },
-      h('h2', {}, 'Tamaño del texto'),
-      opcion('texto', 'Tamaño del texto', [
+      grupo('Tamaño del texto', opcion('texto', 'Tamaño del texto', [
         { valor: 'normal', texto: 'Normal' },
         { valor: 'grande', texto: 'Grande', clase: 'texto-grande' },
-      ])));
+      ]))),
+    interruptor('sonido', 'Sonido'));
 
-  const sudoku = disponible('sudoku') && h('section', { class: 'tarjeta seccion-interruptores', style: { order: 2 } },
-    h('h2', {}, 'Sudoku'),
+  const sudoku = disponible('sudoku') && seccion('Sudoku', 2, 'seccion-interruptores',
     interruptor('sudoku.marcarErrores', 'Marcar errores en rojo'),
     interruptor('sudoku.cronometro', 'Mostrar cronómetro'),
     interruptor('sudoku.resaltarIguales', 'Resaltar números iguales'));
 
-  const palabras = disponible('palabras') && seccionOpciones('Palabras: modo de juego', 'palabras.modo', [
-    { valor: 'crucigrama', texto: 'Crucigrama' },
-    { valor: 'lista', texto: 'Lista (más difícil)' },
-  ], 3);
+  const palabras = disponible('palabras') && seccion('Palabras', 3, '',
+    grupo('Modo de juego', opcion('palabras.modo', 'Palabras: modo de juego', [
+      { valor: 'crucigrama', texto: 'Crucigrama' },
+      { valor: 'lista', texto: 'Lista (más difícil)' },
+    ])));
 
-  const calculos = disponible('calculos') && h('section', { class: 'tarjeta seccion-interruptores', style: { order: 4 } },
-    h('h2', {}, 'Cálculos cruzados'),
+  const calculos = disponible('calculos') && seccion('Cálculos cruzados', 4, 'seccion-interruptores',
     interruptor('calculos.marcarErrores', 'Marcar errores en rojo'));
 
-  const rummy = disponible('rummy') && h('section', { class: 'tarjeta seccion-ajustes', style: { order: 5 } },
-    h('div', { class: 'grupo-ajuste' },
-      h('h2', {}, 'Rummy: nivel de los rivales'),
-      opcion('rummy.nivel', 'Rummy: nivel de los rivales', [
-        { valor: 'principiante', texto: 'Principiante' },
-        { valor: 'intermedio', texto: 'Intermedio' },
-        { valor: 'experto', texto: 'Experto' },
-      ]),
-      h('p', { class: 'nota' }, 'Se aplica desde la próxima partida.')),
-    h('div', { class: 'grupo-ajuste' },
-      h('h2', {}, 'Rummy: tiempo por turno'),
-      opcion('rummy.tiempoTurno', 'Rummy: tiempo por turno', [
-        { valor: 'no', texto: 'Sin límite' },
-        { valor: '2min', texto: '2 min' },
-        { valor: '1min', texto: '1 min' },
-        { valor: '30s', texto: '30 s' },
-      ]),
-      h('p', { class: 'nota' }, 'Si se acaba, robas una ficha. Se aplica desde tu próximo turno.')),
-    h('div', { class: 'grupo-ajuste' },
-      h('h2', {}, 'Rummy: velocidad de los rivales'),
-      opcion('rummy.velocidad', 'Rummy: velocidad de los rivales', [
-        { valor: 'normal', texto: 'Normal' },
-        { valor: 'despacio', texto: 'Despacio' },
-        { valor: 'muyDespacio', texto: 'Muy despacio' },
-      ]),
-      h('p', { class: 'nota' }, 'Lo despacio que se ven las jugadas de Lola, Paco y Carmen.')),
-    interruptor('rummy.cronometro', 'Rummy: mostrar cronómetro'));
+  const rummy = disponible('rummy') && seccion('Rummy', 5, '',
+    grupo('Nivel de los rivales', opcion('rummy.nivel', 'Rummy: nivel de los rivales', [
+      { valor: 'principiante', texto: 'Principiante' },
+      { valor: 'intermedio', texto: 'Intermedio' },
+      { valor: 'experto', texto: 'Experto' },
+    ])),
+    grupo('Tiempo por turno', opcion('rummy.tiempoTurno', 'Rummy: tiempo por turno', [
+      { valor: 'no', texto: 'Sin límite' },
+      { valor: '2min', texto: '2 min' },
+      { valor: '1min', texto: '1 min' },
+      { valor: '30s', texto: '30 s' },
+    ])),
+    grupo('Velocidad de los rivales', opcion('rummy.velocidad', 'Rummy: velocidad de los rivales', [
+      { valor: 'normal', texto: 'Normal' },
+      { valor: 'despacio', texto: 'Despacio' },
+      { valor: 'muyDespacio', texto: 'Muy despacio' },
+    ])),
+    interruptor('rummy.cronometro', 'Mostrar cronómetro'));
 
   contenedor.append(h('div', { class: 'pantalla ajustes' },
     barraJuego({ alInicio: () => navegar(''), titulo: 'Ajustes', clase: 'barra-neutra' }),
+    // v1.8: arriba, a todo el ancho, los ajustes generales; debajo, los de los juegos en dos
+    // columnas (en horizontal; en vertical, una sola columna)
+    h('div', { class: 'ajustes-generales' }, generales),
     h('div', { class: 'ajustes-columnas' },
-      h('div', { class: 'ajustes-columna' }, apariencia),
-      h('div', { class: 'ajustes-columna' }, sudoku, palabras, calculos, rummy)),
+      h('div', { class: 'ajustes-columna' }, sudoku, palabras, calculos),
+      h('div', { class: 'ajustes-columna' }, rummy)),
     h('p', { class: 'pie' }, `Pasatiempos · versión ${VERSION}`)));
 }
