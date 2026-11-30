@@ -105,9 +105,13 @@ class PartidaRummy {
     }
     // Atril en casillas (v1.7): se guarda con la partida para conservar tu orden
     const atrilInicial = this.p.jugadores[0].atril;
+    // Al reanudar, el atril mide lo mismo que al dejarlo (como mucho, lo que necesita para ordenarse
+    // de las dos formas: así una partida guardada con 12 por balda pasa a 10)
+    const necesarias = R.casillasNecesarias(atrilInicial);
     this.casillas = Array.isArray(this.p.casillas)
-      ? R.ajustarCasillas(this.p.casillas, atrilInicial)
-      : R.colocarEnCasillas(R.agruparPorNumero(atrilInicial), R.casillasNecesarias(atrilInicial));
+      ? R.ajustarCasillas(this.p.casillas, atrilInicial, Math.min(this.p.casillas.length, necesarias))
+      : R.colocarEnCasillas(R.agruparPorNumero(atrilInicial), necesarias);
+    this.tamOrdenado = { fichas: claveAtril(atrilInicial), casillas: this.casillas.length };
     // Se guarda antes de construir la pantalla: así no se puede tocar «Inicio» a mitad del arranque.
     if (actual !== this) return;
     await this.guardar();
