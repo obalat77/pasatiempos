@@ -415,6 +415,9 @@ test('jugada de un rival (v1.8): las combinaciones se quedan en su sitio', async
   assert.deepEqual(mantenerOrden([A, B, C], [[12, 40, 41], A, C, [10, 11, 50]]), [A, [10, 11, 50], C, [12, 40, 41]]);
   // Si una desaparece (sus fichas pasan a otras), su sitio lo ocupa una nueva
   assert.deepEqual(mantenerOrden([A, B, C], [A, C, [60, 61, 62]]), [A, [60, 61, 62], C]);
+  // Si desaparece una y no hay nueva, su hueco lo ocupa la última (las demás no se mueven)
+  const D = [30, 31, 32], E = [40, 41, 42];
+  assert.deepEqual(mantenerOrden([A, B, C, D, E], [A, C, D, E]), [A, E, C, D]);
   // Mesa vacía
   assert.deepEqual(mantenerOrden([], [A, B]), [A, B]);
 });

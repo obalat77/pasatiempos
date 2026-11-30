@@ -437,7 +437,7 @@ export const fichasEnCasillas = (casillas) => casillas.filter((x) => x !== null)
  * en cualquier orden; para que no se mueva todo, cada combinación nueva ocupa el sitio de la de
  * antes con la que comparte más fichas (si un rival añade una ficha o reorganiza solo una parte,
  * lo demás se queda donde estaba). Las que no se parecen a ninguna ocupan los sitios que han
- * quedado libres y, si no hay, van al final.
+ * quedado libres y, si no hay, van al final; un sitio que queda vacío lo ocupa la última.
  */
 export function mantenerOrden(antes, despues) {
   const pares = [];
@@ -457,13 +457,20 @@ export function mantenerOrden(antes, despues) {
     usadas.add(i);
   }
   const sueltas = despues.map((_, i) => i).filter((i) => !usadas.has(i));
-  const orden = [];
+  const sitios = [];
   for (let k = 0; k < antes.length; k++) {
-    if (enSitio.has(k)) orden.push(enSitio.get(k));
-    else if (sueltas.length) orden.push(sueltas.shift());
+    if (enSitio.has(k)) sitios.push(enSitio.get(k));
+    else sitios.push(sueltas.length ? sueltas.shift() : null);   // null: hueco
   }
-  orden.push(...sueltas);
-  return orden.map((i) => despues[i]);
+  sitios.push(...sueltas);
+  // Un hueco (una combinación que ha desaparecido) lo ocupa la última de la mesa: así se mueve
+  // solo esa, en vez de correrse un puesto todas las que van detrás
+  for (let k = 0; k < sitios.length; k++) {
+    if (sitios[k] !== null) continue;
+    while (sitios.length > k + 1 && sitios.at(-1) === null) sitios.pop();
+    sitios[k] = sitios.length > k + 1 ? sitios.pop() : null;
+  }
+  return sitios.filter((i) => i !== null).map((i) => despues[i]);
 }
 
 const clave = (combo) => [...combo].sort((x, y) => x - y).join(',');
