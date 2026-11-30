@@ -1,7 +1,7 @@
 // Sudoku — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.1).
 // Une la lógica (reglas.js, generador.js) con la pantalla y el guardado.
 import { h, icono, barraJuego } from '../../core/ui.js';
-import { botonAyuda } from '../../core/ayuda.js';
+import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
@@ -221,7 +221,7 @@ class PartidaSudoku {
   }
 
   tecla(e) {
-    if (this.pausada || this.terminada || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (this.pausada || this.terminada || ayudaAbierta() || e.metaKey || e.ctrlKey || e.altKey) return;
     if (/^[1-9]$/.test(e.key)) { this.numero(Number(e.key)); e.preventDefault(); return; }
     if (e.key === 'Backspace' || e.key === 'Delete') {
       this.accion(() => this.sel >= 0 && R.borrar(this.p, this.sel));
@@ -279,7 +279,7 @@ class PartidaSudoku {
     if (document.visibilityState === 'hidden') {
       this.pararReloj();
       this.guardar();
-    } else if (!this.pausada) {
+    } else if (!this.pausada && !ayudaAbierta()) {
       this.arrancarReloj();
     }
   }

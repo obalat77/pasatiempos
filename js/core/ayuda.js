@@ -19,6 +19,13 @@ export function mostrarAyuda(ayuda, clase = '') {
 }
 
 /**
+ * ¿Está abierta la ventana de ayuda? Mientras lo esté, la partida sigue en pausa aunque se vuelva
+ * de otra aplicación o empiece otro turno: los juegos lo miran antes de poner en marcha el reloj.
+ * Se mira en la pantalla (no se guarda): así nunca se queda marcada por error.
+ */
+export const ayudaAbierta = () => !!document.querySelector('dialog.dialogo-ayuda[open]');
+
+/**
  * Botón «Ayuda» para la barra. Mientras la ventana está abierta la partida queda en pausa:
  * `alAbrir` para el reloj y `alCerrar` lo vuelve a poner en marcha.
  */

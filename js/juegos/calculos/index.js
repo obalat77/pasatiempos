@@ -1,6 +1,6 @@
 // Cálculos cruzados — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.4).
 import { h, icono, barraJuego } from '../../core/ui.js';
-import { botonAyuda } from '../../core/ayuda.js';
+import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
@@ -212,7 +212,7 @@ class PartidaCalculos {
   visibilidad() {
     if (this.terminada) return;
     if (document.visibilityState === 'hidden') { this.reloj.parar(); this.guardar(); }
-    else this.reloj.arrancar();
+    else if (!ayudaAbierta()) this.reloj.arrancar();
   }
 
   // ---------- Guardar y terminar ----------

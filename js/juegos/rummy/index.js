@@ -1,7 +1,7 @@
 // Rummy — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.5).
 // Tú contra Lola (izquierda), Paco (arriba) y Carmen (derecha), que piensan en un Web Worker.
 import { h, icono, barraJuego } from '../../core/ui.js';
-import { botonAyuda } from '../../core/ayuda.js';
+import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { numero, cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
@@ -704,7 +704,8 @@ class PartidaRummy {
     this.pararTiempoTurno();
     if (!this.limiteTurno) return;
     this.relojTurno = new Reloj(0, () => this.alPasarSegundoTurno());
-    if (document.visibilityState !== 'hidden') this.relojTurno.arrancar();
+    // Con la ayuda abierta no corre (también si empieza el turno de otro): lo arranca al cerrarla
+    if (document.visibilityState !== 'hidden' && !ayudaAbierta()) this.relojTurno.arrancar();
   }
 
   pararTiempoTurno() {
@@ -1099,7 +1100,7 @@ class PartidaRummy {
   visibilidad() {
     if (this.p?.terminada) return;
     if (document.visibilityState === 'hidden') { this.reloj.parar(); this.relojTurno?.parar(); this.guardar(); }
-    else { this.reloj.arrancar(); this.relojTurno?.arrancar(); }
+    else if (!ayudaAbierta()) { this.reloj.arrancar(); this.relojTurno?.arrancar(); }
   }
 
   // ---------- Guardar y terminar ----------
