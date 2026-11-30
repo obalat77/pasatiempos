@@ -834,6 +834,7 @@ class PartidaRummy {
       return;
     }
     this.miTurno = false;
+    this.sel = null;
     this.pararTiempoTurno();
     this.ultimaRobada = null;
     R.aplicarJugada(this.p, 0, this.mesaT, this.atrilT);
@@ -857,6 +858,7 @@ class PartidaRummy {
       setTimeout(() => { if (this.vivo && this.mensaje === aviso) this.quitarAviso(); }, AVISO_TIEMPO_MS);
     }
     this.miTurno = false;
+    this.sel = null;
     this.pararTiempoTurno();
     const ficha = R.robar(this.p, 0);
     this.atrilT = null;
@@ -956,6 +958,7 @@ class PartidaRummy {
 
   /** Tocar una ficha: elegirla, o (si ya hay otra elegida) usarla como destino. */
   tocarFicha(id, el) {
+    if (!this.esMiTurno()) return;   // fuera de tu turno, las fichas del atril solo se arrastran
     if (this.sel === null || this.sel === id) { this.elegir(id); return; }
     const combo = el.closest('[data-destino^="combo:"]');
     if (combo) { this.soltarEn(combo.dataset.destino); return; }
