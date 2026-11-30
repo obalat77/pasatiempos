@@ -171,14 +171,15 @@ class PartidaParejas {
     }
     const antes = this.p.valores.length;
     R.emparejar(this.p, this.sel, i);
-    // v1.8: «pop» al quitar la pareja; si se va una fila entera, el barrido (salvo al ganar: suena el final)
-    if (!R.vacio(this.p)) sonar(this.p.valores.length < antes ? 'barrido' : 'pop');
+    // v1.8: «pop» al quitar la pareja; si se va una fila entera, el barrido (salvo si la partida
+    // termina: entonces suena solo el final)
+    if (R.estado(this.p) === 'jugando') sonar(this.p.valores.length < antes ? 'barrido' : 'pop');
     this.despuesDeJugar();
   }
 
   añadir() {
     if (this.terminada || !R.añadirNumeros(this.p)) return;
-    sonar('cascada');
+    if (R.estado(this.p) === 'jugando') sonar('cascada');
     this.despuesDeJugar();
     this.tablero.scrollTop = this.tablero.scrollHeight; // que se vean los números nuevos
   }

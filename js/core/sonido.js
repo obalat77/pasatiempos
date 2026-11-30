@@ -169,9 +169,13 @@ export const SONIDOS = Object.freeze({
 export function sonar(nombre, { volumen = 1, ...opciones } = {}) {
   try {
     if (!ajustes?.obtener('sonido') || !SONIDOS[nombre]) return;
-    const ahora = Date.now();
-    if (nombre !== 'letra' && ahora - (ultimo.get(nombre) ?? 0) < SEPARACION_MS) return;   // las letras, todas
+    // Reloj que nunca va hacia atrás (con Date.now, si la hora del sistema retrocedía, el último
+    // sonido quedaba «en el futuro» y los siguientes del mismo tipo se callaban unos segundos)
+    const ahora = performance.now();
+    const antes = ultimo.get(nombre);
+    if (nombre !== 'letra' && antes !== undefined && ahora - antes < SEPARACION_MS) return;   // las letras, todas
     ultimo.set(nombre, ahora);
+    globalThis.__registroSonidos?.push(nombre);   // solo para las pruebas (en el iPad no existe)
     const c = contexto();
     if (!c) return;
     if (c.state !== 'running') { c.resume().catch(() => {}); return; }
