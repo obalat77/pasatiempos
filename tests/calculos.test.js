@@ -5,6 +5,10 @@ import {
   crearPartida, bandeja, colocar, borrar, deshacer, darPista, resuelto, esError, resumen,
 } from '../js/juegos/calculos/reglas.js';
 
+// Reloj parado para el generador: sin él, el resultado depende de lo rápido que vaya el ordenador
+// (si va lento, se acaba el tiempo o se vuelven a permitir los unos y las pruebas fallan al azar)
+const relojQuieto = () => 0;
+
 test('evaluar: prioridad de operaciones', () => {
   assert.equal(evaluar([2, 3, 4], [SUMA, POR]), 14);       // 2 + 3×4
   assert.equal(evaluar([2, 3, 4], [POR, SUMA]), 10);       // 2×3 + 4
@@ -45,7 +49,7 @@ for (const dificultad of Object.keys(NIVELES)) {
   test(`generador ${dificultad}: cuentas correctas, reglas de números y solución única`, () => {
     const config = NIVELES[dificultad];
     for (let s = 1; s <= 8; s++) {
-      const t = generarCalculos(dificultad, { semilla: 500 + s, tiempoMax: 4000 });
+      const t = generarCalculos(dificultad, { semilla: 500 + s, ahora: relojQuieto });
       assert.equal(t.m, config.m);
       assert.equal(plano(t).lado, config.m === 3 ? 7 : 9);
       assert.equal(t.huecos.length, config.huecos, 'número de huecos');
@@ -64,7 +68,7 @@ for (const dificultad of Object.keys(NIVELES)) {
 }
 
 test('generador: misma semilla, mismo tablero; dificultad desconocida da error', () => {
-  assert.deepEqual(generarCalculos('medio', { semilla: 3 }), generarCalculos('medio', { semilla: 3 }));
+  assert.deepEqual(generarCalculos('medio', { semilla: 3, ahora: relojQuieto }), generarCalculos('medio', { semilla: 3, ahora: relojQuieto }));
   assert.throws(() => generarCalculos('imposible'));
 });
 
@@ -136,7 +140,7 @@ test('resuelto cuando todas las cuentas están bien; partida completa con pistas
 
 test('partida generada de cada dificultad se completa a base de pistas', () => {
   for (const dif of Object.keys(NIVELES)) {
-    const p = crearPartida(generarCalculos(dif, { semilla: 77 }));
+    const p = crearPartida(generarCalculos(dif, { semilla: 77, ahora: relojQuieto }));
     // un error a propósito primero
     const [h0, h1] = p.huecos;
     if (p.solucion[h0] !== p.solucion[h1]) colocar(p, h0, p.solucion[h1]);
@@ -150,7 +154,7 @@ test('sin «× 1» ni «÷ 1», y como mucho 1 de cada 10 números es un 1', asy
   const R = await import('../js/juegos/calculos/reglas.js');
   for (const dif of ['facil', 'medio', 'dificil', 'experto']) {
     for (let s = 0; s < 30; s++) {
-      const t = R.generarCalculos(dif, { semilla: 300 + s });
+      const t = R.generarCalculos(dif, { semilla: 300 + s, ahora: relojQuieto });
       for (const c of R.cuentas(t)) {
         c.operadores.forEach((o, i) => {
           if (o !== R.POR && o !== R.ENTRE) return;
@@ -163,9 +167,18 @@ test('sin «× 1» ni «÷ 1», y como mucho 1 de cada 10 números es un 1', asy
   }
 });
 
+test('salida de seguridad: con un iPad muy lento (el tiempo se acaba enseguida) sigue saliendo un tablero', () => {
+  for (const dif of Object.keys(NIVELES)) {
+    let t = 0;
+    const tablero = generarCalculos(dif, { semilla: 41, ahora: () => (t += 400) });
+    assert.ok(tablero.huecos.length > 0, dif);
+    for (const c of cuentas(tablero)) assert.equal(evaluar(c.celdas.map((k) => tablero.solucion[k]), c.operadores), c.resultado);
+  }
+});
+
 test('cuentas completas y correctas al colocar (para el sonido, v1.8)', async () => {
   const R = await import('../js/juegos/calculos/reglas.js');
-  const p = R.crearPartida(R.generarCalculos('facil', { semilla: 9 }));
+  const p = R.crearPartida(R.generarCalculos('facil', { semilla: 9, ahora: relojQuieto }));
   const k = p.huecos[0];
   assert.equal(R.cuentasCompletasCon(p, k), 0);
   for (const h of p.huecos) R.colocar(p, h, p.solucion[h]);
