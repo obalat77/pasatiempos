@@ -10,14 +10,26 @@ const clave = (n, c) => `${n}${c}`;
 
 /**
  * @param {{ obligatorias: number[], opcionales: number[], limiteMs?: number,
- *           minPuntos?: number, ahora?: () => number }} opciones
+ *           minPuntos?: number, preferidas?: number[][], ahora?: () => number }} opciones
  *   minPuntos: puntos mínimos de las combinaciones (primera bajada: 30, solo con fichas propias).
+ *   preferidas (v1.8): las combinaciones que hay ahora en la mesa. Se prueban primero ellas (y
+ *   las que más se les parecen): así la búsqueda encuentra enseguida una solución (la mesa como
+ *   está) y solo la cambia para mejorarla. Sin esto, con más de 50 fichas en la mesa a veces se
+ *   acababa el tiempo sin ninguna solución y el rival robaba pudiendo jugar.
  * @returns {{ combinaciones: number[][], usadas: number[], puntos: number, completa: boolean,
  *             primera: object|null, nodos: number }}
  *   completa = la búsqueda terminó sin agotar el tiempo. primera = primera solución con fichas propias.
  */
-export function buscar({ obligatorias, opcionales, limiteMs = 1000, minPuntos = 0, ahora = () => Date.now() }) {
+export function buscar({ obligatorias, opcionales, limiteMs = 1000, minPuntos = 0, preferidas = [], ahora = () => Date.now() }) {
   const limite = ahora() + limiteMs;
+  // Cada ficha de la mesa → la combinación en la que está ahora, como «número+color» (dos fichas
+  // iguales valen lo mismo)
+  const preferidaDe = new Map();
+  const comboDe = new Map();   // ficha de la mesa → número de la combinación en la que está
+  preferidas.forEach((c, k) => {
+    const claves = c.map(claveDe);
+    for (const id of c) { preferidaDe.set(id, claves); comboDe.set(id, k); }
+  });
   const esOblig = new Set(obligatorias);
   const libres = new Set([...obligatorias, ...opcionales]);
   const opcOrden = [...opcionales].sort((a, b) => valorOrden(a) - valorOrden(b));
@@ -67,7 +79,7 @@ export function buscar({ obligatorias, opcionales, limiteMs = 1000, minPuntos = 
     if (ancla === undefined) { fase2(0); return; }
     // cota: aunque se usaran todas las opcionales que quedan, ¿se mejoraría?
     if (mejor && usadas + contarOpcionales(libres, esOblig) < mejor.usadasN) return;
-    for (const combo of candidatas(ancla, libres, esOblig)) {
+    for (const combo of ordenarPorParecido(candidatas(ancla, libres, esOblig, comboDe.size > 0 ? comboDe : null), preferidaDe.get(ancla), comboDe, comboDe.get(ancla))) {
       poner(combo);
       fase1();
       quitar();
@@ -110,6 +122,30 @@ export function buscar({ obligatorias, opcionales, limiteMs = 1000, minPuntos = 
   };
 }
 
+const claveDe = (id) => (esComodin(id) ? 'J' : clave(fichaDe(id).n, fichaDe(id).c));
+
+/**
+ * Ordena las candidatas (v1.8): primero la combinación que ya había alargada con fichas del
+ * atril (las más largas antes), luego la misma tal como está, y después las que más fichas
+ * comparten con ella; a igualdad, las más largas. Las que cogen fichas de otra combinación de
+ * la mesa van después (deshacerla es reorganizar). `preferida`: la de ahora, como claves.
+ */
+function ordenarPorParecido(lista, preferida, comboDe, comboAncla) {
+  if (!preferida) return lista;
+  const valor = (c) => {
+    const quedan = [...preferida];
+    let comunes = 0;
+    for (const k of c.map(claveDe)) {
+      const i = quedan.indexOf(k);
+      if (i >= 0) { quedan.splice(i, 1); comunes++; }
+    }
+    const ajenas = c.filter((id) => comboDe.has(id) && comboDe.get(id) !== comboAncla).length;
+    const base = comunes === preferida.length ? (c.length > preferida.length ? 20000 : 10000) : comunes * 100;
+    return base + c.length - ajenas * 15000;   // coger fichas de otra combinación, siempre detrás
+  };
+  return lista.map((c) => [valor(c), c]).sort((a, b) => b[0] - a[0]).map((x) => x[1]);
+}
+
 const valorOrden = (id) => (esComodin(id) ? 100 : fichaDe(id).n * 4 + COLORES.indexOf(fichaDe(id).c));
 const valorPuntos = (id) => (esComodin(id) ? 30 : fichaDe(id).n);
 
@@ -132,19 +168,32 @@ function contarOpcionales(libres, esOblig) {
 /**
  * Combinaciones válidas que contienen `ancla`, con fichas de `disponibles`.
  * Entre dos fichas iguales (mismo número y color) se prefiere la obligatoria, y solo se
- * usa una de ellas por combinación (evita repetir soluciones equivalentes).
+ * usa una de ellas por combinación (evita repetir soluciones equivalentes). Con `gemelas`
+ * (v1.8), si una de las dos está en el atril, se añade también la variante con ella: si no,
+ * para añadir a una serie el 12 azul del atril se cogía el 12 azul de una escalera de la mesa,
+ * deshaciéndola, y a menudo no se encontraba la jugada.
  * Se devuelven primero las que colocan más fichas.
  */
-function candidatas(ancla, disponibles, esOblig) {
+function candidatas(ancla, disponibles, esOblig, comboDe = null) {
+  const gemelas = !!comboDe;
+  const enSuCombo = (id) => !!comboDe && comboDe.has(id) && comboDe.get(id) === comboDe.get(ancla);
   const porClave = new Map();
+  const otraGemela = new Map();   // ficha obligatoria → su gemela del atril
   const comodines = [];
   for (const id of disponibles) {
     if (esComodin(id)) { comodines.push(id); continue; }
     const f = fichaDe(id);
     const k = clave(f.n, f.c);
     const actual = porClave.get(k);
-    if (actual === undefined || (esOblig.has(id) && !esOblig.has(actual)) || id === ancla) porClave.set(k, id);
+    // Entre dos gemelas de la mesa, la que ya está en la combinación del ancla (v1.8)
+    const mismaMesa = actual !== undefined && esOblig.has(id) && esOblig.has(actual) && actual !== ancla && enSuCombo(id) && !enSuCombo(actual);
+    if (actual === undefined || (esOblig.has(id) && !esOblig.has(actual)) || id === ancla || mismaMesa) {
+      if (actual !== undefined && esOblig.has(id) !== esOblig.has(actual)) otraGemela.set(id, actual);
+      porClave.set(k, id);
+    } else if (esOblig.has(actual) !== esOblig.has(id)) otraGemela.set(actual, id);
   }
+  // Los comodines que ya están en la combinación del ancla, primero (v1.8)
+  comodines.sort((a, b) => enSuCombo(b) - enSuCombo(a));
   const salida = [];
   const anclas = esComodin(ancla) ? [...porClave.values()] : [ancla];
   const comodinesLibres = comodines.filter((j) => j !== ancla);
@@ -191,6 +240,15 @@ function candidatas(ancla, disponibles, esOblig) {
         const id = porClave.get(clave(fin, f.c));
         if (id === undefined) faltanDer++; else derecha.push(id);
         if (faltanIzq + faltanDer > otros.length) break;
+      }
+    }
+  }
+  // Variantes con la gemela del atril (v1.8)
+  if (gemelas && otraGemela.size) {
+    for (const c of [...salida]) {
+      const cambiables = c.filter((id) => id !== ancla && otraGemela.has(id));
+      for (let m = 1; m < (1 << Math.min(cambiables.length, 3)); m++) {
+        salida.push(c.map((id) => { const i = cambiables.indexOf(id); return i >= 0 && i < 3 && (m >> i) & 1 ? otraGemela.get(id) : id; }));
       }
     }
   }

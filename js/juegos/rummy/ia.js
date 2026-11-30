@@ -22,7 +22,7 @@ export function decidir({ mesa, atril, bajado, nivel = 'intermedio', otros = [],
   const tiempo = Math.max(10, limiteMs * escala);
 
   const intentar = (opcionales, ms) => (bajado
-    ? buscar({ obligatorias: mesa.flat(), opcionales, limiteMs: ms })
+    ? buscar({ obligatorias: mesa.flat(), opcionales, limiteMs: ms, preferidas: mesa })
     : buscar({ obligatorias: [], opcionales, limiteMs: ms, minPuntos: 30 }));
 
   const aJugada = (resultado, combinaciones = resultado.combinaciones) => {
@@ -35,6 +35,7 @@ export function decidir({ mesa, atril, bajado, nivel = 'intermedio', otros = [],
   };
 
   let jugada;
+  let guarda = false;   // el experto se guarda fichas a propósito
   if (nivel === 'experto') {
     const peligro = otros.some((n) => n <= 3) || pozo === 0;
     const propiosComodines = atril.filter(esComodin);
@@ -49,6 +50,7 @@ export function decidir({ mesa, atril, bajado, nivel = 'intermedio', otros = [],
     // Guardarse fichas para bajar muchas de golpe, salvo que alguien vaya a cerrar
     if (jugada && bajado && !peligro && jugada.atril.length > 0 && jugada.puestas.length <= 2 && atril.length <= 12) {
       jugada = null;
+      guarda = true;
     }
   } else {
     const resultado = intentar(atril, tiempo);
@@ -57,6 +59,13 @@ export function decidir({ mesa, atril, bajado, nivel = 'intermedio', otros = [],
     if (nivel === 'principiante' && resultado.primera && azar() < 0.3) {
       jugada = aJugada(resultado, resultado.primera.combinaciones) || jugada;
     }
+  }
+
+  // v1.8: red de seguridad. Si la búsqueda no ha encontrado nada a tiempo (pasa con mesas muy
+  // llenas), antes de robar se prueba lo sencillo: añadir fichas a la mesa o bajar solo con las suyas
+  if (!jugada && !guarda && bajado) {
+    const sencilla = jugadaSencilla(mesa, atril, Math.max(10, 150 * escala));
+    if (sencilla) jugada = sencilla;
   }
 
   // v1.8: si las mismas fichas caben sin deshacer nada de la mesa (alargando combinaciones o con
@@ -153,4 +162,27 @@ export function reorganizarPoco(mesa, puestas, limiteMs = 300, ahora = () => Dat
     }
   }
   return null;
+}
+
+/**
+ * La jugada más sencilla (v1.8, red de seguridad): añadir a las combinaciones de la mesa todas
+ * las fichas del atril que se pueda (sin el comodín) y formar con el resto combinaciones nuevas.
+ * Devuelve la jugada, o null si no pone ninguna ficha.
+ */
+export function jugadaSencilla(mesa, atril, limiteMs = 150) {
+  const combos = mesa.map((c) => [...c]);
+  const quedan = atril.filter((id) => !esComodin(id));
+  for (let cambio = true; cambio;) {
+    cambio = false;
+    for (const id of [...quedan]) {
+      const c = combos.find((x) => analizar([...x, id]));
+      if (c) { c.push(id); quedan.splice(quedan.indexOf(id), 1); cambio = true; }
+    }
+  }
+  const r = buscar({ obligatorias: [], opcionales: quedan, limiteMs });
+  if (r.combinaciones) combos.push(...r.combinaciones);
+  const enMesa = new Set(combos.flat());
+  const puestas = atril.filter((id) => enMesa.has(id));
+  if (!puestas.length) return null;
+  return { tipo: 'jugar', mesa: combos.map((c) => analizar(c).orden), atril: atril.filter((id) => !enMesa.has(id)), puestas };
 }
