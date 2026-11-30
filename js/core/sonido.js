@@ -30,6 +30,8 @@ function contexto() {
 /**
  * El iPad solo deja sonar una página tras un toque: el primer toque crea el sintetizador y lo
  * despierta (y lo vuelve a despertar si iOS lo ha dormido, p. ej. al volver de otra app).
+ * Se escucha al apoyar el dedo y también al levantarlo: para Safari, lo que cuenta como toque
+ * del usuario es levantar el dedo (`pointerup`, `touchend`, `click`), no apoyarlo.
  */
 function desbloquear() {
   if (!ajustes?.obtener('sonido')) return;
@@ -42,7 +44,9 @@ export function iniciarSonido(misAjustes) {
   ajustes = misAjustes;
   // En silencio, callado; y sin cortar la música de otras apps (Safari 17+; si no, lo normal en iOS)
   try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* sin efecto */ }
-  document.addEventListener('pointerdown', desbloquear, { capture: true, passive: true });
+  for (const evento of ['pointerdown', 'pointerup', 'touchend', 'click']) {
+    document.addEventListener(evento, desbloquear, { capture: true, passive: true });
+  }
 }
 
 // ---------- Piezas ----------
