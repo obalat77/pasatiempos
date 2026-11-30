@@ -275,7 +275,7 @@ Crucigrama de cuentas.
 - Interacción: tocar casilla vacía → tocar número de la bandeja. Borrar devuelve el número a la bandeja. Deshacer, Pista (coloca un número correcto).
 - «Marcar errores en rojo» (ajuste): número distinto de la solución en `--error`.
 - Fin: todas las cuentas correctas → enhorabuena.
-- Concreción (v1.3): huecos por dificultad 5 / 6 (7×7) y 8 / 11 (9×9); resultados de 0 a 30 en Fácil y de 0 a 100 en el resto; en Medio y superiores hay al menos una × o ÷, y en Difícil y Experto al menos una ÷. La solución es única contando con los números exactos de la bandeja. Si se tocan números sin haber elegido casilla y solo queda un hueco vacío, el número va ahí.
+- Concreción (v1.3): huecos por dificultad 5 / 6 (7×7) y 8 / 11 (9×9); resultados de 0 a 30 en Fácil y de 0 a 100 en el resto; en Medio y superiores hay al menos una × o ÷, y en Difícil y Experto al menos una ÷. La solución es única contando con los números exactos de la bandeja. (v1.8) Ningún 1 junto a × o ÷ (nada de «× 1» ni «÷ 1»: antes eran más de la mitad de las divisiones) y como mucho 1 de cada 10 números es un 1 (antes, un 20–30 %); si en un aparato lento a mitad del tiempo de preparación aún no hay tablero, se vuelven a permitir, y si se acaba el tiempo sin ninguno, se sigue probando en vez de fallar. Si se tocan números sin haber elegido casilla y solo queda un hueco vacío, el número va ahí.
 - Diseños: `Calculos-Light`, `Calculos-H-Light` y oscuros (el diseño vertical ya funciona de forma interactiva y sirve de ejemplo de tablero correcto).
 
 ### 5.5 Rummy (fichas)

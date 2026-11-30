@@ -126,24 +126,45 @@ function cuentaValida(valor, config) {
   return valor !== null && valor <= config.resultadoMax;
 }
 
+const multiplicativo = (op) => op === POR || op === ENTRE;
+
+/** Como mucho, 1 de cada 10 números puede ser un 1 (v1.8: sin límite salían un 20–30 %). */
+export const maximoDeUnos = (m) => Math.ceil((m * m) / 10);
+
+/**
+ * ¿Puede ir un 1 en la casilla (i, j)? No junto a × o ÷: «× 1» y «÷ 1» son cuentas que no
+ * cuentan nada (v1.8: sin esta regla, más de la mitad de las divisiones eran «÷ 1»).
+ */
+export function admiteUno(m, opsFilas, opsColumnas, i, j) {
+  const junto = (ops, a) => (a > 0 && multiplicativo(ops[a - 1])) || (a < m - 1 && multiplicativo(ops[a]));
+  return !junto(opsFilas[i], j) && !junto(opsColumnas[j], i);
+}
+
 /** Rellena la rejilla con números que cumplan todas las cuentas (vuelta atrás). null si no lo consigue. */
-function rellenar(config, opsFilas, opsColumnas, azar, limitePasos = 4000) {
+// Pocos pasos por intento: si no sale, mejor probar otros operadores que insistir (medido: con
+// 300 pasos, 8 veces más rápido que con 4.000 y sin necesitar los unos ni en un aparato lento).
+function rellenar(config, opsFilas, opsColumnas, azar, { limitePasos = 300, conUnos = false } = {}) {
   const { m, max } = config;
   const v = new Array(m * m).fill(0);
   let pasos = 0;
+  let unos = 0;
   const valores = Array.from({ length: max }, (_, k) => k + 1);
   const paso = (k) => {
     if (k === m * m) return true;
     if (++pasos > limitePasos) return false;
     const i = Math.floor(k / m), j = k % m;
+    const sinUnos = !conUnos && (unos >= maximoDeUnos(m) || !admiteUno(m, opsFilas, opsColumnas, i, j));
     for (const n of azar.barajar(valores)) {
+      if (n === 1 && sinUnos) continue;
       v[k] = n;
       const enFila = filaDe(m, i).slice(0, j + 1).map((x) => v[x]);
       const enColumna = columnaDe(m, j).slice(0, i + 1).map((x) => v[x]);
       if (!prefijoValido(enFila, opsFilas[i]) || !prefijoValido(enColumna, opsColumnas[j])) continue;
       if (j === m - 1 && !cuentaValida(evaluar(enFila, opsFilas[i]), config)) continue;
       if (i === m - 1 && !cuentaValida(evaluar(enColumna, opsColumnas[j]), config)) continue;
+      if (n === 1) unos++;
       if (paso(k + 1)) return true;
+      if (n === 1) unos--;
     }
     v[k] = 0;
     return false;
@@ -192,6 +213,9 @@ export function generarCalculos(dificultad, { azar = crearAzar(), semilla, tiemp
   if (!config) throw new Error(`Dificultad desconocida: ${dificultad}`);
   if (semilla !== undefined) azar = crearAzar(semilla);
   const limite = ahora() + tiempoMax;
+  // Salida de seguridad (un iPad lento): si a mitad del tiempo aún no hay ningún tablero,
+  // se vuelven a permitir los unos, que hacen que las cuentas cuadren con más facilidad.
+  const mitad = ahora() + tiempoMax / 2;
   let mejor = null;
 
   do {
@@ -201,7 +225,7 @@ export function generarCalculos(dificultad, { azar = crearAzar(), semilla, tiemp
     if (config.ops.length > 2 && !todos.some((o) => o === POR || o === ENTRE)) continue;
     if (config.ops.includes(ENTRE) && !todos.includes(ENTRE)) continue;
 
-    const solucion = rellenar(config, opsFilas, opsColumnas, azar);
+    const solucion = rellenar(config, opsFilas, opsColumnas, azar, { conUnos: !mejor && ahora() > mitad });
     if (!solucion) continue;
     const t = {
       dificultad, m: config.m, opsFilas, opsColumnas, solucion,
@@ -219,7 +243,8 @@ export function generarCalculos(dificultad, { azar = crearAzar(), semilla, tiemp
     const candidato = { ...t, huecos };
     if (huecos.length === config.huecos) return candidato;
     if (!mejor || huecos.length > mejor.huecos.length) mejor = candidato;
-  } while (ahora() < limite);
+    // Sin ningún tablero al acabarse el tiempo, se sigue probando (hasta 4 veces el tiempo previsto).
+  } while (ahora() < limite || (!mejor && ahora() < limite + 3 * tiempoMax));
   if (!mejor) throw new Error('No se pudo generar el tablero');
   return mejor;
 }

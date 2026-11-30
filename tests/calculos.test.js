@@ -145,3 +145,20 @@ test('partida generada de cada dificultad se completa a base de pistas', () => {
     assert.ok(resuelto(p), dif);
   }
 });
+
+test('sin «× 1» ni «÷ 1», y como mucho 1 de cada 10 números es un 1', async () => {
+  const R = await import('../js/juegos/calculos/reglas.js');
+  for (const dif of ['facil', 'medio', 'dificil', 'experto']) {
+    for (let s = 0; s < 30; s++) {
+      const t = R.generarCalculos(dif, { semilla: 300 + s });
+      for (const c of R.cuentas(t)) {
+        c.operadores.forEach((o, i) => {
+          if (o !== R.POR && o !== R.ENTRE) return;
+          const a = t.solucion[c.celdas[i]], b = t.solucion[c.celdas[i + 1]];
+          assert.ok(a !== 1 && b !== 1, `${dif} semilla ${300 + s}: ${a} ${o} ${b}`);
+        });
+      }
+      assert.ok(t.solucion.filter((v) => v === 1).length <= R.maximoDeUnos(t.m), `${dif} semilla ${300 + s}`);
+    }
+  }
+});
