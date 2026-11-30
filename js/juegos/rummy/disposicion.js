@@ -23,22 +23,16 @@ export const anchoCombo = (n, fm) => Math.max(n * fm + SEP_FICHA * (n - 1), 3 * 
 export const anchoZona = (fm) => 3 * fm + 8;
 /** Alto de una fila: el de una ficha. */
 export const altoFila = (fm) => fm * 1.375;
-/** Separación entre combinaciones de una fila y entre filas: media ficha. */
+/**
+ * Separación entre combinaciones de una fila y entre filas: media ficha, siempre (v1.8, a petición
+ * del usuario: antes el alto que sobraba se repartía entre las filas, hasta una ficha de separación,
+ * y con pocas filas o al encoger quedaban desproporcionadamente separadas). Lo que sobra queda
+ * abajo, donde crece la mesa.
+ */
 export const separacion = (fm) => fm * 0.5;
 
 /** ¿Caben `filas` filas en el alto `H` con fichas de `fm`? */
 export const cabenFilas = (filas, fm, H) => filas * altoFila(fm) + (filas - 1) * separacion(fm) <= H + tolerancia;
-
-/**
- * Separación entre filas para repartir el alto que sobra, sin pasar de una ficha (así no queda
- * abajo una franja vacía como si faltara una fila). null: la normal.
- */
-export function separacionFilas(filas, fm, H) {
-  if (filas < 2) return null;
-  const sobra = H - (filas * altoFila(fm) + (filas - 1) * separacion(fm));
-  if (sobra <= 0) return null;
-  return Math.floor(Math.min(fm, separacion(fm) + sobra / (filas - 1)) * 10) / 10;
-}
 
 /**
  * Empareja las combinaciones de antes ({id, fichas}) con las de ahora (listas de fichas): cada
@@ -80,7 +74,7 @@ export function crearDisposicion() {
    * cada combinación cuenta ya con el ancho que tendrá, para no tener que moverla después.
    * `filasDeMas`: al tener que hacer las fichas más pequeñas, dejar sitio para tantas filas más.
    * Devuelve { fm, filas (índices de `mesa` por fila), zonaAparte (si «Nueva combinación» va
-   * en una fila propia), sep (separación entre filas o null), desborda }.
+   * en una fila propia), desborda }.
    */
   function colocar(mesa, { W, H, tope, propias = false, reservar = null, filasDeMas = 0 }) {
     const deI = emparejar(estado?.combos || [], mesa);
@@ -187,7 +181,6 @@ export function crearDisposicion() {
       fm,
       filas: filas.map((f) => f.map((id) => indice.get(id))),
       zonaAparte: total > filas.length,
-      sep: separacionFilas(total, fm, H),
       desborda: !cabenFilas(total, fm, H),
     };
   }

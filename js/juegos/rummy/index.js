@@ -643,8 +643,6 @@ class PartidaRummy {
       W, H, tope, propias: this.esMiTurno(), reservar: this.reservaMesa, filasDeMas: FILAS_DE_MAS,
     });
     this.raiz.style.setProperty('--fm-ancho', `${r.fm}px`);
-    if (r.sep === null) this.raiz.style.removeProperty('--mesa-sep-filas');
-    else this.raiz.style.setProperty('--mesa-sep-filas', `${r.sep}px`);
     const fila = (hijos) => h('div', { class: 'fila-mesa' }, hijos);
     const filas = r.filas.map((f) => fila(f.map((k) => vista.combos[k])));
     if (r.zonaAparte || !filas.length) filas.push(fila([vista.nueva]));

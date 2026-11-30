@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crearDisposicion, emparejar, anchoCombo, cabenFilas, separacionFilas, FICHA_MIN } from '../js/juegos/rummy/disposicion.js';
+import { crearDisposicion, emparejar, anchoCombo, cabenFilas, FICHA_MIN } from '../js/juegos/rummy/disposicion.js';
 
 // Con fichas de 40 px: una combinación de 3 mide 128, una de 4, 172; entre combinaciones, 20;
 // una fila, 55 de alto. En 580 px caben 4 combinaciones de 3 por fila (4 × 128 + 3 × 20 = 572).
@@ -16,8 +16,6 @@ test('medidas: como en el CSS (mínimo lo de 3 fichas)', () => {
   assert.equal(anchoCombo(4, 10), 52);
   assert.ok(cabenFilas(2, 10, 32.5));
   assert.ok(!cabenFilas(2, 10, 32.4));
-  assert.equal(separacionFilas(1, 10, 100), null);
-  assert.equal(separacionFilas(2, 10, 1000), 10, 'como mucho una ficha');
 });
 
 test('emparejar: cada combinación es la de antes con la que comparte más fichas', () => {

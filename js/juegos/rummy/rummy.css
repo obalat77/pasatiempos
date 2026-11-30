@@ -109,10 +109,10 @@
                                   el marco amarillo de una combinación (relleno 4 + separación 4 + 3);
                                   arriba, 24, para que la primera fila no quede pegada a los jugadores */
   /* v1.8: filas fijas (disposicion.js): cada combinación se queda en su fila, aunque otra crezca.
-     Con la mesa llena, las filas se reparten el alto que sobra (--mesa-sep-filas) */
+     Entre filas, media ficha, como entre combinaciones; lo que sobra de alto queda abajo */
   display: flex;
   flex-direction: column;
-  gap: var(--mesa-sep-filas, calc(var(--fm-ancho) * 0.5));
+  gap: calc(var(--fm-ancho) * 0.5);
 }
 .fila-mesa { flex: none; display: flex; gap: calc(var(--fm-ancho) * 0.5); }
 /* v1.8: una combinación ocupa como mínimo lo de 3 fichas (lo mínimo de una válida) y «Nueva
