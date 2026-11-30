@@ -9,7 +9,7 @@ test('el sonido viene activado y se puede quitar en Ajustes', () => {
 });
 
 test('están los sonidos del Rummy', () => {
-  for (const nombre of ['ficha', 'robar', 'turno', 'error', 'ganar', 'perder']) {
+  for (const nombre of ['ficha', 'fichaSuave', 'robar', 'turno', 'error', 'ganar', 'perder']) {
     assert.equal(typeof SONIDOS[nombre], 'function', nombre);
   }
 });

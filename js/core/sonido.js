@@ -92,6 +92,11 @@ export const SONIDOS = Object.freeze({
     nota(c, t, 950, 0.06, { tipo: 'triangle', vol: 0.9 * v, hasta: 520 });
     nota(c, t, 1900, 0.025, { vol: 0.25 * v });
   },
+  /**
+   * Ficha que ponen los demás (v1.8: el clic de madera, aun más flojo, resultaba molesto): un
+   * «tac» más grave y redondo, sin la parte aguda, y muy bajo
+   */
+  fichaSuave: (c, t, v) => nota(c, t, 620, 0.08, { vol: 0.35 * v, ataque: 0.006, hasta: 420 }),
   /** Robar: la ficha se desliza */
   robar: (c, t, v) => roce(c, t, 0.18, { vol: 0.7 * v }),
   /** Te toca: campanita de dos notas subiendo (la más importante: avisa sin mirar) */
