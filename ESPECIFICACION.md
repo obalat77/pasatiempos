@@ -165,6 +165,13 @@ Todo texto debe cumplir contraste 4,5:1 (3:1 a partir de 24 px). **Excepción de
 Ajuste **Tema: Claro / Oscuro / Automático** (Automático = `prefers-color-scheme`). Valor por defecto: Automático.
 
 ---
+### 3.5 Sonido (v1.8, a petición del usuario)
+Ajuste **Sonido** (en «Generales»), **activado por defecto**. Sin control de volumen propio: el de los botones del iPad. Módulo común `js/core/sonido.js`: los sonidos se generan con Web Audio (sin archivos ni internet).
+- **Criterios:** el sonido acompaña, nunca sustituye (todo lo que suena se ve también); tonos medios (300–1.500 Hz), arranque suave, cortos (0,05–0,7 s); los errores, un «toc» grave y apagado, nunca un zumbido; pocos sonidos y con sentido (no suena cada botón; «Deshacer» no suena); nada de cuentas atrás ni tictac (el «Tiempo por turno» sigue sin sonido). Con el iPad en silencio no suena y no corta la música de otras apps (sesión de audio `ambient`). El iPad solo deja sonar tras el primer toque.
+- **Comunes:** ganar (do-mi-sol subiendo), perder o sin jugadas (dos notas bajando, neutras), jugada no válida («toc» grave), pista (campanita suave).
+- **Rummy (hecho):** dejar una ficha (clic de madera; más flojo al cambiarla de sitio en el atril), robar (deslizamiento), ficha que pone un rival y su robo (los mismos, más flojos), **te toca** (campanita de dos notas subiendo), reparto (clics flojos), no se puede terminar el turno o la ficha no puede volver al atril («toc»), fin de partida (ganar / perder).
+- **Pendiente, aprobado por el usuario:** Sudoku (poner número: clic; número equivocado con «Marcar errores» activado: «toc»; completar fila, columna o bloque: dos notas subiendo), Palabras (una nota por letra, cada una más aguda; palabra correcta: campanita; extra: campanita más suave; repetida o no válida: «toc»; Mezclar: soplido), Parejas (pareja: «pop» doble; fila eliminada: barrido; Añadir números: cascada de clics), Cálculos (colocar: clic; cuenta completa y correcta: dos notas subiendo).
+
 
 ## 4. Pantallas de la plataforma
 
@@ -195,6 +202,7 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - **Sudoku:** Marcar errores en rojo (sí), Mostrar cronómetro (sí), Resaltar números iguales (no).
 - **Palabras: modo de juego:** Crucigrama / Lista (más difícil).
 - **Cálculos cruzados:** Marcar errores en rojo (sí).
+- **Sonido** (v1.8, §3.5): sí por defecto.
 - **Rummy: nivel de los rivales:** Principiante / Intermedio / Experto (común a los tres; se aplica desde la próxima partida).
 - **Rummy: tiempo por turno** (v1.6): Sin límite (por defecto) / 2 min / 1 min / 30 s. Nota: «Si se acaba, robas una ficha. Se aplica desde tu próximo turno.»
 - **Rummy: mostrar cronómetro** (v1.6): sí por defecto.
@@ -401,5 +409,5 @@ Para confirmar con el usuario cuando llegue cada fase:
 1. ~~Fuente de la lista de palabras en español (licencia).~~ **Decidido:** ver §5.2 y `data/palabras/FUENTES.md`.
 2. ~~Palabras: comprobar la palabra al soltar el dedo o con un botón «Comprobar» en modo toque.~~ **Decidido:** al soltar el dedo (y, en modo toque, al tocar la palabra en curso), sin botón «Comprobar».
 3. ~~Rummy: ¿jugar a una sola partida o a varias rondas con puntuación acumulada?~~ **Decidido:** una sola partida (por ahora).
-4. ~~¿Sonidos opcionales (desactivados por defecto)?~~ **Decidido:** sin sonidos.
+4. ~~¿Sonidos opcionales (desactivados por defecto)?~~ **Decidido:** sin sonidos. (v1.8: cambiado a petición del usuario: sonidos activados por defecto y que se pueden quitar, §3.5.)
 5. Rediseño (fase 6), pantallas sin maqueta resueltas aplicando §3 (pendientes de visto bueno): Palabras en modo crucigrama igual que el modo lista; la ventana de elegir partida lleva el título en una barra con el color del juego; las tarjetas de pausa y enhorabuena, una franja superior con el color del juego; Estadísticas y Ajustes, sobrias, con una muestra del color de cada juego en el selector de Estadísticas.

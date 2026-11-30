@@ -3,6 +3,7 @@
 export const AJUSTES_POR_DEFECTO = Object.freeze({
   tema: 'auto',                    // 'claro' | 'oscuro' | 'auto'
   texto: 'normal',                 // 'normal' | 'grande'
+  sonido: true,                    // v1.8: sonidos de los juegos (activados por defecto)
   'sudoku.marcarErrores': true,
   'sudoku.cronometro': true,
   'sudoku.resaltarIguales': false,

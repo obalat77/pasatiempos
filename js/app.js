@@ -8,6 +8,7 @@ import { abrirBD } from './core/db.js';
 import { crearAjustes } from './core/ajustes.js';
 import { crearPartidas } from './core/partidas.js';
 import { iniciarTema } from './core/tema.js';
+import { iniciarSonido } from './core/sonido.js';
 import { iniciarActualizaciones } from './core/actualizacion.js';
 import { h } from './core/ui.js';
 import { cargarJuego, JUEGOS } from './juegos/catalogo.js';
@@ -95,6 +96,7 @@ async function arrancar() {
     console.error('No se pudieron leer los ajustes', error);
   }
   iniciarTema(ctx.ajustes);
+  iniciarSonido(ctx.ajustes);
   if (ctx.db.tipo === 'memoria') avisarSinGuardado();
 
   // Pedir que el navegador no borre los datos por falta de espacio.

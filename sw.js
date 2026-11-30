@@ -36,6 +36,7 @@ const ARCHIVOS = [
   'js/core/final.js',
   'js/core/partidas.js',
   'js/core/reloj.js',
+  'js/core/sonido.js',
   'js/core/tema.js',
   'js/core/ui.js',
   'js/juegos/calculos/calculos.css',
