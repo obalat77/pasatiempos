@@ -27,6 +27,24 @@ document.addEventListener('touchmove', (e) => {
   if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault();
 }, { passive: false });
 
+// Sin zoom al volver de otra app (v1.8): el iPad, a veces (sobre todo si se giró mientras tanto),
+// devuelve la app ampliada, y con el pellizco bloqueado no se podría reducir. Si al volver la
+// escala no es 1, se vuelve a aplicar la etiqueta «viewport» (con maximum-scale=1) para que la
+// recalcule.
+function restablecerZoom() {
+  const escala = window.visualViewport?.scale ?? 1;
+  if (escala <= 1.01) return;
+  const meta = document.querySelector('meta[name="viewport"]');
+  if (!meta) return;
+  const contenido = meta.getAttribute('content');
+  meta.setAttribute('content', `${contenido}, minimum-scale=1`);
+  requestAnimationFrame(() => meta.setAttribute('content', contenido));
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') restablecerZoom(); });
+window.addEventListener('pageshow', restablecerZoom);
+window.addEventListener('orientationchange', () => setTimeout(restablecerZoom, 300));
+window.visualViewport?.addEventListener('resize', () => setTimeout(restablecerZoom, 300));
+
 const contenedor = document.getElementById('app');
 const PANTALLAS = { '': inicio, estadisticas, ajustes: pantallaAjustes };
 

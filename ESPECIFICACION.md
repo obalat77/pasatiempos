@@ -86,7 +86,7 @@ Las estadísticas se **calculan** a partir de `resultados` (no se guardan duplic
 - Elegir el diseño con `@media (orientation: …)` o comparando ancho y alto; cambiar al girar sin perder la partida.
 - Respetar `env(safe-area-inset-*)`.
 - `touch-action: manipulation` y sin zoom con doble toque; sin selección de texto accidental en tableros.
-- (v1.8) Sin zoom con dos dedos (pellizco) en toda la app: un pellizco sin querer lo amplía todo y cuesta volver; la app ya se ve grande (y tiene «Tamaño del texto: Grande»). Safari ignora `user-scalable=no`, así que se bloquean los gestos. El Zoom de accesibilidad del iPad (tres dedos) sigue funcionando.
+- (v1.8) Sin zoom con dos dedos (pellizco) en toda la app: un pellizco sin querer lo amplía todo y cuesta volver; la app ya se ve grande (y tiene «Tamaño del texto: Grande»). Safari ignora `user-scalable=no`, así que se bloquean los gestos. El Zoom de accesibilidad del iPad (tres dedos) sigue funcionando. Además, `maximum-scale=1` en la etiqueta viewport (el iPad lo respeta para sus ampliaciones automáticas) y, al volver a la app, al reabrirla o al girar, si la escala no es 1 se vuelve a aplicar la etiqueta para que la recalcule (v1.8: a veces, al volver de otra app, aparecía muy ampliada).
 
 ---
 
@@ -116,7 +116,7 @@ Las estadísticas se **calculan** a partir de `resultados` (no se guardan duplic
 | `--linea-fuerte` | `#3A3A3C` | `#7D8D9E` | bordes de bloque/tablero |
 | `--seleccion` | `#B9E3DC` | `#1F5552` | casilla seleccionada |
 | `--resaltado` | `#EDEFF2` | `#1F2730` | fila/columna/bloque relacionados; fondo de los resultados en Cálculos (v1.6: gris neutro) |
-| `--chip` | `rgb(255 255 255 / 0.74)` | `rgb(255 255 255 / 0.12)` | píldoras dentro de una baldosa de Inicio o de la barra de una ventana («Jugar», «✕ Cerrar») |
+| `--chip` | `rgb(255 255 255 / 0.74)` | `rgb(255 255 255 / 0.12)` | píldoras dentro de una baldosa de Inicio o de la barra de una ventana («Jugar», la «✕» de cerrar) |
 | `--mismo-numero` | `#D2ECE7` | `#1D4240` | casillas con el mismo número |
 | `--error` | `#C62828` | `#EF5350` | número incorrecto |
 | `--eliminado` | `#C7C7CC` | `#5B6B7C` | números ya emparejados (Parejas) |
@@ -155,7 +155,7 @@ Todo texto debe cumplir contraste 4,5:1 (3:1 a partir de 24 px). **Excepción de
 - **Barra de juego (v1.8; antes un bloque de color de 80 px con relleno):** arriba en todas las pantallas de juego, y en Estadísticas y Ajustes (ahí en gris: `--pista` y `--texto`). **Sin bloque ni relleno:** una fila de 56 px (lo que miden sus botones) directamente sobre el fondo de la pantalla, para dejar más sitio al juego. Tres zonas: a la izquierda el botón «Inicio»; en el centro el nombre del juego (28 px, 800) y a su lado, en la misma línea, el subtítulo (dificultad o nivel, 22 px, normal) — si no caben, el subtítulo pasa debajo sin que la barra crezca; a la derecha el cronómetro (texto `--j-texto`, 28 px) y el contador o la acción del juego («Pausa», «1 de 3 palabras», «Deshacer jugada») y el «?» de Ayuda. Los botones y píldoras de la barra van en `--j-fondo` con texto `--j-texto`. Misma altura y mismas piezas en el mismo sitio en todas las pantallas y en las dos orientaciones (medido con texto normal y Grande). Excepción: el Rummy (§5.5).
 - **Botón «Inicio»:** píldora `--j-fondo` de 56 px con flecha «‹» + texto «Inicio», en la barra de juego, a la izquierda.
 - **Baldosa de juego (Inicio, v1.6):** radio 30 px, fondo `--j-fondo`, texto `--j-texto`; dibujo arriba (72 px; 64 px en horizontal y menos con texto grande, para que Inicio quepa sin desplazarse), nombre (30 px, 800), subtítulo (20 px; en horizontal el corto, p. ej. «4 dificultades») y píldora «Jugar» `--chip` abajo. Toda la baldosa es el botón.
-- **Ventana (v1.6):** fondo `--superficie`, radio 32 px. Arriba, una barra con el color del juego: título a la izquierda y botón «✕ Cerrar» (icono y texto) a la derecha. También se cierra al tocar fuera o con Escape. Al elegir partida: «Seguir con la partida empezada» destacado (fondo `--j-texto`, texto `--j-fondo`) con el detalle debajo; las dificultades en una cuadrícula de 2 × 2 de botones de 88 px; la última elegida, con fondo `--j-fondo` y la nota «la última vez».
+- **Ventana (v1.6):** fondo `--superficie`, radio 32 px. Arriba, una barra con el color del juego: título a la izquierda y botón de cerrar a la derecha: solo la «✕» en un círculo de 56 px, como el «?» (v1.8, a petición del usuario; antes «✕ Cerrar» con texto; el lector de pantalla dice «Cerrar»). Con una ventana abierta, deslizar el dedo no mueve la pantalla de debajo, aunque la ventana no tenga nada que desplazar (v1.8). También se cierra al tocar fuera o con Escape. Al elegir partida: «Seguir con la partida empezada» destacado (fondo `--j-texto`, texto `--j-fondo`) con el detalle debajo; las dificultades en una cuadrícula de 2 × 2 de botones de 88 px; la última elegida, con fondo `--j-fondo` y la nota «la última vez».
 - **Selector segmentado** (Ajustes, pestañas): fondo `--pista`, opción activa con fondo `--acento`; alto 56–64 px.
 - **Interruptor** 76 × 44 px.
 - Áreas táctiles de **56 px como mínimo** (nunca menos de 44 px).
@@ -352,7 +352,7 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 
 ### 5.6 Ayuda de cada juego (v1.7)
 **Botón:** en la barra de cada juego, a la derecha del todo y siempre en el mismo sitio: un círculo de 56 px con un «?» grande, sin texto (excepción pedida por el usuario a «botones con texto»; para el lector de pantalla se llama «Ayuda»). Medido en los cinco juegos, en las dos orientaciones y con texto Grande: cabe a la derecha en todos. En el Rummy, «Deshacer jugada» va también solo con su icono (v1.8). Los textos están en `js/juegos/<juego>/ayuda.js`.
-**Ventana:** la misma de elegir partida (§3), pero un 50 % más ancha (900 px como máximo): barra con el color del juego, título «Cómo se juega al <juego>» y «✕ Cerrar»; se cierra también al tocar fuera o con Escape. El texto se desplaza hacia abajo. Mientras está abierta, la partida queda en pausa (cronómetro y tiempo por turno parados). No se abre sola.
+**Ventana:** la misma de elegir partida (§3), pero un 50 % más ancha (900 px como máximo): barra con el color del juego, título «Cómo se juega al <juego>» y la «✕» de cerrar; se cierra también al tocar fuera o con Escape. El texto se desplaza hacia abajo. Mientras está abierta, la partida queda en pausa (cronómetro y tiempo por turno parados). No se abre sola.
 **Textos** (frases cortas; mismos apartados en todos los juegos):
 
 **Sudoku**
