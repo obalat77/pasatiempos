@@ -108,11 +108,13 @@
   padding: 24px 12px 12px;     /* v1.8: sin marco: la mesa es el propio fondo. 12 px: lo que sobresale
                                   el marco amarillo de una combinación (relleno 4 + separación 4 + 3);
                                   arriba, 24, para que la primera fila no quede pegada a los jugadores */
+  /* v1.8: filas fijas (disposicion.js): cada combinación se queda en su fila, aunque otra crezca.
+     Con la mesa llena, las filas se reparten el alto que sobra (--mesa-sep-filas) */
   display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  gap: var(--mesa-sep-filas, calc(var(--fm-ancho) * 0.5)) calc(var(--fm-ancho) * 0.5);   /* v1.8: con la mesa llena, las filas se reparten el alto */
+  flex-direction: column;
+  gap: var(--mesa-sep-filas, calc(var(--fm-ancho) * 0.5));
 }
+.fila-mesa { flex: none; display: flex; gap: calc(var(--fm-ancho) * 0.5); }
 /* v1.8: una combinación ocupa como mínimo lo de 3 fichas (lo mínimo de una válida) y «Nueva
    combinación» mide exactamente eso: así la primera ficha que pones en ella aparece justo donde
    estaba la zona (antes la zona medía 4 fichas, bajaba de fila y la ficha salía en otro sitio) */

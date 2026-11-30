@@ -13,6 +13,7 @@ import { sonar } from '../../core/sonido.js';
 import * as R from './reglas.js';
 import { volar, centrada, seMueve, sinMovimiento } from './vuelo.js';
 import { carita } from './caritas.js';
+import { crearDisposicion } from './disposicion.js';
 
 const ID = 'rummy';
 // En el ordenador de desarrollo, ?rapido acelera los turnos de los rivales para probar partidas enteras.
@@ -29,6 +30,8 @@ const MOTIVOS = {
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // Movimientos de las fichas (v1.8), en milisegundos
 const MIN_POR_BALDA = R.MIN_CASILLAS / 2;   // 10: con esto se calcula el tamaño normal de las fichas
+// Al tener que hacer más pequeñas las fichas de la mesa, sitio que se deja para filas de más
+const FILAS_DE_MAS = 0;
 const AVISO_TIEMPO_MS = 8000;   // «Se acabó tu tiempo» se quita solo a los 8 s (o al tocar)
 const VUELO_MIO = 400;          // una ficha que mueves tú
 const VUELO_ORDENAR = 600;      // «Ordenar» y «Deshacer jugada»
@@ -75,6 +78,8 @@ class PartidaRummy {
     this.enVuelo = new Set();     // fichas que están viajando: en su sitio aún no se ven (v1.8)
     this.vuelos = new Set();      // animaciones en curso (para terminarlas de golpe)
     this.reparto = null;          // durante el reparto animado: fichas que ya tiene cada uno
+    this.disposicion = crearDisposicion();   // en qué fila va cada combinación de la mesa (v1.8)
+    this.reservaMesa = null;      // durante la jugada de un rival: la mesa como quedará
     this.alCambiarVisibilidad = () => this.visibilidad();
     this.horizontal = matchMedia('(orientation: landscape)');
     this.alGirar = () => { this.colocarJugadores(); requestAnimationFrame(() => this.pintarJugadores()); };   // el contorno del tiempo, a la nueva medida
@@ -377,8 +382,8 @@ class PartidaRummy {
       return h('div', {
         class: `combinacion destino${marcar ? ' no-valida' : ''}${cambiada ? ' cambiada' : ''}`,
         role: 'group',
-        'aria-label': `Combinación ${k + 1}${marcar ? ', no válida' : ''}: ${orden.map(R.nombreFicha).join(', ')}`,
-        dataset: { destino: `combo:${k}` },
+        // El número, el del orden en que se leen (lo pone colocarMesa)
+        dataset: { etiqueta: `${marcar ? ', no válida' : ''}: ${orden.map(R.nombreFicha).join(', ')}`, destino: `combo:${k}` },
         on: { click: (e) => { if (!e.target.closest('[data-ficha]')) this.soltarEn(`combo:${k}`); } },
       }, orden.map((id) => {
         const deEsteTurno = turnoMio && !antes.has(id);
@@ -396,7 +401,8 @@ class PartidaRummy {
     const nueva = turnoMio
       ? h('button', { type: 'button', class: 'zona-nueva', dataset: { destino: 'nueva' }, on: { click: () => this.soltarEn('nueva') } }, 'Nueva combinación')
       : h('button', { type: 'button', class: 'zona-nueva oculta', disabled: true, tabindex: '-1', 'aria-hidden': 'true' }, 'Nueva combinación');   // mismo elemento: mide igual
-    this.mesaEl.replaceChildren(...combos, nueva);
+    // Se colocan en sus filas al final, en ajustarTamaños (hace falta el tamaño de las fichas)
+    this.mesaVista = { mesa, combos, nueva };
 
     // Atril (dos baldas)
     const mio = turnoMio ? this.atrilT : p.jugadores[0].atril;
@@ -613,48 +619,45 @@ class PartidaRummy {
       ...this.medidaBaldas.map(({ ancho, piezas }) => (anchoMaximo - 28 - (piezas - 1) * 6) / ancho)));
     this.raiz.style.setProperty('--fa-ancho', `${fa}px`);
     this.atrilEl.style.width = `${Math.ceil(Math.max(...this.medidaBaldas.map((m) => anchoBalda(fa, m))))}px`;
-    // Mesa: empezar con el tamaño normal de las fichas (el del atril con 10 por balda) e ir reduciendo hasta que quepa (o
-    // llegar a 34 px y desplazar; si aun así una combinación no cabe a lo ancho, se parte)
-    const mesa = this.mesaEl;
-    // El tamaño normal: el del atril con 10 por balda (v1.8: antes, el del atril tal cual; con
-    // muchas fichas en el atril, este encogía y arrastraba a la mesa aunque sobrara tapete)
+    // Mesa: fichas del tamaño normal (el del atril con 10 por balda; v1.8: antes, el del atril tal
+    // cual, y con muchas fichas en el atril la mesa encogía aunque sobrara tapete) mientras quepan
     const normal = Math.floor(Math.min(tamFicha, (anchoMaximo - 28 - (MIN_POR_BALDA - 1) * 6) / MIN_POR_BALDA));
-    let fm = Math.max(fa, normal);
-    const tope = fm;
-    this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
-    this.raiz.style.removeProperty('--mesa-sep-filas');
-    const desborda = () => mesa.scrollHeight > mesa.clientHeight || mesa.scrollWidth > mesa.clientWidth;   // ni 1 px (sacaría la barra de desplazamiento)
-    while (fm > 34 && desborda()) {
-      fm = Math.max(34, fm - 4);   // nunca por debajo de 34 px (antes podía quedar en 31–33)
-      this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
-    }
-    // v1.8: afinar de 1 en 1 hacia arriba, el más grande que quepa (con saltos de 4 px, al encoger
-    // cabían más por fila y a veces sobraba una fila entera vacía abajo)
-    if (fm < tope) {
-      for (let prueba = fm + 1; prueba < Math.min(tope, fm + 4); prueba++) {
-        this.raiz.style.setProperty('--fm-ancho', `${prueba}px`);
-        if (desborda()) break;
-        fm = prueba;
-      }
-      this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
-      // Lo que aún sobre abajo (con 1 px más, una combinación salta de fila y ya no cabe) se
-      // reparte entre las filas, sin pasar de una ficha de separación: así no queda abajo una
-      // franja vacía como si faltara una fila
-      if (!desborda()) {
-        const arriba = mesa.getBoundingClientRect().top - mesa.scrollTop;
-        const rectas = [...mesa.children].map((x) => x.getBoundingClientRect());
-        // Filas: «Nueva combinación» queda 4 px más baja que las combinaciones de su fila (no
-        // tiene su margen negativo); no es otra fila
-        const tops = rectas.map((r) => r.top).sort((a, b) => a - b);
-        const filas = tops.filter((t, i) => i === 0 || t - tops[i - 1] > fm * 0.5).length;
-        const fondo = Math.max(...rectas.map((r) => r.bottom)) - arriba;
-        const sobra = mesa.clientHeight - parseFloat(getComputedStyle(mesa).paddingBottom) - fondo;
-        if (filas > 1 && sobra > 0) {
-          const sep = Math.floor(Math.min(fm, fm * 0.5 + sobra / (filas - 1)) * 10) / 10;
-          this.raiz.style.setProperty('--mesa-sep-filas', `${sep}px`);
-          if (desborda()) this.raiz.style.removeProperty('--mesa-sep-filas');   // por si acaso: nunca a costa de desplazar
-        }
-      }
+    this.colocarMesa(Math.max(fa, normal));
+  }
+
+  /**
+   * Coloca las combinaciones en sus filas (v1.8, a petición del usuario; disposicion.js): cada
+   * una se queda en su fila; la que crece y ya no cabe va al primer hueco donde quepa, y las
+   * tuyas nuevas, al final. Si no cabe la mesa, primero se cierran los huecos y luego las fichas
+   * se hacen más pequeñas (34 px como mínimo; si ni así, la mesa se desplaza).
+   */
+  colocarMesa(tope) {
+    const vista = this.mesaVista;
+    if (!vista) return;
+    const mesa = this.mesaEl;
+    const estilo = getComputedStyle(mesa);
+    const W = mesa.clientWidth - parseFloat(estilo.paddingLeft) - parseFloat(estilo.paddingRight);
+    const H = mesa.clientHeight - parseFloat(estilo.paddingTop) - parseFloat(estilo.paddingBottom) - (this.correccionMesa || 0);
+    if (!(W > 0 && H > 0)) return;
+    const r = this.disposicion.colocar(vista.mesa, {
+      W, H, tope, propias: this.esMiTurno(), reservar: this.reservaMesa, filasDeMas: FILAS_DE_MAS,
+    });
+    this.raiz.style.setProperty('--fm-ancho', `${r.fm}px`);
+    if (r.sep === null) this.raiz.style.removeProperty('--mesa-sep-filas');
+    else this.raiz.style.setProperty('--mesa-sep-filas', `${r.sep}px`);
+    const fila = (hijos) => h('div', { class: 'fila-mesa' }, hijos);
+    const filas = r.filas.map((f) => fila(f.map((k) => vista.combos[k])));
+    if (r.zonaAparte || !filas.length) filas.push(fila([vista.nueva]));
+    else filas.at(-1).append(vista.nueva);
+    // Para el lector de pantalla, numeradas en el orden en que se leen
+    r.filas.flat().forEach((k, n) => vista.combos[k].setAttribute('aria-label', `Combinación ${n + 1}${vista.combos[k].dataset.etiqueta}`));
+    mesa.replaceChildren(...filas);
+    // Por si las medidas calculadas no coinciden con las de verdad: si sobresale, se descuenta
+    // ese alto y se vuelve a colocar (nunca a costa de desplazar sin necesidad)
+    const exceso = mesa.scrollHeight - mesa.clientHeight;
+    if (exceso > 0 && !r.desborda && (this.correccionMesa || 0) < 60) {
+      this.correccionMesa = (this.correccionMesa || 0) + exceso;
+      this.colocarMesa(tope);
     }
   }
 
@@ -666,6 +669,7 @@ class PartidaRummy {
     this.atrilAntes = [...yo.atril];
     this.mesaT = this.p.mesa.map((c) => [...c]);
     this.atrilT = [...yo.atril];
+    this.copiaMesa = this.disposicion.instantanea();   // «Deshacer jugada»: cada combinación, a su sitio
     this.sel = null;
     this.miTurno = true;
     this.iniciarTiempoTurno();
@@ -810,6 +814,7 @@ class PartidaRummy {
     if (!this.esMiTurno()) return;
     this.mesaT = this.mesaAntes.map((c) => [...c]);
     this.atrilT = [...this.atrilAntes];
+    if (this.copiaMesa) this.disposicion.restaurar(this.copiaMesa);
     this.sel = null;
     this.mensaje = null;
     this.pintarMoviendo({ duracion: VUELO_ORDENAR });
@@ -979,6 +984,7 @@ class PartidaRummy {
         this.pararTiempoTurno();
         this.animando = false;
         this.vistaMesa = null;
+        this.reservaMesa = null;
         if (this.p.turno !== 0 && !this.p.terminada) R.robar(this.p, this.p.turno);
       }
     }
@@ -1029,6 +1035,7 @@ class PartidaRummy {
       // 2) La mesa ya reorganizada (sin sus fichas nuevas), con lo cambiado enmarcado
       for (const id of cambiadas) this.tocadas.add(id);
       this.vistaMesa = sinNuevas;
+      this.reservaMesa = decision.mesa;   // cada combinación, ya en el sitio donde cabrá entera
       this.textoRival = reorganiza ? 'reorganiza' : 'coloca';
       const t0 = Date.now();
       await this.pintarMoviendo({ duracion: vuelo });   // las fichas de la mesa van a su nuevo sitio
@@ -1047,6 +1054,7 @@ class PartidaRummy {
         await espera(Math.max(0, paso - (Date.now() - t1)));
       }
       this.vistaMesa = null;
+      this.reservaMesa = null;
       R.aplicarJugada(p, j, decision.mesa, decision.atril);
     } else {
       // Mientras aún es su turno, un dorso va del montón a su tarjeta; después roba de verdad
