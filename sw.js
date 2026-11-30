@@ -5,7 +5,7 @@
 // comprueba que coinciden). Así el iPad detecta que hay versión nueva.
 // AL AÑADIR O QUITAR ARCHIVOS: actualizar ARCHIVOS (una prueba lo comprueba).
 
-const VERSION = 24;
+const VERSION = 25;
 const CACHE = `pasatiempos-v${VERSION}`;
 
 const ARCHIVOS = [
