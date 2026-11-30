@@ -86,6 +86,7 @@ Las estadísticas se **calculan** a partir de `resultados` (no se guardan duplic
 - Elegir el diseño con `@media (orientation: …)` o comparando ancho y alto; cambiar al girar sin perder la partida.
 - Respetar `env(safe-area-inset-*)`.
 - `touch-action: manipulation` y sin zoom con doble toque; sin selección de texto accidental en tableros.
+- (v1.8) Sin zoom con dos dedos (pellizco) en toda la app: un pellizco sin querer lo amplía todo y cuesta volver; la app ya se ve grande (y tiene «Tamaño del texto: Grande»). Safari ignora `user-scalable=no`, así que se bloquean los gestos. El Zoom de accesibilidad del iPad (tres dedos) sigue funcionando.
 
 ---
 

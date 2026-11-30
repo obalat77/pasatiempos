@@ -16,6 +16,17 @@ import * as inicio from './pantallas/inicio.js';
 import * as estadisticas from './pantallas/estadisticas.js';
 import * as pantallaAjustes from './pantallas/ajustes.js';
 
+// Sin zoom con dos dedos (v1.8, ESPECIFICACION.md §3): la app ya se ve grande y se ajusta a la
+// pantalla, y un pellizco sin querer (p. ej. al arrastrar una ficha) amplía todo y cuesta volver.
+// Safari ignora «user-scalable=no», así que se bloquea el gesto. El zoom de accesibilidad del
+// iPad (tres dedos) no se ve afectado. El doble toque ya no amplía (touch-action en base.css).
+for (const gesto of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(gesto, (e) => e.preventDefault(), { passive: false });
+}
+document.addEventListener('touchmove', (e) => {
+  if (e.touches.length > 1 || (e.scale !== undefined && e.scale !== 1)) e.preventDefault();
+}, { passive: false });
+
 const contenedor = document.getElementById('app');
 const PANTALLAS = { '': inicio, estadisticas, ajustes: pantallaAjustes };
 
