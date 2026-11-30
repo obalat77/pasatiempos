@@ -10,7 +10,7 @@ export const AYUDA = {
     ] },
     { titulo: 'Cómo se juega', pasos: [
       'En tu turno, toca una ficha de tu atril y después dónde ponerla: una combinación de la mesa o «Nueva combinación». También puedes arrastrarla.',
-      'Cuando todo esté bien, toca «Terminar turno».',
+      'Cuando todo esté bien, toca «Terminar turno». Si pones tu última ficha y todo está bien, ganas al momento, sin tocar nada más.',
       'Si no puedes o no quieres poner nada, toca «Robar ficha» (es el mismo botón: dice una cosa u otra según hayas puesto fichas o no).',
     ] },
     { titulo: 'La primera vez', texto: 'Tus primeras fichas en la mesa tienen que sumar al menos 30 puntos, solo con fichas tuyas. Después ya puedes cambiar de sitio las fichas de la mesa, siempre que al terminar todo quede bien.' },

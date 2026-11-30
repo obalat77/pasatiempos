@@ -274,8 +274,42 @@
 .mini.c-o { color: var(--verde); }
 /* La ficha que pone un rival, dibujada en su tarjeta (v1.8: «pone [13]» en vez de «pone 13 verde») */
 .mini-linea { width: 1.5rem; height: 1.625rem; font-size: 1.125rem; vertical-align: middle; box-shadow: none; }
+.mini-linea.comodin { color: var(--rojo); }
+.mini-linea.comodin svg { width: 80%; height: auto; }
 .rummy-botones .terminar { background: var(--j-texto); color: var(--j-fondo); border-color: transparent; font-weight: 800; }
 .rummy-botones button:disabled { opacity: 0.45; }
+/* v1.8 (a petición del usuario): mientras juegan los demás, el botón único se convierte en el
+   montón: una pila de fichas boca abajo, ladeadas, y «quedan 22» debajo (no encima de la ficha:
+   parecería una ficha del 22). No parece un botón que no responde; de ahí roban todos */
+.rummy-botones .monton {
+  background: transparent; border: 0; padding: 0; color: var(--sobre-tapete); cursor: default;
+  flex-direction: column; flex-wrap: nowrap; gap: 14px;
+}
+.rummy-botones .monton:disabled { opacity: 1; }
+.pila { --pila-ancho: min(var(--fa-ancho), 60px); position: relative; flex: none; width: var(--pila-ancho); height: calc(var(--pila-ancho) * 1.375); margin-bottom: 14px; }
+.dorso-pila {
+  position: absolute; inset: 0;
+  border-radius: calc(var(--pila-ancho) * 0.16);
+  border: 1px solid var(--ficha-borde);
+  background: var(--dorso);
+  /* un marco interior, como el dibujo del dorso de las fichas de verdad */
+  box-shadow: 0 2px 0 var(--ficha-sombra), inset 0 0 0 5px var(--dorso), inset 0 0 0 7px color-mix(in srgb, var(--madera) 45%, var(--dorso));
+}
+/* Las de debajo, revueltas; la de arriba, recta y con el canto de otras cuatro debajo */
+.dorso-pila.d1 { transform: translate(7px, 6px) rotate(8deg); }
+.dorso-pila.d2 { transform: translate(-7px, 5px) rotate(-9deg); }
+.dorso-pila.d3 { transform: translate(10px, -2px) rotate(15deg); }
+.dorso-pila.d4 { transform: translate(-10px, 9px) rotate(-16deg); }
+.dorso-pila.grueso {
+  box-shadow: inset 0 0 0 5px var(--dorso), inset 0 0 0 7px color-mix(in srgb, var(--madera) 45%, var(--dorso)),
+    0 2px 0 var(--ficha-sombra), 0 4px 0 var(--dorso), 0 5px 0 var(--ficha-sombra), 0 7px 0 var(--dorso),
+    0 8px 0 var(--ficha-sombra), 0 10px 0 var(--dorso), 0 11px 0 var(--ficha-sombra), 0 13px 0 var(--dorso), 0 15px 0 var(--ficha-sombra);
+}
+.pila.vacia { border: 3px dashed var(--nueva-zona); border-radius: calc(var(--pila-ancho) * 0.16); }
+.monton-texto { font-size: 1.25rem; font-weight: 700; line-height: 1.15; text-align: center; font-variant-numeric: tabular-nums; }   /* «montón vacío» en dos líneas si no cabe */
+@media (orientation: portrait) {
+  .rummy-botones .monton { flex-direction: row; gap: 22px; }   /* en vertical el botón es bajo y ancho */
+}
 
 /* ---------- Final ---------- */
 .tabla-puntos { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 24px; font-size: 1.25rem; text-align: left; margin: 4px auto; }

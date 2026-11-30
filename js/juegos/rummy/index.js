@@ -28,6 +28,7 @@ const MOTIVOS = {
 };
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // Movimientos de las fichas (v1.8), en milisegundos
+const MIN_POR_BALDA = R.MIN_CASILLAS / 2;   // 10: con esto se calcula el tamaño normal de las fichas
 const AVISO_TIEMPO_MS = 8000;   // «Se acabó tu tiempo» se quita solo a los 8 s (o al tocar)
 const VUELO_MIO = 400;          // una ficha que mueves tú
 const VUELO_ORDENAR = 600;      // «Ordenar» y «Deshacer jugada»
@@ -320,11 +321,13 @@ class PartidaRummy {
   lineaRival(texto) {
     if (typeof texto === 'string') return texto;
     const id = texto.pone;
-    if (R.esComodin(id)) return 'pone comodín';
     const f = R.fichaDe(id);
-    return h('span', { 'aria-label': `pone ${R.nombreFicha(id)}` },
-      h('span', { 'aria-hidden': 'true' }, 'pone '),
-      h('span', { class: `mini mini-linea c-${f.c}`, 'aria-hidden': 'true' }, String(f.n)));
+    // El comodín, también dibujado (la carita): «pone comodín» no cabía en vertical
+    const dibujo = R.esComodin(id)
+      ? h('span', { class: 'mini mini-linea comodin', 'aria-hidden': 'true' },
+        Object.assign(document.createElement('template'), { innerHTML: CARITA }).content.firstElementChild)
+      : h('span', { class: `mini mini-linea c-${f.c}`, 'aria-hidden': 'true' }, String(f.n));
+    return h('span', { 'aria-label': `pone ${R.nombreFicha(id)}` }, h('span', { 'aria-hidden': 'true' }, 'pone '), dibujo);
   }
 
   /** Contorno de la tarjeta que se consume con el tiempo por turno (v1.8): una pista tenue y lo que queda. */
@@ -420,6 +423,24 @@ class PartidaRummy {
     // Botón único (v1.8)
     const accion = R.accionPrincipal({ cambios, pozo: p.pozo.length });
     this.accionBtn.disabled = !turnoMio;
+    const quedan = p.pozo.length ? `quedan\u00A0${numero(p.pozo.length)}` : 'vacío';
+    if (!turnoMio) {
+      // v1.8 (a petición del usuario): mientras juegan los demás no es un botón que no responde,
+      // sino el montón (de ahí roban todos), con cuántas fichas quedan
+      // Una pila de fichas boca abajo (más baja cuantas menos quedan) y debajo «quedan 22» (el
+      // número no va sobre la ficha: parecería una ficha del 22, que no existe)
+      const n = p.pozo.length;
+      // Hasta 5 fichas revueltas, más cuantas más quedan; la de arriba, con el canto de varias
+      // debajo (que se vea un montón, no dos fichas)
+      const capas = n === 0 ? 0 : n < 5 ? 1 : n < 12 ? 2 : n < 25 ? 3 : n < 40 ? 4 : 5;
+      const pila = h('span', { class: `pila${capas ? '' : ' vacia'}`, 'aria-hidden': 'true' },
+        Array.from({ length: capas }, (_, i) => h('span', { class: `dorso-pila d${capas - 1 - i}${i === capas - 1 && n > 3 ? ' grueso' : ''}` })));
+      this.accionBtn.className = 'monton';
+      this.accionBtn.replaceChildren(pila, h('span', { class: 'monton-texto', 'aria-hidden': 'true' }, n ? quedan : 'montón vacío'));
+      this.accionBtn.setAttribute('aria-label', `Montón, ${quedan.replace('\u00A0', ' ')}`);
+      this.ajustarTamaños();
+      return;
+    }
     this.accionBtn.className = accion === 'terminar' ? 'terminar' : 'robar';
     this.accionBtn.replaceChildren(...(accion === 'terminar' ? ['Terminar turno']
       : accion === 'robar'
@@ -589,21 +610,25 @@ class PartidaRummy {
       ...this.medidaBaldas.map(({ ancho, piezas }) => (anchoMaximo - 28 - (piezas - 1) * 6) / ancho)));
     this.raiz.style.setProperty('--fa-ancho', `${fa}px`);
     this.atrilEl.style.width = `${Math.ceil(Math.max(...this.medidaBaldas.map((m) => anchoBalda(fa, m))))}px`;
-    // Mesa: empezar con el tamaño de las fichas del atril e ir reduciendo hasta que quepa (o
+    // Mesa: empezar con el tamaño normal de las fichas (el del atril con 10 por balda) e ir reduciendo hasta que quepa (o
     // llegar a 34 px y desplazar; si aun así una combinación no cabe a lo ancho, se parte)
     const mesa = this.mesaEl;
-    let fm = fa;   // el mismo tamaño que en el atril (si el atril ha tenido que encoger, la mesa también)
+    // El tamaño normal: el del atril con 10 por balda (v1.8: antes, el del atril tal cual; con
+    // muchas fichas en el atril, este encogía y arrastraba a la mesa aunque sobrara tapete)
+    const normal = Math.floor(Math.min(tamFicha, (anchoMaximo - 28 - (MIN_POR_BALDA - 1) * 6) / MIN_POR_BALDA));
+    let fm = Math.max(fa, normal);
+    const tope = fm;
     this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
     this.raiz.style.removeProperty('--mesa-sep-filas');
-    const desborda = () => mesa.scrollHeight > mesa.clientHeight + 1 || mesa.scrollWidth > mesa.clientWidth + 1;
+    const desborda = () => mesa.scrollHeight > mesa.clientHeight || mesa.scrollWidth > mesa.clientWidth;   // ni 1 px (sacaría la barra de desplazamiento)
     while (fm > 34 && desborda()) {
-      fm -= 4;
+      fm = Math.max(34, fm - 4);   // nunca por debajo de 34 px (antes podía quedar en 31–33)
       this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
     }
     // v1.8: afinar de 1 en 1 hacia arriba, el más grande que quepa (con saltos de 4 px, al encoger
     // cabían más por fila y a veces sobraba una fila entera vacía abajo)
-    if (fm < fa) {
-      for (let prueba = fm + 1; prueba < Math.min(fa, fm + 4); prueba++) {
+    if (fm < tope) {
+      for (let prueba = fm + 1; prueba < Math.min(tope, fm + 4); prueba++) {
         this.raiz.style.setProperty('--fm-ancho', `${prueba}px`);
         if (desborda()) break;
         fm = prueba;
@@ -615,12 +640,16 @@ class PartidaRummy {
       if (!desborda()) {
         const arriba = mesa.getBoundingClientRect().top - mesa.scrollTop;
         const rectas = [...mesa.children].map((x) => x.getBoundingClientRect());
-        const filas = new Set(rectas.map((r) => Math.round(r.top))).size;
+        // Filas: «Nueva combinación» queda 4 px más baja que las combinaciones de su fila (no
+        // tiene su margen negativo); no es otra fila
+        const tops = rectas.map((r) => r.top).sort((a, b) => a - b);
+        const filas = tops.filter((t, i) => i === 0 || t - tops[i - 1] > fm * 0.5).length;
         const fondo = Math.max(...rectas.map((r) => r.bottom)) - arriba;
         const sobra = mesa.clientHeight - parseFloat(getComputedStyle(mesa).paddingBottom) - fondo;
         if (filas > 1 && sobra > 0) {
-          const sep = Math.min(fm, fm * 0.5 + sobra / (filas - 1));
-          this.raiz.style.setProperty('--mesa-sep-filas', `${sep.toFixed(1)}px`);
+          const sep = Math.floor(Math.min(fm, fm * 0.5 + sobra / (filas - 1)) * 10) / 10;
+          this.raiz.style.setProperty('--mesa-sep-filas', `${sep}px`);
+          if (desborda()) this.raiz.style.removeProperty('--mesa-sep-filas');   // por si acaso: nunca a costa de desplazar
         }
       }
     }
@@ -748,7 +777,24 @@ class PartidaRummy {
     this.quitarResaltes();
     this.sel = null;
     this.mensaje = null;
-    this.pintarMoviendo({ duracion: VUELO_MIO, origenes }).then(() => sonar('ficha'));   // al llegar a su sitio
+    this.pintarMoviendo({ duracion: VUELO_MIO, origenes }).then(() => {
+      sonar('ficha');   // al llegar a su sitio
+      this.terminarSiAtrilVacio();
+    });
+  }
+
+  /**
+   * v1.8 (a petición del usuario): si has puesto tu última ficha y la mesa está bien, la partida
+   * termina sola (ganas), sin tener que tocar «Terminar turno». Si la mesa aún no está bien,
+   * no pasa nada: el botón sigue ahí y, al arreglarla, termina igual.
+   */
+  terminarSiAtrilVacio() {
+    if (!this.esMiTurno() || this.atrilT.length > 0) return;
+    const motivo = R.motivoTurnoNoValido({
+      mesaAntes: this.mesaAntes, atrilAntes: this.atrilAntes, mesa: this.mesaT, atril: this.atrilT,
+      bajado: this.p.jugadores[0].bajado,
+    });
+    if (!motivo) this.terminarTurno();
   }
 
   /** Lo que han hecho los rivales sigue marcado hasta que mueves algo. */
