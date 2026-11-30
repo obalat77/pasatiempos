@@ -405,9 +405,11 @@ const crecer = (c) => { const n = porBaldaDe(c); return [...c.slice(0, n), null,
  * Pone las casillas al día con las fichas del atril: quita las que ya no están y coloca las
  * nuevas (la robada, la que vuelve de la mesa) detrás de la última ficha de la balda de arriba;
  * si no cabe, de la de abajo; si no, en cualquier casilla vacía; si no, el atril crece.
- * Si sobran casillas al final de las dos baldas (más de 10 por balda), se quitan.
+ * Si sobran casillas al final de las dos baldas (más de 10 por balda), se quitan, pero no por
+ * debajo de `minimo`: la vista pasa `casillasNecesarias`, para que el tamaño que dio «Ordenar»
+ * se mantenga igual con los dos órdenes.
  */
-export function ajustarCasillas(casillas, atril) {
+export function ajustarCasillas(casillas, atril, minimo = MIN_CASILLAS) {
   const quedan = new Set(atril);
   let c = casillas.map((x) => (x !== null && quedan.has(x) ? x : null));
   if (c.length < MIN_CASILLAS) c = [...c.slice(0, porBaldaDe(c)), ...Array(MIN_CASILLAS / 2 - porBaldaDe(c)).fill(null),
@@ -428,7 +430,7 @@ export function ajustarCasillas(casillas, atril) {
     c[sitio] = id;
     puestas.add(id);
   }
-  while (porBaldaDe(c) > MIN_CASILLAS / 2 && c[porBaldaDe(c) - 1] === null && c.at(-1) === null) {
+  while (porBaldaDe(c) > Math.max(MIN_CASILLAS, minimo) / 2 && c[porBaldaDe(c) - 1] === null && c.at(-1) === null) {
     const n = porBaldaDe(c);
     c = [...c.slice(0, n - 1), ...c.slice(n, -1)];
   }

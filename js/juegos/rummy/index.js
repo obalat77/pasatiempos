@@ -30,6 +30,8 @@ const MOTIVOS = {
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // Movimientos de las fichas (v1.8), en milisegundos
 const MIN_POR_BALDA = R.MIN_CASILLAS / 2;   // 10: con esto se calcula el tamaño normal de las fichas
+/** Las fichas de un atril, sin importar el orden (para saber si han cambiado). */
+const claveAtril = (atril) => [...atril].sort((a, b) => a - b).join(',');
 // Al tener que hacer más pequeñas las fichas de la mesa, sitio que se deja para filas de más
 const FILAS_DE_MAS = 1;   // v1.8: comparado en 300 partidas simuladas (ESPECIFICACION.md, Rummy)
 const AVISO_TIEMPO_MS = 8000;   // «Se acabó tu tiempo» se quita solo a los 8 s (o al tocar)
@@ -407,7 +409,10 @@ class PartidaRummy {
     // Atril (dos baldas)
     const mio = turnoMio ? this.atrilT : p.jugadores[0].atril;
     // Casillas (v1.7): cada ficha se queda donde la pones; las vacías separan tus grupos
-    this.casillas = R.ajustarCasillas(this.casillas, mio);
+    // Tras «Ordenar», y mientras no cambien tus fichas, no se quitan casillas: el atril mide lo
+    // mismo con los dos órdenes
+    const minimo = this.tamOrdenado?.fichas === claveAtril(mio) ? this.tamOrdenado.casillas : undefined;
+    this.casillas = R.ajustarCasillas(this.casillas, mio, minimo);
     const porBalda = this.casillas.length / 2;
     this.medidaBaldas = [{ ancho: porBalda, piezas: porBalda }];
     const casilla = (id, k) => h('div', { class: 'casilla-atril', dataset: { destino: `casilla:${k}` } },
@@ -593,6 +598,7 @@ class PartidaRummy {
   ordenar(agrupar) {
     const mio = this.esMiTurno() ? this.atrilT : this.p.jugadores[0].atril;
     this.casillas = R.colocarEnCasillas(agrupar(mio), R.casillasNecesarias(mio));   // mismo tamaño con los dos órdenes
+    this.tamOrdenado = { fichas: claveAtril(mio), casillas: this.casillas.length };
     this.pintarMoviendo({ duracion: VUELO_ORDENAR });
     this.guardar();
   }

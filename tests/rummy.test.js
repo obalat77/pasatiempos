@@ -355,7 +355,12 @@ test('ordenar de una forma o de otra no cambia el tamaño del atril (v1.8)', asy
   for (let k = 0; k < 500; k++) {
     const a = az.barajar(ids).slice(0, az.entero(1, 28));
     const m = R.casillasNecesarias(a);
-    for (const agrupar of [R.agruparPorNumero, R.agruparPorColor]) assert.equal(R.colocarEnCasillas(agrupar(a), m).length, m);
+    for (const agrupar of [R.agruparPorNumero, R.agruparPorColor]) {
+      const c = R.colocarEnCasillas(agrupar(a), m);
+      assert.equal(c.length, m);
+      // Al pintar, ajustarCasillas no quita casillas de las que dio «Ordenar» (antes sí, a veces)
+      assert.equal(R.ajustarCasillas(c, a, m).length, m);
+    }
   }
 });
 
