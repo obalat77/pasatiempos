@@ -88,8 +88,9 @@ export function segmentado(etiqueta, opciones, valorActual, alCambiar) {
 }
 
 /**
- * Ventana modal sencilla (sin animaciones). Arriba, una barra con el título y el botón
- * «Cerrar» (con texto, no solo la X); también se cierra al tocar fuera o con Escape.
+ * Ventana modal sencilla (sin animaciones). Arriba, una barra con el título y el botón de
+ * cerrar: solo la «X» (v1.8, a petición del usuario; el lector de pantalla dice «Cerrar»);
+ * también se cierra al tocar fuera o con Escape.
  * `clase` (opcional) añade p. ej. el color de un juego (`juego-sudoku`) a la barra.
  * `contenido` recibe la función `cerrar` y devuelve los nodos del cuerpo.
  * Devuelve una promesa que se resuelve al cerrarse, con el valor pasado a `cerrar`
