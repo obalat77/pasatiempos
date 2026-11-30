@@ -165,6 +165,30 @@ test('nunca por debajo del mínimo; si no cabe ni así, avisa (la mesa se despla
   assert.equal(r.desborda, true);
 });
 
+test('una escalera larga nunca es más ancha que la mesa, ni cambia de fila en cada turno', () => {
+  // En vertical (700 de ancho, fichas de 64): 11 fichas medirían 744; con 59, 689 (más el relleno
+  // de la combinación, 8: cabe; con 60 serían 708 y se partiría)
+  const W = 700;
+  const d = crearDisposicion();
+  const larga = combo(11);
+  const mesa = [larga, combo(3), combo(3), combo(3)];
+  let r = d.colocar(mesa, { W, H: 1000, tope: 64 });
+  assert.equal(r.fm, 59);
+  assert.ok(anchoCombo(11, r.fm) + 8 <= W);
+  assert.deepEqual(r.filas, [[0], [1, 2, 3]]);
+  // Los rivales ponen más combinaciones: la escalera se queda en su fila
+  mesa.push(combo(3));
+  r = d.colocar(mesa, { W, H: 1000, tope: 64 });
+  mesa.push(combo(3));
+  r = d.colocar(mesa, { W, H: 1000, tope: 64 });
+  assert.deepEqual(r.filas[0], [0]);
+  // Si crece una combinación hasta no caber, todo encoge lo justo
+  mesa[0] = [...larga, sig++, sig++];   // 13 fichas: (700 − 8 − 48) / 13 = 49,5
+  r = d.colocar(mesa, { W, H: 1000, tope: 64 });
+  assert.equal(r.fm, 49);
+  assert.deepEqual(r.filas[0], [0]);
+});
+
 test('al cambiar el ancho de la mesa (girar el iPad), se recoloca todo en orden', () => {
   const d = crearDisposicion();
   const mesa = ocho();

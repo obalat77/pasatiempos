@@ -15,6 +15,7 @@
 
 export const FICHA_MIN = 34;   // px: más pequeñas no; si aun así no cabe, la mesa se desplaza
 const SEP_FICHA = 4;           // px entre fichas de una combinación
+const RELLENO_COMBO = 8;       // px: relleno de la combinación (4 a cada lado; lo compensa su margen de −4)
 const tolerancia = 0.01;
 
 /** Lo que ocupa a lo ancho una combinación de `n` fichas (como mínimo, lo de 3, más 8). */
@@ -94,6 +95,12 @@ export function crearDisposicion() {
       reservar.forEach((r, i) => { if (deR.has(i)) fichas.set(deR.get(i), Math.max(fichas.get(deR.get(i)), r.length)); });
     }
     const ancho = (fm) => (id) => anchoCombo(fichas.get(id), fm);
+    // Ninguna combinación puede ser más ancha que la mesa (se partiría en dos líneas y parecerían
+    // dos): con una escalera larga, las fichas no pasan de lo que permite su ancho. En el CSS, la
+    // combinación tiene `max-width: 100%` contando su relleno, así que una sola en su fila tiene
+    // RELLENO_COMBO px menos (medido en el navegador: con W justas, una de 13 se parte)
+    const mayor = Math.max(3, ...fichas.values());
+    const limite = Math.max(FICHA_MIN, Math.min(tope, Math.floor((W - RELLENO_COMBO - SEP_FICHA * (mayor - 1)) / mayor)));
     const anchoFila = (fila, fm) => fila.reduce((s, id, i) => s + ancho(fm)(id) + (i ? separacion(fm) : 0), 0);
     const cabeAlFinal = (fila, extra, fm) => anchoFila(fila, fm) + (fila.length ? separacion(fm) : 0) + extra <= W + tolerancia;
     const ponerAlFinal = (filas, id, fm) => {
@@ -142,15 +149,17 @@ export function crearDisposicion() {
       return [...vistos, ...combos.map((c) => c.id).filter((id) => !ya.has(id))];
     };
     // Empezar de cero (en orden de lectura y con el tamaño más grande que quepa): la primera vez,
-    // si cambia el ancho de la mesa o el tamaño normal (al girar el iPad), o si la mesa gana al
-    // menos una fila de alto y las fichas son más pequeñas de lo normal. Por menos no (con más de
-    // 20 fichas, el atril encoge un poco y la mesa gana unos píxeles: no merece mover toda la mesa)
+    // si cambia el ancho de la mesa o el tamaño normal (al girar el iPad), si una combinación ya
+    // no cabe a lo ancho, o si la mesa gana al menos una fila de alto y las fichas son más
+    // pequeñas de lo normal. Por menos no (con más de 20 fichas, el atril encoge un poco y la mesa
+    // gana unos píxeles: no merece mover toda la mesa)
     const creceUnaFila = estado && H - estado.H >= altoFila(tope) + separacion(tope);
-    const deCero = !estado || estado.W !== W || estado.tope !== tope || (creceUnaFila && estado.fm < tope);
+    const deCero = !estado || estado.W !== W || estado.tope !== tope || (creceUnaFila && estado.fm < limite)
+      || estado.fm > limite;
     let fm;
     let filas;
     if (deCero) {
-      ({ fm, filas } = ajustar(ordenLectura(), tope));
+      ({ fm, filas } = ajustar(ordenLectura(), limite));
     } else {
       fm = estado.fm;
       filas = estado.filas.map((f) => f.filter((id) => presentes.has(id)));
