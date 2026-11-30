@@ -76,7 +76,7 @@ class PartidaRummy {
     this.reparto = null;          // durante el reparto animado: fichas que ya tiene cada uno
     this.alCambiarVisibilidad = () => this.visibilidad();
     this.horizontal = matchMedia('(orientation: landscape)');
-    this.alGirar = () => this.colocarJugadores();
+    this.alGirar = () => { this.colocarJugadores(); requestAnimationFrame(() => this.pintarJugadores()); };   // el contorno del tiempo, a la nueva medida
   }
 
   // ---------- Arranque ----------
@@ -243,6 +243,10 @@ class PartidaRummy {
     const enBarra = this.horizontal.matches;
     if (enBarra && this.filaJugadores.parentNode !== this.centroBarra) this.centroBarra.append(this.filaJugadores);
     if (!enBarra && this.filaJugadores.parentNode !== this.centroEl) this.centroEl.prepend(this.filaJugadores);
+    // v1.8: en horizontal el reloj de la partida baja encima del botón único, para dejar sitio a
+    // los jugadores en la barra; en vertical sigue en la barra
+    if (enBarra && this.tiempoEl.parentNode !== this.accionCol) this.accionCol.prepend(this.tiempoEl);
+    if (!enBarra && this.tiempoEl.nextSibling !== this.deshacerBtn) this.deshacerBtn.before(this.tiempoEl);
   }
 
   /** Mi turno ya preparado (empezarMiTurno) y sin animaciones en curso. */
@@ -290,7 +294,7 @@ class PartidaRummy {
         // El tiempo por turno, junto a «Tú» (en la línea de abajo no cabe en vertical)
         if (this.miTurno && restante !== null) nombre = `Tú\u202F·\u202F${Math.floor(restante / 60)}:${String(restante % 60).padStart(2, '0')}`;   // espacios estrechos: en vertical con texto Grande, justo cabe
       } else if (activo && this.animando) {
-        linea = this.textoRival || 'pensando…';
+        linea = this.lineaRival(this.textoRival || 'piensa…');
       }
       const el = this.jugadoresEl[j];
       // Turno que empieza: el contorno se pone entero de golpe (sin esto, la transición de 1 s lo
@@ -307,6 +311,20 @@ class PartidaRummy {
         h('span', { class: 'jugador-nombre' }, nombre),
         h('span', { class: 'jugador-linea' }, linea));
     });
+  }
+
+  /**
+   * Lo que hace el rival, en su tarjeta (v1.8: frases cortas para que quepan con texto Grande; lo
+   * demás ya se ve en la mesa). «pone» va con la ficha dibujada; el lector de pantalla oye «pone 7 roja».
+   */
+  lineaRival(texto) {
+    if (typeof texto === 'string') return texto;
+    const id = texto.pone;
+    if (R.esComodin(id)) return 'pone comodín';
+    const f = R.fichaDe(id);
+    return h('span', { 'aria-label': `pone ${R.nombreFicha(id)}` },
+      h('span', { 'aria-hidden': 'true' }, 'pone '),
+      h('span', { class: `mini mini-linea c-${f.c}`, 'aria-hidden': 'true' }, String(f.n)));
   }
 
   /** Contorno de la tarjeta que se consume con el tiempo por turno (v1.8): una pista tenue y lo que queda. */
@@ -576,10 +594,35 @@ class PartidaRummy {
     const mesa = this.mesaEl;
     let fm = fa;   // el mismo tamaño que en el atril (si el atril ha tenido que encoger, la mesa también)
     this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
+    this.raiz.style.removeProperty('--mesa-sep-filas');
     const desborda = () => mesa.scrollHeight > mesa.clientHeight + 1 || mesa.scrollWidth > mesa.clientWidth + 1;
     while (fm > 34 && desborda()) {
       fm -= 4;
       this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
+    }
+    // v1.8: afinar de 1 en 1 hacia arriba, el más grande que quepa (con saltos de 4 px, al encoger
+    // cabían más por fila y a veces sobraba una fila entera vacía abajo)
+    if (fm < fa) {
+      for (let prueba = fm + 1; prueba < Math.min(fa, fm + 4); prueba++) {
+        this.raiz.style.setProperty('--fm-ancho', `${prueba}px`);
+        if (desborda()) break;
+        fm = prueba;
+      }
+      this.raiz.style.setProperty('--fm-ancho', `${fm}px`);
+      // Lo que aún sobre abajo (con 1 px más, una combinación salta de fila y ya no cabe) se
+      // reparte entre las filas, sin pasar de una ficha de separación: así no queda abajo una
+      // franja vacía como si faltara una fila
+      if (!desborda()) {
+        const arriba = mesa.getBoundingClientRect().top - mesa.scrollTop;
+        const rectas = [...mesa.children].map((x) => x.getBoundingClientRect());
+        const filas = new Set(rectas.map((r) => Math.round(r.top))).size;
+        const fondo = Math.max(...rectas.map((r) => r.bottom)) - arriba;
+        const sobra = mesa.clientHeight - parseFloat(getComputedStyle(mesa).paddingBottom) - fondo;
+        if (filas > 1 && sobra > 0) {
+          const sep = Math.min(fm, fm * 0.5 + sobra / (filas - 1));
+          this.raiz.style.setProperty('--mesa-sep-filas', `${sep.toFixed(1)}px`);
+        }
+      }
     }
   }
 
@@ -899,7 +942,7 @@ class PartidaRummy {
     const { p } = this;
     const yo = p.jugadores[j];
     this.animando = true;
-    this.textoRival = 'pensando…';
+    this.textoRival = 'piensa…';
     this.iniciarTiempoTurno();   // v1.8: su anillo del tiempo por turno (solo se ve; siempre termina su jugada)
     if (!this.mensaje?.fijo) this.mensaje = null;
     // Las fichas que han puesto los rivales anteriores de esta ronda siguen teñidas;
@@ -929,7 +972,7 @@ class PartidaRummy {
       // 1) Se enmarcan las combinaciones de la mesa que va a cambiar, aún sin tocarlas
       if (quitadas.length) {
         for (const id of quitadas) this.tocadas.add(id);
-        this.textoRival = reorganiza ? 'va a cambiar la mesa' : 'va a añadir fichas';
+        this.textoRival = 'juega…';
         this.pintar();
         await espera(paso);
         if (!this.vivo) return;
@@ -937,7 +980,7 @@ class PartidaRummy {
       // 2) La mesa ya reorganizada (sin sus fichas nuevas), con lo cambiado enmarcado
       for (const id of cambiadas) this.tocadas.add(id);
       this.vistaMesa = sinNuevas;
-      this.textoRival = reorganiza ? 'reorganiza la mesa…' : 'coloca fichas…';
+      this.textoRival = reorganiza ? 'reorganiza' : 'coloca';
       const t0 = Date.now();
       await this.pintarMoviendo({ duracion: vuelo });   // las fichas de la mesa van a su nuevo sitio
       await espera(Math.max(0, paso - (Date.now() - t0)));
@@ -947,11 +990,11 @@ class PartidaRummy {
         visibles.add(id);
         this.nuevas.add(id);
         this.vistaMesa = decision.mesa.map((c) => c.filter((x) => visibles.has(x))).filter((c) => c.length);
-        this.textoRival = `pone ${R.nombreFicha(id)}`;
+        this.textoRival = { pone: id };
         const t1 = Date.now();
         // La ficha sale de la tarjeta del rival y va a su sitio en la mesa
         await this.pintarMoviendo({ duracion: vuelo, origenes: new Map([[id, { ...tarjeta, centrar: true }]]) });
-        sonar('ficha', { volumen: 0.5 });   // más flojo que las tuyas
+        sonar('fichaSuave');   // v1.8: más suave que las tuyas (el clic resultaba molesto)
         await espera(Math.max(0, paso - (Date.now() - t1)));
       }
       this.vistaMesa = null;
@@ -960,7 +1003,7 @@ class PartidaRummy {
       // Mientras aún es su turno, un dorso va del montón a su tarjeta; después roba de verdad
       // (y el turno pasa al siguiente)
       if (p.pozo.length) {
-        this.textoRival = 'roba una ficha';
+        this.textoRival = 'roba';
         this.pintar();
         sonar('robar', { volumen: 0.5 });
         await this.dorsoAl(j, recta(this.accionBtn.getBoundingClientRect()), vuelo);

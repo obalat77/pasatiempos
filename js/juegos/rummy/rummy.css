@@ -110,7 +110,7 @@
   display: flex;
   flex-wrap: wrap;
   align-content: flex-start;
-  gap: calc(var(--fm-ancho) * 0.5) calc(var(--fm-ancho) * 0.5);
+  gap: var(--mesa-sep-filas, calc(var(--fm-ancho) * 0.5)) calc(var(--fm-ancho) * 0.5);   /* v1.8: con la mesa llena, las filas se reparten el alto */
 }
 /* v1.8: una combinación ocupa como mínimo lo de 3 fichas (lo mínimo de una válida) y «Nueva
    combinación» mide exactamente eso: así la primera ficha que pones en ella aparece justo donde
@@ -231,8 +231,10 @@
 /* v1.8: «7 7 7» y «7 8 9» uno encima del otro; el botón único, con el alto de los dos y un ancho fijo */
 .ordenar-col { display: grid; grid-template-rows: 1fr 1fr; gap: 8px; }
 .rummy-botones .ordenar { padding: 4px 8px; }
-.accion-col { display: flex; flex: none; width: 14rem; }
+.accion-col { display: flex; flex-direction: column; gap: 8px; flex: none; width: 14rem; }
 .accion-col > button { flex: 1; }
+/* v1.8: en horizontal, el reloj de la partida va aquí, encima del botón único */
+.accion-col .barra-tiempo { text-align: center; font-size: 1.5rem; line-height: 1.2; color: var(--sobre-tapete); }
 .rummy-botones button {
   min-height: 3.5rem;
   padding: 4px 6px;
@@ -269,6 +271,9 @@
 .mini.c-r { color: var(--rojo); }
 .mini.c-b { color: var(--azul); }
 .mini.c-k { color: var(--negro); }
+.mini.c-o { color: var(--verde); }
+/* La ficha que pone un rival, dibujada en su tarjeta (v1.8: «pone [13]» en vez de «pone 13 verde») */
+.mini-linea { width: 1.5rem; height: 1.625rem; font-size: 1.125rem; vertical-align: middle; box-shadow: none; }
 .rummy-botones .terminar { background: var(--j-texto); color: var(--j-fondo); border-color: transparent; font-weight: 800; }
 .rummy-botones button:disabled { opacity: 0.45; }
 
@@ -290,7 +295,7 @@
      de la derecha; cada tarjeta, con la carita arriba y el nombre y la línea debajo */
   .rummy-cabecera { grid-template-columns: auto minmax(0, 1fr) auto; }
   .rummy-cabecera .barra-centro { display: block; }
-  .rummy-cabecera .jugadores { max-width: 50rem; margin: 0 auto; gap: 24px; }
+  .rummy-cabecera .jugadores { max-width: 50rem; margin: 0 auto; padding: 0 32px; gap: 12px; }   /* 32 px de aire con «Inicio» y con los botones */   /* v1.8: antes 24 (solo la de quien juega tiene fondo) */
   .rummy-cabecera .jugador { flex-direction: column; gap: 5px; padding: 9px 14px 6px; border-radius: 22px; }
   .rummy-cabecera .jugador-texto { width: 100%; align-items: center; text-align: center; line-height: 1.15; }
   .rummy-cabecera .jugador-nombre, .rummy-cabecera .jugador-linea { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
