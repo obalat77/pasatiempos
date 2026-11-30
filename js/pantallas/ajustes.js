@@ -1,7 +1,7 @@
 // Pantalla de Ajustes (ESPECIFICACION.md §4.3; diseños Settings-*).
 // Solo se muestran las secciones de los juegos disponibles.
 // La copia de seguridad se añade en el paso 6.
-import { h, barraJuego, segmentado, filaInterruptor, interruptor as conmutador } from '../core/ui.js';
+import { h, barraJuego, segmentado, siNo, filaSiNo } from '../core/ui.js';
 import { buscarJuego } from '../juegos/catalogo.js';
 import { VERSION } from '../version.js';
 
@@ -10,8 +10,10 @@ const disponible = (id) => buscarJuego(id)?.disponible;
 export function montar(contenedor, { ajustes, navegar }) {
   const opcion = (clave, etiqueta, opciones) =>
     segmentado(etiqueta, opciones, ajustes.obtener(clave), (v) => ajustes.cambiar(clave, v));
-  const interruptor = (clave, texto) =>
-    filaInterruptor(texto, ajustes.obtener(clave), (v) => ajustes.cambiar(clave, v));
+  // v1.8: los ajustes de sí o no, en una fila con el nombre en negrita y «Sí | No» a la derecha
+  // (para el lector de pantalla, con el nombre del juego delante)
+  const fila = (clave, texto, juego) =>
+    filaSiNo(texto, `${juego}: ${texto.toLowerCase()}`, ajustes.obtener(clave), (v) => ajustes.cambiar(clave, v));
   // v1.8: cada tarjeta lleva su título («Generales», «Sudoku», «Rummy»…) y dentro, cada ajuste
   // con su nombre corto («Nivel de los rivales»; para el lector de pantalla, con el del juego delante)
   const seccion = (titulo, orden, clase, ...hijos) =>
@@ -30,15 +32,14 @@ export function montar(contenedor, { ajustes, navegar }) {
         { valor: 'normal', texto: 'Normal' },
         { valor: 'grande', texto: 'Grande', clase: 'texto-grande' },
       ])),
-      // v1.8: Sonido, como un grupo más (título y debajo el interruptor), en la misma fila que
-      // Tema y Tamaño del texto en horizontal
-      grupo('Sonido', h('div', { class: 'control-interruptor' },
-        conmutador('Sonido', ajustes.obtener('sonido'), (v) => ajustes.cambiar('sonido', v))))));
+      // v1.8: Sonido, como un grupo más (título y debajo «Sí | No»), en la misma fila que Tema y
+      // Tamaño del texto en horizontal
+      grupo('Sonido', siNo('Sonido', ajustes.obtener('sonido'), (v) => ajustes.cambiar('sonido', v)))));
 
-  const sudoku = disponible('sudoku') && seccion('Sudoku', 2, 'seccion-interruptores',
-    interruptor('sudoku.marcarErrores', 'Marcar errores en rojo'),
-    interruptor('sudoku.cronometro', 'Mostrar cronómetro'),
-    interruptor('sudoku.resaltarIguales', 'Resaltar números iguales'));
+  const sudoku = disponible('sudoku') && seccion('Sudoku', 2, 'seccion-filas',
+    fila('sudoku.marcarErrores', 'Marcar errores en rojo', 'Sudoku'),
+    fila('sudoku.cronometro', 'Mostrar cronómetro', 'Sudoku'),
+    fila('sudoku.resaltarIguales', 'Resaltar números iguales', 'Sudoku'));
 
   const palabras = disponible('palabras') && seccion('Palabras', 3, '',
     grupo('Modo de juego', opcion('palabras.modo', 'Palabras: modo de juego', [
@@ -46,8 +47,8 @@ export function montar(contenedor, { ajustes, navegar }) {
       { valor: 'lista', texto: 'Lista (más difícil)' },
     ])));
 
-  const calculos = disponible('calculos') && seccion('Cálculos cruzados', 4, 'seccion-interruptores',
-    interruptor('calculos.marcarErrores', 'Marcar errores en rojo'));
+  const calculos = disponible('calculos') && seccion('Cálculos cruzados', 4, 'seccion-filas',
+    fila('calculos.marcarErrores', 'Marcar errores en rojo', 'Cálculos cruzados'));
 
   const rummy = disponible('rummy') && seccion('Rummy', 5, '',
     grupo('Nivel de los rivales', opcion('rummy.nivel', 'Rummy: nivel de los rivales', [
@@ -66,7 +67,7 @@ export function montar(contenedor, { ajustes, navegar }) {
       { valor: 'despacio', texto: 'Despacio' },
       { valor: 'muyDespacio', texto: 'Muy despacio' },
     ])),
-    interruptor('rummy.cronometro', 'Mostrar cronómetro'));
+    fila('rummy.cronometro', 'Mostrar cronómetro', 'Rummy'));
 
   contenedor.append(h('div', { class: 'pantalla ajustes' },
     barraJuego({ alInicio: () => navegar(''), titulo: 'Ajustes', clase: 'barra-neutra' }),

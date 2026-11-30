@@ -219,10 +219,8 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
 .grupo-ajuste { display: flex; flex-direction: column; gap: 12px; }
 .grupo-ajuste h3 { font-size: 1.375rem; font-weight: 700; }
 .generales-grupos { display: flex; flex-direction: column; gap: 24px; }
-/* Sonido: el interruptor ocupa el alto de los selectores de al lado y va centrado en él */
-.control-interruptor { flex: 1; display: flex; align-items: center; min-height: 3.5rem; }
-.seccion-interruptores { gap: 0; }
-.seccion-interruptores > .titulo-seccion { margin-bottom: 4px; }
+.seccion-filas { gap: 0; }
+.seccion-filas > .titulo-seccion { margin-bottom: 4px; }
 .segmentado .texto-grande { font-size: 1.5625rem; } /* 25 px: muestra el tamaño «Grande» */
 .pie { margin-top: auto; padding-top: 8px; text-align: center; font-size: 1.125rem; color: var(--texto-2); }
 @media (orientation: landscape) {

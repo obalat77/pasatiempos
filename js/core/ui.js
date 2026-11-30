@@ -119,22 +119,21 @@ export function dialogo({ titulo, contenido, clase = '' }) {
   });
 }
 
-/** Interruptor (76 × 44) solo; `texto` es lo que oye el lector de pantalla. */
-export function interruptor(texto, activo, alCambiar) {
-  const boton = h('button', {
-    type: 'button', class: 'interruptor', 'aria-label': texto, 'aria-pressed': String(activo),
-    on: {
-      click: () => {
-        const nuevo = boton.getAttribute('aria-pressed') !== 'true';
-        boton.setAttribute('aria-pressed', String(nuevo));
-        alCambiar(nuevo);
-      },
-    },
-  }, h('span'));
-  return boton;
+/**
+ * Selector «Sí | No» para un ajuste que se activa o se desactiva (v1.8: sustituye al
+ * interruptor, que apenas se distinguía encendido o apagado). `etiqueta` es lo que oye el
+ * lector de pantalla; `alCambiar` recibe true o false.
+ */
+export function siNo(etiqueta, activo, alCambiar) {
+  const control = segmentado(etiqueta, [
+    { valor: 'si', texto: 'Sí' },
+    { valor: 'no', texto: 'No' },
+  ], activo ? 'si' : 'no', (v) => alCambiar(v === 'si'));
+  control.classList.add('segmentado-si-no');
+  return control;
 }
 
-/** Fila con texto e interruptor (76 × 44). */
-export function filaInterruptor(texto, activo, alCambiar) {
-  return h('div', { class: 'fila-ajuste' }, h('span', {}, texto), interruptor(texto, activo, alCambiar));
+/** Fila con el nombre del ajuste en negrita y, a la derecha, el selector «Sí | No». */
+export function filaSiNo(texto, etiqueta, activo, alCambiar) {
+  return h('div', { class: 'fila-ajuste' }, h('span', {}, texto), siNo(etiqueta, activo, alCambiar));
 }
