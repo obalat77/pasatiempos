@@ -1,7 +1,7 @@
 // Pantalla de Ajustes (ESPECIFICACION.md §4.3; diseños Settings-*).
 // Solo se muestran las secciones de los juegos disponibles.
 // La copia de seguridad se añade en el paso 6.
-import { h, barraJuego, segmentado, filaInterruptor } from '../core/ui.js';
+import { h, barraJuego, segmentado, filaInterruptor, interruptor as conmutador } from '../core/ui.js';
 import { buscarJuego } from '../juegos/catalogo.js';
 import { VERSION } from '../version.js';
 
@@ -29,8 +29,11 @@ export function montar(contenedor, { ajustes, navegar }) {
       grupo('Tamaño del texto', opcion('texto', 'Tamaño del texto', [
         { valor: 'normal', texto: 'Normal' },
         { valor: 'grande', texto: 'Grande', clase: 'texto-grande' },
-      ]))),
-    interruptor('sonido', 'Sonido'));
+      ])),
+      // v1.8: Sonido, como un grupo más (título y debajo el interruptor), en la misma fila que
+      // Tema y Tamaño del texto en horizontal
+      grupo('Sonido', h('div', { class: 'control-interruptor' },
+        conmutador('Sonido', ajustes.obtener('sonido'), (v) => ajustes.cambiar('sonido', v))))));
 
   const sudoku = disponible('sudoku') && seccion('Sudoku', 2, 'seccion-interruptores',
     interruptor('sudoku.marcarErrores', 'Marcar errores en rojo'),

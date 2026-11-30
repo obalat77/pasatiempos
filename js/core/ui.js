@@ -119,8 +119,8 @@ export function dialogo({ titulo, contenido, clase = '' }) {
   });
 }
 
-/** Fila con texto e interruptor (76 × 44). */
-export function filaInterruptor(texto, activo, alCambiar) {
+/** Interruptor (76 × 44) solo; `texto` es lo que oye el lector de pantalla. */
+export function interruptor(texto, activo, alCambiar) {
   const boton = h('button', {
     type: 'button', class: 'interruptor', 'aria-label': texto, 'aria-pressed': String(activo),
     on: {
@@ -131,5 +131,10 @@ export function filaInterruptor(texto, activo, alCambiar) {
       },
     },
   }, h('span'));
-  return h('div', { class: 'fila-ajuste' }, h('span', {}, texto), boton);
+  return boton;
+}
+
+/** Fila con texto e interruptor (76 × 44). */
+export function filaInterruptor(texto, activo, alCambiar) {
+  return h('div', { class: 'fila-ajuste' }, h('span', {}, texto), interruptor(texto, activo, alCambiar));
 }
