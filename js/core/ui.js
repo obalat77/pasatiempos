@@ -103,8 +103,9 @@ export function dialogo({ titulo, contenido, clase = '' }) {
     d.append(
       h('div', { class: 'dialogo-cabecera' },
         h('h2', { id: 'titulo-dialogo', class: 'dialogo-titulo' }, titulo),
-        h('button', { type: 'button', class: 'dialogo-cerrar', on: { click: () => cerrar(undefined) } },
-          icono('cerrar', 2.4), 'Cerrar')),
+        // v1.8 (a petición del usuario): solo la «X», como el «?»; el lector de pantalla dice «Cerrar»
+        h('button', { type: 'button', class: 'dialogo-cerrar', 'aria-label': 'Cerrar', title: 'Cerrar', on: { click: () => cerrar(undefined) } },
+          icono('cerrar', 2.4))),
       contenido(cerrar));
     // Tocar fuera de la ventana (en el fondo oscurecido) la cierra.
     d.addEventListener('click', (e) => {

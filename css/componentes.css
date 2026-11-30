@@ -192,6 +192,10 @@
   gap: 20px;
 }
 .dialogo:not([open]) { display: none; }
+/* v1.8: con una ventana abierta, deslizar el dedo no mueve la pantalla de debajo (aunque la
+   ventana no tenga nada que desplazar) */
+.dialogo { overscroll-behavior: contain; }
+html:has(.dialogo[open]), html:has(.dialogo[open]) body { overflow: hidden; }
 .dialogo::backdrop { background: var(--velo); }
 .dialogo-cabecera {
   display: flex;
@@ -204,21 +208,21 @@
   color: var(--j-texto, var(--texto));
 }
 .dialogo-titulo { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }
+/* v1.8: solo la «X», en un círculo de 56 px (como el «?» de la barra) */
 .dialogo-cerrar {
   flex: none;
-  min-height: 3.5rem;
-  padding: 0 1.125rem 0 0.875rem;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
   border: 0;
-  border-radius: 1.75rem;
+  border-radius: 50%;
   background: var(--chip);
   color: inherit;
-  font-size: 1.1875rem;
-  font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
 }
-.dialogo-cerrar svg { width: 1.375rem; height: 1.375rem; }
+.dialogo-cerrar svg { width: 1.75rem; height: 1.75rem; }
 .dialogo-cuerpo { display: flex; flex-direction: column; gap: 14px; }
 /* Ventana de ayuda (v1.7): un 50 % más ancha que las demás (900 px) y texto que se desplaza */
 .dialogo.dialogo-ayuda { width: min(900px, calc(100vw - 48px)); }
