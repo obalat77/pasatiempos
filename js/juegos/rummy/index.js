@@ -1014,6 +1014,15 @@ class PartidaRummy {
     this.empezarMiTurno();
   }
 
+  /**
+   * Espera `ms` y, si la ayuda está abierta, hasta que se cierre: con la ayuda abierta la partida
+   * está en pausa, también para los rivales (antes seguían jugando detrás de la ventana).
+   */
+  async esperar(ms) {
+    await espera(ms);
+    while (this.vivo && ayudaAbierta()) await espera(250);
+  }
+
   async turnoRival(j) {
     const { p } = this;
     const yo = p.jugadores[j];
@@ -1034,7 +1043,7 @@ class PartidaRummy {
       otros: p.jugadores.filter((_, i) => i !== j).map((x) => x.atril.length),
       pozo: p.pozo.length,
     });
-    await espera(Math.max(0, PIENSA_MIN_MS - (Date.now() - inicio)));
+    await this.esperar(Math.max(0, PIENSA_MIN_MS - (Date.now() - inicio)));
     if (!this.vivo) return;
 
     if (decision.tipo === 'jugar') {
@@ -1050,7 +1059,7 @@ class PartidaRummy {
         for (const id of quitadas) this.tocadas.add(id);
         this.textoRival = 'juega…';
         this.pintar();
-        await espera(paso);
+        await this.esperar(paso);
         if (!this.vivo) return;
       }
       // 2) La mesa ya reorganizada (sin sus fichas nuevas), con lo cambiado enmarcado
@@ -1060,7 +1069,7 @@ class PartidaRummy {
       this.textoRival = reorganiza ? 'reorganiza' : 'coloca';
       const t0 = Date.now();
       await this.pintarMoviendo({ duracion: vuelo });   // las fichas de la mesa van a su nuevo sitio
-      await espera(Math.max(0, paso - (Date.now() - t0)));
+      await this.esperar(Math.max(0, paso - (Date.now() - t0)));
       const visibles = new Set(sinNuevas.flat());
       for (const id of puestas) {
         if (!this.vivo) return;
@@ -1072,7 +1081,7 @@ class PartidaRummy {
         // La ficha sale de la tarjeta del rival y va a su sitio en la mesa
         await this.pintarMoviendo({ duracion: vuelo, origenes: new Map([[id, { ...tarjeta, centrar: true }]]) });
         sonar('fichaSuave');   // v1.8: más suave que las tuyas (el clic resultaba molesto)
-        await espera(Math.max(0, paso - (Date.now() - t1)));
+        await this.esperar(Math.max(0, paso - (Date.now() - t1)));
       }
       this.vistaMesa = null;
       this.reservaMesa = null;
@@ -1094,7 +1103,7 @@ class PartidaRummy {
     this.animando = false;
     this.pintar();
     await this.guardar();
-    await espera(paso);
+    await this.esperar(paso);
   }
 
 
