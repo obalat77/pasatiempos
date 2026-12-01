@@ -447,7 +447,6 @@ class PartidaPalabras {
 export default {
   id: ID,
   nombre: 'Palabras',
-  descripcion: 'Forma palabras con las letras',
 
   async montar(contenedor, ctx) {
     cargarEstilos();
@@ -462,9 +461,5 @@ export default {
 
   guardar() {
     return actual?.guardar();
-  },
-
-  async partidaEnCurso() {
-    return actual?.p ? { texto: `Nivel ${actual.p.nivel}` } : null;
   },
 };

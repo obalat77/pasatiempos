@@ -1197,7 +1197,6 @@ class PartidaRummy {
 export default {
   id: ID,
   nombre: 'Rummy',
-  descripcion: 'Contra 3 rivales',
 
   async montar(contenedor, ctx) {
     const partida = new PartidaRummy(contenedor, ctx);
@@ -1214,9 +1213,5 @@ export default {
 
   guardar() {
     return actual?.guardar();
-  },
-
-  async partidaEnCurso() {
-    return actual?.p ? { texto: `Te quedan ${actual.p.jugadores[0].atril.length} fichas` } : null;
   },
 };

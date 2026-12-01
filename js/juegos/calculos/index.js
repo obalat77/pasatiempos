@@ -274,7 +274,6 @@ class PartidaCalculos {
 export default {
   id: ID,
   nombre: 'Cálculos cruzados',
-  descripcion: 'Cuentas en forma de crucigrama',
 
   async montar(contenedor, ctx) {
     cargarEstilos();
@@ -289,9 +288,5 @@ export default {
 
   guardar() {
     return actual?.guardar();
-  },
-
-  async partidaEnCurso() {
-    return actual?.p ? R.resumen(actual.p) : null;
   },
 };

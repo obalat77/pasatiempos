@@ -350,7 +350,6 @@ const r3 = (f) => f % 3 === 2;
 export default {
   id: ID,
   nombre: 'Sudoku',
-  descripcion: 'Fácil · Medio · Difícil · Experto',
 
   async montar(contenedor, ctx) {
     cargarEstilos();
@@ -366,9 +365,5 @@ export default {
   /** Guarda la partida ahora (p. ej. antes de actualizar la app). */
   guardar() {
     return actual?.guardar();
-  },
-
-  async partidaEnCurso() {
-    return actual?.p ? R.resumen(actual.p) : null;
   },
 };

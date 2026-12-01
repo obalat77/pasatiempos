@@ -289,7 +289,6 @@ class PartidaParejas {
 export default {
   id: ID,
   nombre: 'Parejas de números',
-  descripcion: 'Iguales o que sumen 10',
 
   async montar(contenedor, ctx) {
     cargarEstilos();
@@ -304,9 +303,5 @@ export default {
 
   guardar() {
     return actual?.guardar();
-  },
-
-  async partidaEnCurso() {
-    return actual?.p ? R.resumen(actual.p) : null;
   },
 };
