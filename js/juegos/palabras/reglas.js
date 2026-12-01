@@ -195,8 +195,9 @@ export function letraVisible(p, nivel, c, k, modo = 'crucigrama') {
 /**
  * Pista: descubre una letra de una palabra pendiente (la más corta; dentro de ella,
  * la primera letra aún oculta). Si con eso la palabra queda entera a la vista,
- * cuenta como encontrada. `modo`: 'crucigrama' | 'lista' (ver letraVisible).
- * Devuelve { clave, palabra, completada } o null.
+ * cuenta como encontrada, igual que cualquier otra que con esa letra quede entera a la vista.
+ * `modo`: 'crucigrama' | 'lista' (ver letraVisible).
+ * Devuelve { clave, palabra, completada, completadas (todas las que pasan a encontradas) } o null.
  */
 export function darPista(p, nivel, modo = 'crucigrama') {
   // Una palabra que ya está entera a la vista no necesita pista: cuenta como encontrada.
@@ -211,9 +212,10 @@ export function darPista(p, nivel, modo = 'crucigrama') {
     if (k < 0) continue;
     p.reveladas.push(claves[k]);
     p.pistas++;
-    const completada = claves.every((_, i) => letraVisible(p, nivel, c, i, modo));
-    if (completada) p.encontradas.push(c.palabra);
-    return { clave: claves[k], palabra: c.palabra, completada };
+    // La letra descubierta puede completar esta palabra y también otra que se cruza con ella:
+    // las dos cuentan ya (antes la otra no contaba hasta la siguiente jugada)
+    const completadas = completarVisibles(p, nivel, modo);
+    return { clave: claves[k], palabra: c.palabra, completada: completadas.includes(c.palabra), completadas };
   }
   return null;
 }

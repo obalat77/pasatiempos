@@ -140,6 +140,19 @@ test('pista: descubre letras de la palabra pendiente más corta; si se completa,
   assert.ok(casillasDe(NIVEL.crucigrama[1]).every((c) => casillaVisible(p, NIVEL, c)));
 });
 
+test('pista: si la letra descubierta completa otra palabra que se cruza, también cuenta en ese momento', () => {
+  const p = crearPartida(NIVEL);
+  // De MORA solo falta la M, que es también la segunda letra de AMOR (la pendiente a la que va la pista)
+  p.reveladas.push('0,0', '1,1', '2,1', '3,1');
+  const v = darPista(p, NIVEL);
+  assert.equal(v.palabra, 'AMOR');
+  assert.equal(v.clave, '0,1');
+  assert.equal(v.completada, false, 'a AMOR aún le faltan letras');
+  assert.deepEqual(v.completadas, ['MORA']);
+  assert.ok(p.encontradas.includes('MORA'), 'MORA cuenta sin esperar a otra jugada');
+  assert.equal(p.pistas, 1);
+});
+
 test('mezclar cambia el orden y conserva las letras', () => {
   const p = crearPartida(NIVEL);
   const antes = p.letras.join('');
