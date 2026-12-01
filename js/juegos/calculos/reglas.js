@@ -204,6 +204,8 @@ export function contarSoluciones(t, valores, huecos, limite = 2) {
   return soluciones;
 }
 
+const MAX_INTENTOS_DE_MAS = 10000;
+
 /**
  * Genera un tablero con solución única.
  * @returns {{ dificultad, m, opsFilas, opsColumnas, resFilas, resColumnas, solucion, huecos }}
@@ -217,6 +219,7 @@ export function generarCalculos(dificultad, { azar = crearAzar(), semilla, tiemp
   // se vuelven a permitir los unos, que hacen que las cuentas cuadren con más facilidad.
   const mitad = ahora() + tiempoMax / 2;
   let mejor = null;
+  let intentosDeMas = 0;
 
   do {
     const { opsFilas, opsColumnas } = operadoresAlAzar(config, azar);
@@ -243,8 +246,11 @@ export function generarCalculos(dificultad, { azar = crearAzar(), semilla, tiemp
     const candidato = { ...t, huecos };
     if (huecos.length === config.huecos) return candidato;
     if (!mejor || huecos.length > mejor.huecos.length) mejor = candidato;
-    // Sin ningún tablero al acabarse el tiempo, se sigue probando (hasta 4 veces el tiempo previsto).
-  } while (ahora() < limite || (!mejor && ahora() < limite + 3 * tiempoMax));
+    // Sin ningún tablero al acabarse el tiempo, se sigue probando hasta que salga uno (antes se
+    // rendía a las 4 veces el tiempo previsto, unos 6 s, y la partida no llegaba a empezar). Con
+    // los unos permitidos sale enseguida (medido en 300 tableros por dificultad: 16 intentos como
+    // mucho); el tope de intentos es solo para que un fallo del generador no se quede colgado.
+  } while (ahora() < limite || (!mejor && ++intentosDeMas < MAX_INTENTOS_DE_MAS));
   if (!mejor) throw new Error('No se pudo generar el tablero');
   return mejor;
 }

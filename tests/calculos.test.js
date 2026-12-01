@@ -179,6 +179,17 @@ test('salida de seguridad: con un iPad muy lento (el tiempo se acaba enseguida) 
   }
 });
 
+test('sin ningún tablero cuando se acaba el tiempo, sigue probando hasta que sale uno (no se rinde)', () => {
+  for (const dif of Object.keys(NIVELES)) {
+    for (let s = 0; s < 50; s++) {
+      let t = 0;
+      // Cada vez que mira el reloj han pasado 1.000 s: el tiempo se acaba tras el primer intento
+      const tablero = generarCalculos(dif, { semilla: s, ahora: () => (t += 1e6) });
+      assert.ok(tablero.huecos.length > 0, `${dif} semilla ${s}`);
+    }
+  }
+});
+
 test('cuentas completas y correctas al colocar (para el sonido, v1.8)', async () => {
   const R = await import('../js/juegos/calculos/reglas.js');
   const p = R.crearPartida(R.generarCalculos('facil', { semilla: 9, ahora: relojPruebas, tiempoMax: LIMITE }));
