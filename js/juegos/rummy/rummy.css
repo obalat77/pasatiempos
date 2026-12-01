@@ -105,9 +105,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;        /* v1.8: el navegador no la recoloca sola si cambia lo de arriba */
-  padding: 24px 12px 12px;     /* v1.8: sin marco: la mesa es el propio fondo. 12 px: lo que sobresale
+  padding: 14px 12px 12px;     /* v1.8: sin marco: la mesa es el propio fondo. 12 px: lo que sobresale
                                   el marco amarillo de una combinación (relleno 4 + separación 4 + 3);
-                                  arriba, 24, para que la primera fila no quede pegada a los jugadores */
+                                  arriba, 14: con los 10 de separación, la primera fila queda a 24 px de
+                                  los jugadores, como de una fila a la siguiente (media ficha) */
   /* v1.8: filas fijas (disposicion.js): cada combinación se queda en su fila, aunque otra crezca.
      Entre filas, media ficha, como entre combinaciones; lo que sobra de alto queda abajo */
   display: flex;
