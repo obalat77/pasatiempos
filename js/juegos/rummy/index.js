@@ -1,5 +1,5 @@
 // Rummy — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.5).
-// Tú contra Lola (izquierda), Paco (arriba) y Carmen (derecha), que piensan en un Web Worker.
+// Tú contra Lola, Paco y Carmen (en ese orden de turno), que piensan en un Web Worker.
 import { h, icono, barraJuego } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';

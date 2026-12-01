@@ -30,7 +30,7 @@
 
 /* ---------- Cabecera ---------- */
 /* v1.8: sobre el tapete y sin título a la vista («Rummy» queda para el lector de pantalla):
-   en el centro, la pastilla de turno; el cronómetro, en blanco */
+   en el centro no hay nada (el turno se ve en la fila de jugadores); el cronómetro, en blanco */
 .rummy-cabecera { color: var(--sobre-tapete); }
 .rummy-cabecera .barra-sub { font-size: 1.25rem; }
 .boton-deshacer {           /* v1.8: redondo y solo con el icono, como el «?» */
