@@ -561,7 +561,7 @@ class PartidaRummy {
   /**
    * Reparto al empezar una partida nueva (v1.8): las fichas salen del montón de una en una, por
    * turnos; las tuyas llegan boca abajo a su casilla y se dan la vuelta, y en la tarjeta de cada
-   * rival se van sumando dorsos. Unos 2 segundos; tocar la pantalla lo termina.
+   * rival se van sumando dorsos. Unos 3 segundos; tocar la pantalla lo termina.
    */
   async repartir() {
     if (!this.conMovimiento()) return;
