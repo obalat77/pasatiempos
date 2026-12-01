@@ -32,8 +32,9 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const MIN_POR_BALDA = R.MIN_CASILLAS / 2;   // 10: con esto se calcula el tamaño normal de las fichas
 /** Las fichas de un atril, sin importar el orden (para saber si han cambiado). */
 const claveAtril = (atril) => [...atril].sort((a, b) => a - b).join(',');
-// Al tener que hacer más pequeñas las fichas de la mesa, sitio que se deja para filas de más
-const FILAS_DE_MAS = 1;   // v1.8: comparado en 300 partidas simuladas (ESPECIFICACION.md, Rummy)
+// Al tener que hacer más pequeñas las fichas de la mesa, sitio que se deja para combinaciones de 3
+// más (v1.8; antes una fila entera, que dejaba mucho tapete vacío; ESPECIFICACION.md, Rummy)
+const COMBOS_DE_MAS = 2;
 const AVISO_TIEMPO_MS = 8000;   // «Se acabó tu tiempo» se quita solo a los 8 s (o al tocar)
 const VUELO_MIO = 400;          // una ficha que mueves tú
 const VUELO_ORDENAR = 600;      // «Ordenar» y «Deshacer jugada»
@@ -654,7 +655,7 @@ class PartidaRummy {
     const H = mesa.clientHeight - parseFloat(estilo.paddingTop) - parseFloat(estilo.paddingBottom) - this.correccionMesa.px;
     if (!(W > 0 && H > 0)) return;
     const r = this.disposicion.colocar(vista.mesa, {
-      W, H, tope, propias: this.esMiTurno(), reservar: this.reservaMesa, filasDeMas: FILAS_DE_MAS,
+      W, H, tope, propias: this.esMiTurno(), reservar: this.reservaMesa, combosDeMas: COMBOS_DE_MAS,
     });
     this.raiz.style.setProperty('--fm-ancho', `${r.fm}px`);
     const fila = (hijos) => h('div', { class: 'fila-mesa' }, hijos);

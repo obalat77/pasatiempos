@@ -73,11 +73,12 @@ export function crearDisposicion() {
    * dentro la mesa; `tope`, el tamaño normal de las fichas. `propias`: las combinaciones nuevas
    * son tuyas (van al final). `reservar`: la mesa como quedará al final de la jugada de un rival;
    * cada combinación cuenta ya con el ancho que tendrá, para no tener que moverla después.
-   * `filasDeMas`: al tener que hacer las fichas más pequeñas, dejar sitio para tantas filas más.
+   * `combosDeMas`: al tener que hacer las fichas más pequeñas, dejar sitio detrás de «Nueva
+   * combinación» para tantas combinaciones de 3 fichas más.
    * Devuelve { fm, filas (índices de `mesa` por fila), zonaAparte (si «Nueva combinación» va
    * en una fila propia), desborda }.
    */
-  function colocar(mesa, { W, H, tope, propias = false, reservar = null, filasDeMas = 0 }) {
+  function colocar(mesa, { W, H, tope, propias = false, reservar = null, combosDeMas = 0 }) {
     const deI = emparejar(estado?.combos || [], mesa);
     if (!propias) alFinal.clear();
     const combos = mesa.map((fichas, i) => {
@@ -113,21 +114,25 @@ export function crearDisposicion() {
       if (fila) fila.push(id);
       else filas.push([id]);
     };
-    // Filas que ocupa todo, con «Nueva combinación» al final
-    const filasTotales = (filas, fm) => {
-      const ult = filas.at(-1);
-      if (!ult) return 1;
-      return cabeAlFinal(ult, anchoZona(fm), fm) ? filas.length : filas.length + 1;
+    // Filas que ocupa todo, con «Nueva combinación» al final y, detrás, `deMas` combinaciones de 3
+    const filasTotales = (filas, fm, deMas = 0) => {
+      let total = filas.length;
+      let usado = total ? anchoFila(filas.at(-1), fm) : 0;
+      for (const w of [anchoZona(fm), ...Array(deMas).fill(anchoCombo(3, fm))]) {
+        if (total && usado + separacion(fm) + w <= W + tolerancia) usado += separacion(fm) + w;
+        else { total++; usado = w; }
+      }
+      return total;
     };
-    const cabe = (filas, fm, deMas = 0) => cabenFilas(filasTotales(filas, fm) + deMas, fm, H);
+    const cabe = (filas, fm, deMas = 0) => cabenFilas(filasTotales(filas, fm, deMas), fm, H);
     const repartir = (orden, fm) => {
       const filas = [];
       for (const id of orden) ponerAlFinal(filas, id, fm);
       return filas;
     };
     // El tamaño más grande (hasta `desde`, al píxel) con el que cabe todo recolocado sin huecos.
-    // Si hay que encoger, con sitio para `filasDeMas` filas más; si ni con el mínimo cabe esa
-    // fila de más, el más grande sin ella (si no, las fichas bajarían al mínimo sin necesidad)
+    // Si hay que encoger, con sitio para `combosDeMas` combinaciones más; si ni con el mínimo cabe
+    // ese sitio de más, el más grande sin él (si no, las fichas bajarían al mínimo sin necesidad)
     const mayorQueCabe = (orden, desde, deMas) => {
       for (let p = desde; p >= FICHA_MIN; p--) {
         const filas = repartir(orden, p);
@@ -138,7 +143,7 @@ export function crearDisposicion() {
     const ajustar = (orden, desde) => {
       const filas = repartir(orden, desde);
       if (cabe(filas, desde)) return { fm: desde, filas };
-      return mayorQueCabe(orden, desde - 1, filasDeMas) || mayorQueCabe(orden, desde - 1, 0)
+      return mayorQueCabe(orden, desde - 1, combosDeMas) || mayorQueCabe(orden, desde - 1, 0)
         || { fm: FICHA_MIN, filas: repartir(orden, FICHA_MIN) };
     };
 
