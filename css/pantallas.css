@@ -230,6 +230,9 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
   html[data-texto="grande"] .generales-grupos { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 2fr); }
   .ajustes-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
   .ajustes-columna { display: flex; flex-direction: column; gap: 20px; }
+  /* Con texto Grande, «Sin límite» y «Muy despacio» no caben en un cuarto o un tercio de la columna
+     y se partían en dos líneas: esos botones se llevan lo que necesitan y los demás, partes iguales */
+  .ajustes-columnas .segmentado { grid-auto-columns: minmax(max-content, 1fr); }
 }
 
 /* ---------- Estadísticas ---------- */
