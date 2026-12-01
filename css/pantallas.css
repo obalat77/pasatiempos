@@ -291,6 +291,3 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
   .lista-fila { min-height: 3.375rem; font-size: 1.3125rem; }
   .bloque-lista:last-child .lista-fila { min-height: 3.5rem; }
 }
-
-/* ---------- Pantalla provisional ---------- */
-.provisional { font-size: 1.3125rem; color: var(--texto-2); }

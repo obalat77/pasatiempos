@@ -66,9 +66,6 @@ export function cuentas(t) {
   return lista;
 }
 
-/** Celda del tablero grande (lado 2m+1) que corresponde al número k de la rejilla. */
-export const posicionEnTablero = (m, k) => ({ fila: 2 * Math.floor(k / m), col: 2 * (k % m) });
-
 /**
  * Tablero completo para dibujar: lado = 2m+1. Cada casilla es
  * { tipo: 'numero', k } | { tipo: 'operador', v } | { tipo: 'igual' } | { tipo: 'resultado', v } | { tipo: 'vacia' }.
