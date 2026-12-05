@@ -4,11 +4,11 @@ export const AJUSTES_POR_DEFECTO = Object.freeze({
   tema: 'auto',                    // 'claro' | 'oscuro' | 'auto'
   texto: 'normal',                 // 'normal' | 'grande'
   sonido: true,                    // v1.8: sonidos de los juegos (activados por defecto)
-  'sudoku.marcarErrores': true,
+  // v1.9: sin «Marcar errores en rojo» en los dos sudokus: los errores siempre se marcan
   'sudoku.cronometro': true,
   'sudoku.resaltarIguales': false,
   'sudoku.limiteErrores': 'no',    // v1.9: 'no' | '3' | '5'
-  'sumas.marcarErrores': true,      // v1.9: Sudoku de sumas, los mismos que el Sudoku
+  // v1.9: Sudoku de sumas, los mismos que el Sudoku
   'sumas.cronometro': true,
   'sumas.resaltarIguales': false,
   'sumas.limiteErrores': 'no',

@@ -13,7 +13,7 @@ export const AYUDA = {
       '«Pista»: pone el número correcto en la casilla elegida.',
       '«Pausa»: para el reloj.',
     ] },
-    { titulo: 'Límite de errores', texto: 'En Ajustes puedes poner un límite de 3 o 5 errores (de entrada no hay ninguno). Con límite, los números equivocados se marcan en rojo, encima de los botones se ve cuántos llevas y, al llegar al límite, la partida termina. Deshacer o borrar un error no lo descuenta.' },
+    { titulo: 'Límite de errores', texto: 'En Ajustes puedes poner un límite de 3 o 5 errores (de entrada no hay ninguno). Con límite, encima de los botones se ve cuántos llevas y, al llegar al límite, la partida termina. Deshacer o borrar un error no lo descuenta.' },
     { titulo: 'Consejo', texto: 'Empieza por los grupos de dos casillas con sumas muy pequeñas o muy grandes: un 3 solo puede ser 1 y 2, y un 17, 8 y 9. Y recuerda que cada fila, cada columna y cada cuadrado suman 45.' },
   ],
 };

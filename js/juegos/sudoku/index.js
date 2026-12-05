@@ -141,8 +141,6 @@ class PartidaSudoku {
   pintar() {
     const { p, sel } = this;
     const ajustes = this.ctx.ajustes;
-    // v1.9: con límite de errores, los errores siempre se marcan (si no, no se sabría por qué se pierde)
-    const marcarErrores = ajustes.obtener('sudoku.marcarErrores') || this.p.limiteErrores > 0;
     const resaltarIguales = ajustes.obtener('sudoku.resaltarIguales');
     const valorSel = sel >= 0 ? p.valores[sel] : 0;
 
@@ -155,7 +153,7 @@ class PartidaSudoku {
       b.classList.toggle('seleccionada', i === sel);
       b.classList.toggle('relacionada', relacionada);
       b.classList.toggle('mismo-numero', resaltarIguales && i !== sel && valorSel !== 0 && v === valorSel);
-      b.classList.toggle('error', marcarErrores && R.esError(p, i));
+      b.classList.toggle('error', R.esError(p, i));   // v1.9: los errores siempre se marcan (decisión del usuario)
 
       let etiqueta = `Fila ${fila(i) + 1}, columna ${columna(i) + 1}, `;
       if (v) {
@@ -203,9 +201,9 @@ class PartidaSudoku {
     const i = this.sel;
     this.accion(() => (this.modoNotas ? R.alternarNota(this.p, i, n) : R.ponerNumero(this.p, i, n)), () => {
       if (this.modoNotas) return;
-      // v1.8: clic al poner; «toc» si está mal (solo con «Marcar errores en rojo»); dos notas si completa algo
+      // clic al poner; «toc» si está mal (v1.9: siempre); dos notas si completa algo
       const mal = this.p.valores[i] !== this.p.solucion[i];
-      if (mal && (this.ctx.ajustes.obtener('sudoku.marcarErrores') || this.p.limiteErrores > 0)) sonar('error');
+      if (mal) sonar('error');
       else if (!mal && R.unidadesCompletas(this.p, i)) sonar('logro');
       else sonar('clic');
     });

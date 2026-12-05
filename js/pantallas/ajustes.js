@@ -43,13 +43,11 @@ export function montar(contenedor, { ajustes, navegar }) {
       grupo('Sonido', siNo('Sonido', ajustes.obtener('sonido'), (v) => ajustes.cambiar('sonido', v)))));
 
   const sudoku = disponible('sudoku') && seccion('Sudoku', 2, '',
-    siNoDe('sudoku.marcarErrores', 'Marcar errores en rojo', 'Sudoku'),
     siNoDe('sudoku.cronometro', 'Mostrar cronómetro', 'Sudoku'),
     siNoDe('sudoku.resaltarIguales', 'Resaltar números iguales', 'Sudoku'),
     limiteErrores('sudoku', 'Sudoku'));
 
   const sumas = disponible('sumas') && seccion('Sudoku de sumas', 2, '',
-    siNoDe('sumas.marcarErrores', 'Marcar errores en rojo', 'Sudoku de sumas'),
     siNoDe('sumas.cronometro', 'Mostrar cronómetro', 'Sudoku de sumas'),
     siNoDe('sumas.resaltarIguales', 'Resaltar números iguales', 'Sudoku de sumas'),
     limiteErrores('sumas', 'Sudoku de sumas'));
