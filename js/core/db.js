@@ -3,7 +3,7 @@
 // con la misma interfaz, para que la app siga funcionando y para las pruebas.
 
 export const NOMBRE_BD = 'pasatiempos';
-export const VERSION_BD = 1;
+export const VERSION_BD = 2;
 
 /** Almacenes y su forma de clave. */
 export const ALMACENES = {
@@ -11,6 +11,7 @@ export const ALMACENES = {
   partidas_en_curso: { keyPath: 'juego' },             // una por juego
   resultados: { keyPath: 'id', autoIncrement: true },  // una fila por partida
   progreso: {},                                        // clave → valor
+  movimientos: { keyPath: 'id', autoIncrement: true }, // v2.0: pesetas de la hucha (§4.5)
 };
 
 const NOMBRES = Object.keys(ALMACENES);

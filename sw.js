@@ -33,6 +33,7 @@ const ARCHIVOS = [
   'js/core/db.js',
   'js/core/estadisticas.js',
   'js/core/formato.js',
+  'js/core/hucha.js',
   'js/core/final.js',
   'js/core/partidas.js',
   'js/core/reloj.js',

@@ -1,0 +1,112 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { crearBDMemoria } from '../js/core/db.js';
+import {
+  SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
+  pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha,
+} from '../js/core/hucha.js';
+
+test('se escribe con letras y punto de millar', () => {
+  assert.equal(pesetas(1), '1 peseta');
+  assert.equal(pesetas(0), '0 pesetas');
+  assert.equal(pesetas(1250), '1.250 pesetas');
+  assert.equal(conSigno(40), '+40');
+  assert.equal(conSigno(-20), '−20');
+});
+
+test('sin límite: premio pequeño, sin entrada', () => {
+  const p = pesetasDificultad('medio', 0, 0);
+  assert.deepEqual(p, { apuesta: false, premio: 4, precioPista: 5, limite: 0 });
+});
+
+test('con límite: entrada y cobro según el límite', () => {
+  assert.deepEqual(pesetasDificultad('facil', 3, 100), { apuesta: true, entrada: 10, cobro: 20, precioPista: 2, limite: 3 });
+  assert.equal(pesetasDificultad('experto', 5, 100).cobro, 120);
+  assert.equal(pesetasDificultad('dificil', 3, 40).apuesta, true);
+});
+
+test('con límite y sin pesetas para la entrada: sin apuesta y sin límite', () => {
+  const p = pesetasDificultad('dificil', 3, 39);
+  assert.equal(p.apuesta, false);
+  assert.equal(p.limite, 0);
+  assert.equal(p.sinPesetas, true);
+  assert.equal(p.entradaQueFalta, 40);
+  assert.equal(p.premio, 8);
+});
+
+test('Parejas: siempre apuesta si llega; si no, sin pesetas y ayudas gratis', () => {
+  assert.equal(pesetasParejas(20).apuesta, true);
+  const sin = pesetasParejas(19);
+  assert.equal(sin.apuesta, false);
+  assert.equal(sin.sinPesetas, true);
+  assert.equal(pagarAyuda(sin, 19, 'añadir'), 0);
+  assert.equal(cobroAlGanar(sin), 0);
+});
+
+test('Palabras: según letras y modo', () => {
+  assert.equal(premioPalabras(4, 'crucigrama'), 1);
+  assert.equal(premioPalabras(5, 'crucigrama'), 2);
+  assert.equal(premioPalabras(7, 'crucigrama'), 4);
+  assert.equal(premioPalabras(7, 'lista'), 5);
+  const p = pesetasPalabras(5, 'crucigrama');
+  assert.equal(pagarAyuda(p, 0), 0);
+  assert.equal(p.premio, 1);
+  pagarAyuda(p, 0); pagarAyuda(p, 0);
+  assert.equal(p.premio, 0, 'el premio no baja de 0');
+});
+
+test('pistas: con apuesta se pagan de la hucha (lo que haya); sin apuesta bajan el premio', () => {
+  const con = pesetasDificultad('medio', 3, 100);
+  assert.equal(pagarAyuda(con, 100), 5);
+  assert.equal(pagarAyuda(con, 3), 3, 'si no llega, se paga lo que hay');
+  assert.equal(pagarAyuda(con, 0), 0);
+  assert.equal(cobroAlGanar(con), 40, 'las pistas no cambian el cobro');
+  const sin = pesetasDificultad('experto', 0, 0);
+  assert.equal(pagarAyuda(sin, 500), 0);
+  assert.equal(cobroAlGanar(sin), 0, '16 − 20 → 0');
+  assert.equal(pagarAyuda(undefined, 100), 0, 'partidas de antes, sin pesetas');
+  assert.equal(cobroAlGanar(undefined), 0);
+});
+
+test('Parejas: «Añadir números» cuesta con apuesta', () => {
+  const p = pesetasParejas(100);
+  assert.equal(pagarAyuda(p, 100, 'añadir'), 5);
+  assert.equal(cobroAlGanar(p), 60);
+});
+
+test('Rummy: a peseta el punto, pagando 50 como mucho', () => {
+  assert.equal(pesetasRummy(87), 87);
+  assert.equal(pesetasRummy(-34), -34);
+  assert.equal(pesetasRummy(-120), -50);
+  assert.equal(pesetasRummy(0), 0);
+});
+
+test('resumen por juego y últimos movimientos', () => {
+  const movs = [
+    { id: 1, fecha: 1, juego: 'sudoku', concepto: 'entrada', importe: -20 },
+    { id: 2, fecha: 2, juego: 'sudoku', concepto: 'premio', importe: 40 },
+    { id: 3, fecha: 3, juego: 'rummy', concepto: 'rummy', importe: -34 },
+  ];
+  const r = resumenHucha(movs, ['sudoku', 'rummy', 'parejas']);
+  assert.equal(r.saldo, SALDO_INICIAL - 20 + 40 - 34);
+  assert.deepEqual(r.porJuego.sudoku, { ganado: 40, perdido: 20, total: 20 });
+  assert.deepEqual(r.porJuego.parejas, { ganado: 0, perdido: 0, total: 0 });
+  assert.deepEqual(r.ultimos.map((m) => m.id), [3, 2, 1]);
+});
+
+test('hucha guardada: nunca baja de 0, y empezar de cero', async () => {
+  let t = 1000;
+  const hucha = crearHucha(crearBDMemoria(), () => t++);
+  assert.equal(await hucha.saldo(), 100);
+  const desde = await hucha.desde();
+  assert.equal(await hucha.desde(), desde, 'la fecha se fija una vez');
+  assert.deepEqual(await hucha.mover('sudoku', 'entrada', -80), { importe: -80, saldo: 20 });
+  assert.deepEqual(await hucha.mover('rummy', 'rummy', -50), { importe: -20, saldo: 0 });
+  assert.deepEqual(await hucha.mover('sudoku', 'pista', -5), { importe: 0, saldo: 0 });
+  assert.equal((await hucha.movimientos()).length, 2, 'un pago de 0 no se apunta');
+  assert.deepEqual(await hucha.mover('palabras', 'premio', 3), { importe: 3, saldo: 3 });
+  await hucha.empezarDeCero();
+  assert.equal(await hucha.saldo(), 100);
+  assert.equal((await hucha.movimientos()).length, 0);
+  assert.ok(await hucha.desde() > desde);
+});
