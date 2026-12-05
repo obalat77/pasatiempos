@@ -58,3 +58,31 @@ export function calcularEstadisticas(resultados, juego, hoy = new Date()) {
     ultimas: [...propias].sort((a, b) => b.fin - a.fin).slice(0, 5),
   };
 }
+
+// ---------- Histórico por meses (v2.0) ----------
+
+export const ETIQUETAS_MESES = ['Este mes', 'El mes pasado', 'Hace 2 meses', 'Hace 3 meses'];
+
+/** Cuántos meses de calendario hay entre la fecha `ms` y `hoy` (0 = este mes; negativo si es futura). */
+export function mesesAtras(ms, hoy = new Date()) {
+  const d = new Date(ms);
+  return (hoy.getFullYear() - d.getFullYear()) * 12 + hoy.getMonth() - d.getMonth();
+}
+
+/**
+ * Partidas de un juego en este mes y los tres anteriores (meses de calendario).
+ * @returns {Array<{ etiqueta, jugadas, exitos, segundos, puntos }>}  `puntos`: los tuyos (Rummy)
+ */
+export function historicoMeses(resultados, juego, hoy = new Date()) {
+  const filas = ETIQUETAS_MESES.map((etiqueta) => ({ etiqueta, jugadas: 0, exitos: 0, segundos: 0, puntos: 0 }));
+  for (const r of resultados) {
+    if (r.juego !== juego) continue;
+    const fila = filas[mesesAtras(r.fin, hoy)];
+    if (!fila) continue;
+    fila.jugadas++;
+    if (esExito(r)) fila.exitos++;
+    fila.segundos += r.duracionSeg || 0;
+    fila.puntos += r.detalles?.puntos?.[0] || 0;
+  }
+  return filas;
+}

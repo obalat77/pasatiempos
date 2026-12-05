@@ -349,7 +349,8 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
   font-size: 1.375rem;
 }
 .lista-fila:last-child { border-bottom: 0; }
-.bloque-lista:last-child .lista-fila { min-height: 4rem; font-size: 1.25rem; }
+.estadisticas-listas > .bloque-lista:last-child .lista-fila { min-height: 4rem; font-size: 1.25rem; }
+
 .lista-derecha { display: flex; gap: 16px; align-items: center; }
 .negrita { font-weight: 700; }
 .resultado-exito { color: var(--acento-texto); font-weight: 700; }
@@ -363,5 +364,7 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
   .bloque-lista h2 { font-size: 1.5rem; }
   .lista { padding: 2px 28px; }
   .lista-fila { min-height: 3.375rem; font-size: 1.3125rem; }
-  .bloque-lista:last-child .lista-fila { min-height: 3.5rem; }
+  .estadisticas-listas > .bloque-lista:last-child .lista-fila { min-height: 3.5rem; }
+  /* v2.0: el «Histórico», a todo lo ancho debajo de las dos columnas (en media pantalla no cabe en una línea) */
+  .estadisticas-cuerpo > .bloque-historico { grid-column: 1 / -1; grid-row: 2; }
 }

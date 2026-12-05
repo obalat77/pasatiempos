@@ -1,7 +1,7 @@
 // Pantalla de Estadísticas (ESPECIFICACION.md §4.2; diseños Stats-*).
 import { h, barraJuego, segmentado, dialogo } from '../core/ui.js';
-import { resumenHucha, pesetas, conSigno, textoConcepto, SALDO_INICIAL } from '../core/hucha.js';
-import { calcularEstadisticas, esExito } from '../core/estadisticas.js';
+import { resumenHucha, historicoHucha, pesetas, conSigno, textoConcepto, SALDO_INICIAL } from '../core/hucha.js';
+import { calcularEstadisticas, esExito, historicoMeses } from '../core/estadisticas.js';
 import { fechaRelativa, fechaLarga, numero, tiempo, duracionTexto } from '../core/formato.js';
 import { DIFICULTADES, juegosDisponibles, buscarJuego } from '../juegos/catalogo.js';
 
@@ -22,6 +22,21 @@ function lista(titulo, filas, vacia) {
     h('div', { class: 'lista' }, filas.length ? filas : h('div', { class: 'lista-fila texto-2' }, vacia)));
 }
 
+// ---------- Histórico por meses (v2.0) ----------
+
+const veces = (n, uno, varios) => (n === 1 ? `1 ${uno}` : `${numero(n)} ${varios}`);
+
+/** «Histórico»: este mes y los tres anteriores; `derecha(fila)` da lo de la derecha de cada fila. */
+function listaHistorico(filas, derecha) {
+  const bloque = lista('Histórico', filas.map((f) => h('div', { class: 'lista-fila' },
+    h('span', {}, f.etiqueta),
+    h('span', { class: 'lista-derecha' }, ...[].concat(derecha(f))))), '');
+  bloque.classList.add('bloque-historico');
+  return bloque;
+}
+
+const sinDatos = (texto) => h('span', { class: 'texto-2' }, texto);
+
 /** Estadísticas de un juego por niveles (Palabras): nivel alcanzado y palabras extra. */
 function contenidoNiveles(juego, resultados) {
   const e = calcularEstadisticas(resultados, juego.id, new Date());
@@ -38,8 +53,12 @@ function contenidoNiveles(juego, resultados) {
     h('span', { class: 'lista-derecha' },
       h('span', { class: 'negrita cifras' }, tiempo(r.duracionSeg)),
       h('span', { class: 'resultado-exito' }, juego.resultados?.[r.resultado] || NOMBRE_RESULTADO[r.resultado]))));
+  const historico = listaHistorico(historicoMeses(resultados, juego.id), (f) => (f.jugadas
+    ? [h('span', { class: 'texto-2' }, veces(f.jugadas, 'nivel', 'niveles')), h('span', { class: 'negrita cifras' }, duracionTexto(f.segundos))]
+    : sinDatos('Sin niveles')));
   return h('div', { class: 'estadisticas-cuerpo' },
     cifras,
+    historico,
     h('div', { class: 'estadisticas-listas' },
       lista('Últimos niveles', ultimas, 'Aún no has completado ningún nivel.')));
 }
@@ -74,8 +93,13 @@ function contenidoRummy(juego, resultados) {
         h('span', { class: esExito(r) ? 'resultado-exito' : 'texto-2' },
           esExito(r) ? 'Ganada' : ganador ? `Ganó ${ganador}` : 'Perdida')));
   });
+  const historico = listaHistorico(historicoMeses(resultados, juego.id), (f) => (f.jugadas
+    ? [h('span', { class: 'texto-2' }, `${veces(f.jugadas, 'partida', 'partidas')}, ${veces(f.exitos, 'ganada', 'ganadas')}`),
+      h('span', { class: 'negrita cifras' }, `${signo(f.puntos)} puntos`)]
+    : sinDatos('Sin partidas')));
   return h('div', { class: 'estadisticas-cuerpo' },
     cifras,
+    historico,
     h('div', { class: 'estadisticas-listas' },
       lista('Por jugador', propias.length ? porJugador : [], 'Aún no has jugado ninguna partida.'),
       lista('Últimas partidas', ultimas, 'Aún no has jugado ninguna partida.')));
@@ -111,6 +135,9 @@ function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
       cifras,
       h('p', { class: 'hucha-desde' }, `Desde el ${fechaLarga(new Date(desde))}.`),
       h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, 'Empezar de cero')),
+    listaHistorico(historicoHucha(movimientos), (f) => (f.ganado || f.perdido
+      ? [h('span', { class: 'texto-2 cifras' }, `${conSigno(f.ganado)} y ${conSigno(-f.perdido)}`), h('span', { class: 'negrita cifras' }, conSigno(f.total))]
+      : sinDatos('Sin pesetas'))),
     h('div', { class: 'estadisticas-listas' },
       lista('Por juego', juegos.map(fila), ''),
       lista('Últimos movimientos', movs, 'Aún no se ha ganado ni perdido nada.')));
@@ -146,8 +173,14 @@ function contenido(juego, resultados) {
       h('span', { class: esExito(r) ? 'resultado-exito' : 'texto-2' },
         juego.resultados?.[r.resultado] || NOMBRE_RESULTADO[r.resultado] || r.resultado))));
 
+  const exito = juego.exito === 'ganadas' ? ['ganada', 'ganadas'] : ['terminada', 'terminadas'];
+  const historico = listaHistorico(historicoMeses(resultados, juego.id), (f) => (f.jugadas
+    ? [h('span', { class: 'texto-2' }, `${veces(f.jugadas, 'partida', 'partidas')}, ${veces(f.exitos, ...exito)}`),
+      h('span', { class: 'negrita cifras' }, duracionTexto(f.segundos))]
+    : sinDatos('Sin partidas')));
   return h('div', { class: 'estadisticas-cuerpo' },
     cifras,
+    historico,
     h('div', { class: 'estadisticas-listas' },
       lista('Mejor tiempo', mejores, 'Sin partidas'),
       lista('Últimas partidas', ultimas, 'Aún no has jugado ninguna partida.')));

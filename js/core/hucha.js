@@ -10,6 +10,7 @@
 //   { rummy: true }                                                  Rummy, a peseta el punto
 // Las partidas de antes de la v2.0 no tienen `pesetas`: se terminan sin pesetas.
 import { numero } from './formato.js';
+import { ETIQUETAS_MESES, mesesAtras } from './estadisticas.js';
 
 export const SALDO_INICIAL = 100;
 export const MAXIMO_RUMMY = 50;
@@ -321,3 +322,19 @@ export function crearHucha(db, ahora = () => Date.now()) {
     },
   };
 }
+
+/**
+ * v2.0: lo ganado y perdido en este mes y los tres anteriores (Estadísticas → Hucha).
+ * @returns {Array<{ etiqueta, ganado, perdido, total }>}
+ */
+export function historicoHucha(movimientos, hoy = new Date()) {
+  const filas = ETIQUETAS_MESES.map((etiqueta) => ({ etiqueta, ganado: 0, perdido: 0, total: 0 }));
+  for (const m of movimientos) {
+    const fila = filas[mesesAtras(m.fecha, hoy)];
+    if (!fila) continue;
+    if (m.importe > 0) fila.ganado += m.importe; else fila.perdido -= m.importe;
+    fila.total += m.importe;
+  }
+  return filas;
+}
+
