@@ -293,7 +293,7 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
   box-shadow: 0 0 0 1.5px var(--j-texto);
 }
 .estadisticas-cuerpo { display: flex; flex-direction: column; gap: 32px; }
-.cifras-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(9rem, 1fr); gap: 16px; align-self: start; }
+.cifras-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(9rem, 1fr); gap: 16px; }
 /* Las cuatro cajas miden lo mismo en todos los juegos (no se estiran con las listas); si un valor
    largo necesita dos líneas, crecen las cuatro a la vez */
 .cifra {
