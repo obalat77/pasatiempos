@@ -209,8 +209,8 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - **Tema:** Claro / Oscuro / Automático.
 - **Tamaño del texto:** Normal / Grande.
 - **Sonido** (v1.8, §3.5): sí por defecto.
-- **Sudoku:** Marcar errores en rojo (sí), Mostrar cronómetro (sí), Resaltar números iguales (no).
-- **Sudoku de sumas** (v1.9): los mismos tres que el Sudoku, con sus propios valores: Marcar errores en rojo (sí), Mostrar cronómetro (sí), Resaltar números iguales (no). Sin «Ayuda de sumas» (decisión del usuario, v1.9).
+- **Sudoku:** Marcar errores en rojo (sí), Mostrar cronómetro (sí), Resaltar números iguales (no), Límite de errores (Ninguno | 3 | 5; por defecto Ninguno; v1.9, a petición del usuario).
+- **Sudoku de sumas** (v1.9): los mismos que el Sudoku, con sus propios valores: Marcar errores en rojo (sí), Mostrar cronómetro (sí), Resaltar números iguales (no), Límite de errores (Ninguno). Sin «Ayuda de sumas» (decisión del usuario, v1.9).
 - **Palabras: modo de juego:** Crucigrama / Lista (más difícil).
 - **Cálculos cruzados:** Marcar errores en rojo (sí).
 - **Rummy: nivel de los rivales:** Principiante / Intermedio / Experto (común a los tres; se aplica desde la próxima partida; v1.8: sin nota debajo, a petición del usuario).
@@ -237,6 +237,7 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - **Pista:** rellena correctamente la casilla seleccionada si está vacía o equivocada; si no, una con una sola posibilidad o, si no la hay, la que tenga menos. Contar pistas usadas.
 - Resaltados: fila, columna y bloque de la seleccionada; números iguales (si el ajuste está activo).
 - Errores: si «Marcar errores» está activo, un número distinto de la solución se pinta en `--error`.
+- **Límite de errores** (v1.9, ajuste; por defecto ninguno): con 3 o 5, cuenta cada número equivocado que se pone (deshacerlo o borrarlo no lo descuenta; las pistas no cuentan). El límite se fija al empezar la partida (cambiar el ajuste vale para las nuevas; las partidas de antes no tienen límite). Con límite, los errores siempre se marcan en rojo y suenan, aunque «Marcar errores en rojo» esté en «no» (si no, no se sabría por qué se pierde). Encima de los botones, «Errores: 1 de 3» (en la barra no cabía en vertical). Al llegar al límite: sonido de perder, el reloj se para y una tarjeta «Partida terminada · Has llegado a 3 errores, el límite que tienes en Ajustes.» con «Otra partida» e «Inicio»; el resultado se guarda como `perdida`. Igual en el Sudoku de sumas.
 - Al poner un número, borrar esa nota en la fila/columna/bloque.
 - Números completos (9 colocados): botón del teclado atenuado.
 - Diseños: `Sudoku-A` (vertical), `Sudoku-Light-H` (horizontal) y sus versiones oscuras.

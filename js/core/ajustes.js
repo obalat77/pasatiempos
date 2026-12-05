@@ -7,9 +7,11 @@ export const AJUSTES_POR_DEFECTO = Object.freeze({
   'sudoku.marcarErrores': true,
   'sudoku.cronometro': true,
   'sudoku.resaltarIguales': false,
+  'sudoku.limiteErrores': 'no',    // v1.9: 'no' | '3' | '5'
   'sumas.marcarErrores': true,      // v1.9: Sudoku de sumas, los mismos que el Sudoku
   'sumas.cronometro': true,
   'sumas.resaltarIguales': false,
+  'sumas.limiteErrores': 'no',
   'palabras.modo': 'crucigrama',   // 'crucigrama' | 'lista'
   'calculos.marcarErrores': true,
   'rummy.nivel': 'intermedio',     // 'principiante' | 'intermedio' | 'experto'

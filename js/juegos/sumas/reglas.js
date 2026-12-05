@@ -8,7 +8,7 @@ import { VECINAS, UNIDADES, candidatosDe, contarBits } from '../../core/sudoku-b
  * @param {{ tablero: number[], solucion: number[], grupos: { celdas: number[], suma: number }[],
  *           dificultad: string }} sumas
  */
-export function crearPartida({ tablero, solucion, grupos, dificultad }) {
+export function crearPartida({ tablero, solucion, grupos, dificultad, limiteErrores = 0 }) {
   return {
     dificultad,
     grupos: grupos.map((g) => ({ celdas: g.celdas.slice(), suma: g.suma })),
@@ -18,7 +18,8 @@ export function crearPartida({ tablero, solucion, grupos, dificultad }) {
     notas: new Array(81).fill(0),    // máscara de bits 1–9 por casilla
     historial: [],                   // cambios para deshacer
     pistas: 0,
-    errores: 0,                      // números equivocados puestos (para estadísticas)
+    errores: 0,                      // números equivocados puestos (para estadísticas y el límite)
+    limiteErrores,                   // v1.9: 0 = sin límite; 3 o 5 (el ajuste, al empezar la partida)
   };
 }
 
@@ -27,6 +28,8 @@ export const esError = (p, i) => p.valores[i] !== 0 && p.valores[i] !== p.soluci
 export const tieneNota = (p, i, n) => (p.notas[i] & (1 << n)) !== 0;
 export const casillasLlenas = (p) => p.valores.reduce((s, v) => s + (v ? 1 : 0), 0);
 export const resuelto = (p) => p.valores.every((v, i) => v === p.solucion[i]);
+/** v1.9: con límite de errores, la partida se pierde al llegar a él (las partidas de antes no tienen límite). */
+export const perdida = (p) => (p.limiteErrores || 0) > 0 && p.errores >= p.limiteErrores;
 
 /** Cuántas veces está puesto el número n (los 9 → su botón se atenúa). */
 export const vecesPuesto = (p, n) => p.valores.reduce((s, v) => s + (v === n ? 1 : 0), 0);

@@ -143,3 +143,24 @@ test('partida: guarda los grupos, sabe el grupo de cada casilla y cuándo está 
   assert.ok(R.resuelto(p));
   assert.equal(p.errores, 0);
 });
+
+test('partida: límite de errores (v1.9)', async () => {
+  const R = await import('../js/juegos/sumas/reglas.js');
+  const s = generarSumas('facil', { semilla: 22 });
+  const sin = R.crearPartida(s);
+  assert.equal(sin.limiteErrores, 0);
+  const p = R.crearPartida({ ...s, limiteErrores: 3 });
+  const vacias = p.valores.map((v, i) => i).filter((i) => !p.valores[i]);
+  const mal = (i) => (s.solucion[i] % 9) + 1;
+  R.ponerNumero(p, vacias[0], mal(vacias[0]));
+  R.ponerNumero(p, vacias[1], mal(vacias[1]));
+  assert.ok(!R.perdida(p));
+  R.deshacer(p);                       // deshacer no descuenta
+  assert.equal(p.errores, 2);
+  R.ponerNumero(p, vacias[2], mal(vacias[2]));
+  assert.ok(R.perdida(p));
+  assert.ok(!R.perdida(sin));
+  // Una partida guardada antes de la v1.9 (sin el campo) no tiene límite
+  const vieja = { ...p }; delete vieja.limiteErrores;
+  assert.ok(!R.perdida(vieja));
+});

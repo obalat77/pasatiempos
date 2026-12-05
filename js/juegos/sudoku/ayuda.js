@@ -13,6 +13,7 @@ export const AYUDA = {
       '«Pista»: pone el número correcto en la casilla elegida.',
       '«Pausa»: para el reloj.',
     ] },
+    { titulo: 'Límite de errores', texto: 'En Ajustes puedes poner un límite de 3 o 5 errores (de entrada no hay ninguno). Con límite, los números equivocados se marcan en rojo, encima de los botones se ve cuántos llevas y, al llegar al límite, la partida termina. Deshacer o borrar un error no lo descuenta.' },
     { titulo: 'Consejo', texto: 'Empieza por las filas, columnas o cuadrados a los que les faltan pocos números.' },
   ],
 };

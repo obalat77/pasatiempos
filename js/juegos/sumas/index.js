@@ -81,7 +81,8 @@ class PartidaSumas {
       this.reloj.base = guardada.segundos || 0;
     } else {
       const dificultad = ctx.nueva?.dificultad || 'facil';
-      this.p = R.crearPartida(await prepararTablero(dificultad));
+      this.p = R.crearPartida({ ...await prepararTablero(dificultad),
+        limiteErrores: Number(ctx.ajustes.obtener('sumas.limiteErrores')) || 0 });
       if (actual !== this) return; // se salió mientras se preparaba
       this.inicio = Date.now();
       await this.guardar();
@@ -95,13 +96,13 @@ class PartidaSumas {
     document.addEventListener('keydown', this.alPulsarTecla);
     // Una partida guardada ya resuelta (p. ej. se cerró la app al terminar): cerrarla al abrir.
     if (R.resuelto(this.p)) this.terminar();
+    else if (R.perdida(this.p)) this.perder();
   }
 
   // ---------- Pantalla ----------
 
   construir() {
     const { ctx } = this;
-    const dificultad = DIFICULTADES[this.p.dificultad];
     this.mostrarReloj = ctx.ajustes.obtener('sumas.cronometro');
 
     this.tiempoEl = h('span', { class: 'barra-tiempo', role: 'timer', 'aria-label': 'Tiempo de juego',
@@ -109,7 +110,7 @@ class PartidaSumas {
     this.pausaBtn = h('button', { type: 'button', class: 'boton-pausa', on: { click: () => this.alternarPausa() } });
 
     const cabecera = barraJuego({
-      alInicio: () => ctx.navegar(''), titulo: TITULO, subtitulo: dificultad,
+      alInicio: () => ctx.navegar(''), titulo: TITULO, subtitulo: DIFICULTADES[this.p.dificultad],
       derecha: [this.tiempoEl, this.pausaBtn,
         botonAyuda({ ayuda: AYUDA, clase: 'juego-sumas', alAbrir: () => this.pararReloj(), alCerrar: () => this.visibilidad() })], clase: 'sumas-cabecera',
     });
@@ -148,7 +149,10 @@ class PartidaSumas {
     this.teclas = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
       h('button', { type: 'button', class: 'sumas-tecla', 'aria-label': `Escribir ${n}`, on: { click: () => this.numero(n) } }, String(n)));
 
+    // v1.9: con límite de errores, el contador va encima de los botones (en la barra no cabía)
+    this.erroresEl = h('p', { class: 'contador-errores', hidden: !this.p.limiteErrores });
     this.controles = h('div', { class: 'sumas-controles' },
+      this.erroresEl,
       h('div', { class: 'sumas-herramientas' },
         herramienta('deshacer', 'Deshacer', () => this.accion(() => {
           const i = R.deshacer(this.p);
@@ -176,7 +180,8 @@ class PartidaSumas {
   pintar() {
     const { p, sel } = this;
     const ajustes = this.ctx.ajustes;
-    const marcarErrores = ajustes.obtener('sumas.marcarErrores');
+    // v1.9: con límite de errores, los errores siempre se marcan (si no, no se sabría por qué se pierde)
+    const marcarErrores = ajustes.obtener('sumas.marcarErrores') || this.p.limiteErrores > 0;
     const resaltarIguales = ajustes.obtener('sumas.resaltarIguales');
     const valorSel = sel >= 0 ? p.valores[sel] : 0;
 
@@ -223,6 +228,7 @@ class PartidaSumas {
     this.raiz.classList.toggle('terminada', this.terminada);
     this.pausaBtn.replaceChildren(...(this.pausada ? [icono('seguir'), 'Seguir'] : [icono('pausa', 2.4), 'Pausa']));
     this.pausaBtn.hidden = this.terminada;
+    if (this.erroresEl) this.erroresEl.textContent = this.textoErrores();
     this.pintarReloj();
   }
 
@@ -256,7 +262,7 @@ class PartidaSumas {
       if (this.modoNotas) return;
       // v1.8: clic al poner; «toc» si está mal (solo con «Marcar errores en rojo»); dos notas si completa algo
       const mal = this.p.valores[i] !== this.p.solucion[i];
-      if (mal && this.ctx.ajustes.obtener('sumas.marcarErrores')) sonar('error');
+      if (mal && (this.ctx.ajustes.obtener('sumas.marcarErrores') || this.p.limiteErrores > 0)) sonar('error');
       else if (!mal && (R.unidadesCompletas(this.p, i) || R.grupoCompleto(this.p, i))) sonar('logro');
       else sonar('clic');
     });
@@ -274,6 +280,7 @@ class PartidaSumas {
     if (!fn()) return;
     this.pintar();
     if (R.resuelto(this.p)) this.terminar();
+    else if (R.perdida(this.p)) this.perder();
     else { alHacer?.(); this.guardar(); }   // al resolverlo suena el final, no lo de la jugada
   }
 
@@ -386,6 +393,34 @@ class PartidaSumas {
       alInicio: () => this.ctx.navegar(''),
     });
     mostrarFlotante(this.raiz, aviso);
+  }
+
+  /** v1.9: «Errores: 1 de 3» encima de los botones, solo con límite de errores. */
+  textoErrores() {
+    const limite = this.p.limiteErrores || 0;
+    return limite ? `Errores: ${Math.min(this.p.errores, limite)} de ${limite}` : '';
+  }
+
+  /** v1.9: se ha llegado al límite de errores. */
+  async perder() {
+    if (this.terminada) return;
+    this.terminada = true;
+    sonar('perder');
+    const segundos = this.reloj.detenerFinal();
+    this.sel = -1;
+    this.pintar();
+    const dificultad = this.p.dificultad;
+    await this.ctx.partidas.cerrar(ID, 'perdida', {
+      segundos,
+      detalles: { pistas: this.p.pistas, errores: this.p.errores, limiteErrores: this.p.limiteErrores },
+      partida: { dificultad, inicio: this.inicio, segundos },
+    }).catch((e) => console.error('No se pudo guardar el resultado', e));
+    mostrarFlotante(this.raiz, tarjetaFinal({
+      titulo: 'Partida terminada',
+      texto: `Has llegado a ${this.p.limiteErrores} errores, el límite que tienes en Ajustes.`,
+      alOtraPartida: () => this.otraPartida(),
+      alInicio: () => this.ctx.navegar(''),
+    }));
   }
 
   async otraPartida() {

@@ -229,3 +229,17 @@ test('unidades completas al poner un número (para el sonido, v1.8)', async () =
   R.ponerNumero(p, otra, (p.solucion[otra] % 9) + 1);
   assert.equal(R.unidadesCompletas(p, otra), 0);
 });
+
+test('partida: límite de errores (v1.9)', async () => {
+  const R = await import('../js/juegos/sudoku/reglas.js');
+  const s = generarSudoku('facil', { semilla: 22 });
+  const p = R.crearPartida({ ...s, limiteErrores: 5 });
+  const vacias = p.valores.map((v, i) => i).filter((i) => !p.valores[i]);
+  for (let k = 0; k < 4; k++) R.ponerNumero(p, vacias[k], (s.solucion[vacias[k]] % 9) + 1);
+  assert.ok(!R.perdida(p));
+  R.darPista(p, vacias[5]);            // las pistas no son errores
+  assert.ok(!R.perdida(p));
+  R.ponerNumero(p, vacias[6], (s.solucion[vacias[6]] % 9) + 1);
+  assert.ok(R.perdida(p));
+  assert.ok(!R.perdida(R.crearPartida(s)), 'sin límite por defecto');
+});

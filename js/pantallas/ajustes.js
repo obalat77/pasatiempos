@@ -20,6 +20,12 @@ export function montar(contenedor, { ajustes, navegar }) {
     h('section', { class: `tarjeta seccion-ajustes ${clase}`, style: { order: orden } },
       h('h2', { class: 'titulo-seccion' }, titulo), ...hijos);
   const grupo = (nombre, control) => h('div', { class: 'grupo-ajuste' }, h('h3', {}, nombre), control);
+  // v1.9: al llegar al límite, la partida se pierde (vale para las partidas nuevas)
+  const limiteErrores = (juego, nombre) => grupo('Límite de errores', opcion(`${juego}.limiteErrores`, `${nombre}: límite de errores`, [
+    { valor: 'no', texto: 'Ninguno' },
+    { valor: '3', texto: '3' },
+    { valor: '5', texto: '5' },
+  ]));
 
   const generales = seccion('Generales', 1, 'seccion-generales',
     h('div', { class: 'generales-grupos' },
@@ -39,12 +45,14 @@ export function montar(contenedor, { ajustes, navegar }) {
   const sudoku = disponible('sudoku') && seccion('Sudoku', 2, '',
     siNoDe('sudoku.marcarErrores', 'Marcar errores en rojo', 'Sudoku'),
     siNoDe('sudoku.cronometro', 'Mostrar cronómetro', 'Sudoku'),
-    siNoDe('sudoku.resaltarIguales', 'Resaltar números iguales', 'Sudoku'));
+    siNoDe('sudoku.resaltarIguales', 'Resaltar números iguales', 'Sudoku'),
+    limiteErrores('sudoku', 'Sudoku'));
 
   const sumas = disponible('sumas') && seccion('Sudoku de sumas', 2, '',
     siNoDe('sumas.marcarErrores', 'Marcar errores en rojo', 'Sudoku de sumas'),
     siNoDe('sumas.cronometro', 'Mostrar cronómetro', 'Sudoku de sumas'),
-    siNoDe('sumas.resaltarIguales', 'Resaltar números iguales', 'Sudoku de sumas'));
+    siNoDe('sumas.resaltarIguales', 'Resaltar números iguales', 'Sudoku de sumas'),
+    limiteErrores('sumas', 'Sudoku de sumas'));
 
   const palabras = disponible('palabras') && seccion('Palabras', 3, '',
     grupo('Modo de juego', opcion('palabras.modo', 'Palabras: modo de juego', [

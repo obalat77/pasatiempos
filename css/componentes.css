@@ -63,6 +63,9 @@
 .barra-centro h1 { font-size: 1.75rem; font-weight: 800; line-height: 1.1; }   /* 28 px */
 .barra-sub { font-size: 1.375rem; line-height: 1.1; }                            /* 22 px; en dos líneas, la barra no pasa de los 56 px de los botones */
 .barra-derecha { justify-self: end; display: flex; align-items: center; gap: 12px; }
+/* v1.9: «Errores: 1 de 3» de los dos sudokus, con límite de errores (encima de los botones) */
+.contador-errores { margin: 0; text-align: center; font-size: 1.375rem; font-weight: 700; color: var(--texto); }
+.contador-errores[hidden] { display: none; }
 .barra-tiempo { font-size: 1.75rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 /* Estadísticas y Ajustes: misma barra, sin color de juego */
 .barra-neutra { --j-fondo: var(--pista); --j-texto: var(--texto); }
