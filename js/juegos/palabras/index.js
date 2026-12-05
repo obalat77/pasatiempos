@@ -1,10 +1,11 @@
 // Palabras — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.2).
-import { h, icono, barraJuego } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, lineaPartes } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { numero } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, mostrarFlotante } from '../../core/final.js';
+import { pesetasPalabras, pagarAyudaEnPartida, cobrarPartida, lineaPesetas, textoPrecio } from '../../core/hucha.js';
 import * as R from './reglas.js';
 import { sonar } from '../../core/sonido.js';
 
@@ -74,6 +75,8 @@ class PartidaPalabras {
       const n = (await ctx.db.obtener('progreso', CLAVE_NIVEL)) || 1;
       if (n > todos.length) { this.mostrarFinDelJuego(todos.length); return; }
       this.p = R.crearPartida(todos[n - 1]);
+      // v2.0 (§4.5): cada nivel da un premio pequeño (no se puede perder); las pistas lo bajan
+      this.p.pesetas = pesetasPalabras(this.p.letras.length, this.modo);
       this.inicio = Date.now();
       await this.guardar();
     }
@@ -111,6 +114,7 @@ class PartidaPalabras {
     this.observador.observe(this.zona);
 
     this.extraEl = h('p', { class: 'palabras-extra', 'aria-live': 'polite' });
+    this.premioEl = h('p', { class: 'contador-errores palabras-premio' });   // v2.0: «Premio: 2 pesetas»
 
     this.enCurso = h('button', { type: 'button', class: 'palabra-en-curso vacia', 'aria-live': 'polite',
       on: { click: () => this.comprobar() } });
@@ -137,14 +141,15 @@ class PartidaPalabras {
     this.mandos = h('div', { class: 'palabras-mandos' },
       h('div', { class: 'botones-rueda' },
         redondo('boton-mezclar', 'mezclar', 'Mezclar', () => this.mezclar()),
-        redondo('boton-pista', 'pista', 'Pista', () => this.pista())),
+        this.pistaBtn = redondo('boton-pista', 'pista', 'Pista', () => this.pista())),
       this.rueda);
 
     this.raiz.replaceChildren(
       cabecera,
-      h('div', { class: 'palabras-izquierda' }, this.zona, this.extraEl),
+      h('div', { class: 'palabras-izquierda' }, this.zona, h('div', { class: 'palabras-pie' }, this.premioEl, this.extraEl)),
       h('div', { class: 'palabras-derecha' }, this.enCurso, this.mandos));
     this.colocarLetras();
+    ponerPrecio(this.pistaBtn, textoPrecio(this.p.pesetas));   // v2.0
   }
 
   colocarLetras() {
@@ -227,6 +232,7 @@ class PartidaPalabras {
     const total = nivel.palabras.length, hechas = p.encontradas.length;
     const cuenta = `${hechas} de ${total} palabras`;
     this.cuenta.textContent = cuenta;
+    lineaPartes(this.premioEl, [lineaPesetas(p.pesetas)]);
     this.extraEl.replaceChildren(...(p.extras.length
       ? ['Palabras extra encontradas: ', h('strong', {}, p.extras.join(', '))]
       : ['Palabras extra encontradas: ninguna todavía']));
@@ -369,6 +375,7 @@ class PartidaPalabras {
     if (this.terminada) return;
     const r = R.darPista(this.p, this.nivel, this.modo);
     if (!r) return;
+    pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas);   // v2.0: baja el premio del nivel
     if (!R.completo(this.p, this.nivel)) sonar('pista');
     this.pintar();
     this.despuesDeJugar();
@@ -416,6 +423,7 @@ class PartidaPalabras {
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
     await this.ctx.db.poner('progreso', p.nivel + 1, CLAVE_NIVEL)
       .catch((e) => console.error('No se pudo guardar el nivel', e));
+    const pesetas = await cobrarPartida(this.ctx.hucha, ID, p.pesetas);
     this.camino = [];
     this.pintar();
     const extras = p.extras.length;
@@ -428,6 +436,7 @@ class PartidaPalabras {
       texto: `Nivel ${numero(p.nivel)} terminado en`,
       segundos,
       destacado,
+      pesetas,
       textoOtra: ultimo ? 'Ver final' : 'Siguiente nivel',
       alOtraPartida: () => this.ctx.jugar(ID, { dificultad: null }),
       alInicio: () => this.ctx.navegar(''),
