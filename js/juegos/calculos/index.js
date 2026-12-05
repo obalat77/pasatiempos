@@ -5,7 +5,7 @@ import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
-import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoSinPesetas, textoPrecio } from '../../core/hucha.js';
+import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -56,9 +56,9 @@ class PartidaCalculos {
       this.p = R.crearPartida(R.generarCalculos(dificultad), { limiteErrores: pes.limite });
       this.p.pesetas = pes;
       this.inicio = Date.now();
-      await pagarEntrada(ctx.hucha, ID, pes);
+      const saldoTras = await pagarEntrada(ctx.hucha, ID, pes);
       await this.guardar();
-      this.aviso = avisoSinPesetas(pes);
+      this.aviso = avisoEntrada(pes, saldoTras);
     }
     if (actual !== this) return;
 
@@ -68,7 +68,7 @@ class PartidaCalculos {
     document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
     if (this.aviso) {
       this.reloj.parar();
-      await avisoFlotante(this.raiz, { titulo: 'Sin apuesta', texto: this.aviso });
+      await avisoFlotante(this.raiz, this.aviso);
       this.reloj.arrancar();
     }
     if (R.resuelto(this.p)) this.terminar();

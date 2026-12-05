@@ -4,7 +4,7 @@ import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
   pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, fraseEleccion, notaDificultad, textoConcepto,
-  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoAbandono,
+  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoAbandono, avisoEntrada,
 } from '../js/core/hucha.js';
 
 test('se escribe con letras y punto de millar', () => {
@@ -174,4 +174,15 @@ test('aviso al dejar una partida a medias', () => {
   assert.equal(avisoAbandono({ estado: { pesetas: { apuesta: true, entrada: 20 } } }), 'Si empiezas otra, pierdes la entrada de esta (20 pesetas).');
   assert.equal(avisoAbandono({ estado: { pesetas: { apuesta: false, premio: 4 } } }), '');
   assert.equal(avisoAbandono(null), '');
+});
+
+test('aviso al empezar: entrada pagada o sin apuesta', () => {
+  assert.deepEqual(avisoEntrada(pesetasDificultad('medio', 3, 100), 80), {
+    titulo: 'Entrada: 20 pesetas',
+    texto: 'Has pagado 20 pesetas por entrar. Si la terminas, cobras 40 pesetas. En la hucha quedan 80 pesetas.',
+  });
+  assert.equal(avisoEntrada(pesetasParejas(100), 80, 'Si dejas el tablero vacío').texto,
+    'Has pagado 20 pesetas por entrar. Si dejas el tablero vacío, cobras 50 pesetas. En la hucha quedan 80 pesetas.');
+  assert.equal(avisoEntrada(pesetasDificultad('dificil', 3, 5), null).titulo, 'Sin apuesta');
+  assert.equal(avisoEntrada(pesetasDificultad('facil', 0, 0), null), null);
 });

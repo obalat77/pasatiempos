@@ -221,10 +221,11 @@ export function textoPrecio(pes, que = 'pista') {
   return precio ? pesetas(precio) : '';
 }
 
-/** Al empezar: paga la entrada si es una apuesta. */
+/** Al empezar: paga la entrada si es una apuesta. Devuelve lo que queda en la hucha (o null). */
 export async function pagarEntrada(hucha, juego, pes) {
-  if (!hucha || !pes?.apuesta) return;
-  await hucha.mover(juego, 'entrada', -pes.entrada).catch((e) => console.error('No se pudo pagar la entrada', e));
+  if (!hucha || !pes?.apuesta) return null;
+  try { return (await hucha.mover(juego, 'entrada', -pes.entrada)).saldo; }
+  catch (e) { console.error('No se pudo pagar la entrada', e); return null; }
 }
 
 /** Al usar una pista (`que` = 'pista') o «Añadir números» ('añadir'). Devuelve lo pagado. */
@@ -271,6 +272,21 @@ export function avisoSinPesetas(pes) {
   return pes?.sinPesetas
     ? `No tienes pesetas para la entrada (${pesetas(pes.entradaQueFalta)}). Esta partida es sin apuesta.`
     : '';
+}
+
+/**
+ * Tarjeta al empezar una partida nueva que mueve la hucha (§4.5): la entrada pagada y lo que se
+ * cobra al ganar, o que esta vez va sin apuesta. `ganar`: cómo se gana en ese juego.
+ * Devuelve { titulo, texto } o null (partidas sin apuesta normales: no hay nada que avisar).
+ */
+export function avisoEntrada(pes, saldoTras, ganar = 'Si la terminas') {
+  if (pes?.sinPesetas) return { titulo: 'Sin apuesta', texto: avisoSinPesetas(pes) };
+  if (!pes?.apuesta) return null;
+  const quedan = saldoTras === null || saldoTras === undefined ? '' : ` En la hucha quedan ${pesetas(saldoTras)}.`;
+  return {
+    titulo: `Entrada: ${pesetas(pes.entrada)}`,
+    texto: `Has pagado ${pesetas(pes.entrada)} por entrar. ${ganar}, cobras ${pesetas(pes.cobro)}.${quedan}`,
+  };
 }
 
 // ---------- Guardado ----------

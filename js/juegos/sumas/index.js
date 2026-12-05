@@ -7,7 +7,7 @@ import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
-import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoSinPesetas, textoPrecio } from '../../core/hucha.js';
+import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import { generarSumas } from './generador.js';
@@ -90,9 +90,9 @@ class PartidaSumas {
       this.p = R.crearPartida({ ...tablero, limiteErrores: pes.limite });
       this.p.pesetas = pes;
       this.inicio = Date.now();
-      await pagarEntrada(ctx.hucha, ID, pes);
+      const saldoTras = await pagarEntrada(ctx.hucha, ID, pes);
       await this.guardar();
-      this.aviso = avisoSinPesetas(pes);
+      this.aviso = avisoEntrada(pes, saldoTras);
     }
     if (actual !== this) return; // se salió mientras se preparaba
 
@@ -103,7 +103,7 @@ class PartidaSumas {
     document.addEventListener('keydown', this.alPulsarTecla);
     if (this.aviso) {
       this.pararReloj();
-      await avisoFlotante(this.raiz, { titulo: 'Sin apuesta', texto: this.aviso });
+      await avisoFlotante(this.raiz, this.aviso);
       this.arrancarReloj();
     }
     // Una partida guardada ya resuelta (p. ej. se cerró la app al terminar): cerrarla al abrir.

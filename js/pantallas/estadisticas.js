@@ -157,7 +157,7 @@ export async function montar(contenedor, { navegar, partidas, hucha, subruta }) 
   const disponibles = juegosDisponibles();
   if (subruta === 'hucha' && hucha) juegoElegido = 'hucha';   // v2.0: desde Inicio
   if (!juegoElegido || !(disponibles.some((j) => j.id === juegoElegido) || (juegoElegido === 'hucha' && hucha))) {
-    juegoElegido = disponibles[0].id;
+    juegoElegido = hucha ? 'hucha' : disponibles[0].id;   // v2.0: la Hucha, la primera
   }
 
   const resultados = await partidas.resultados();
@@ -194,7 +194,7 @@ export async function montar(contenedor, { navegar, partidas, hucha, subruta }) 
   };
 
   const opciones = disponibles.map((j) => ({ valor: j.id, texto: j.nombreCorto, clase: `juego-${j.id}` }));
-  if (hucha) opciones.push({ valor: 'hucha', texto: 'Hucha', clase: 'opcion-hucha' });   // v2.0
+  if (hucha) opciones.unshift({ valor: 'hucha', texto: 'Hucha', clase: 'opcion-hucha' });   // v2.0: la primera
   const selector = opciones.length > 1
     ? segmentado('Juego', opciones, juegoElegido, (id) => { juegoElegido = id; pintar(); })
     : null;

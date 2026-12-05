@@ -5,7 +5,7 @@ import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
-import { pesetasParejas, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoSinPesetas, textoPrecio } from '../../core/hucha.js';
+import { pesetasParejas, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -57,9 +57,9 @@ class PartidaParejas {
       // v2.0 (§4.5): Parejas siempre es una apuesta (si hay pesetas para la entrada)
       this.p.pesetas = pesetasParejas(await ctx.hucha.saldo());
       this.inicio = Date.now();
-      await pagarEntrada(ctx.hucha, ID, this.p.pesetas);
+      const saldoTras = await pagarEntrada(ctx.hucha, ID, this.p.pesetas);
       await this.guardar();
-      this.aviso = avisoSinPesetas(this.p.pesetas);
+      this.aviso = avisoEntrada(this.p.pesetas, saldoTras, 'Si dejas el tablero vacío');
     }
     if (actual !== this) return;
 
@@ -69,7 +69,7 @@ class PartidaParejas {
     document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
     if (this.aviso) {
       this.reloj.parar();
-      await avisoFlotante(this.raiz, { titulo: 'Sin apuesta', texto: this.aviso });
+      await avisoFlotante(this.raiz, this.aviso);
       this.reloj.arrancar();
     }
     // Una partida guardada podría haberse quedado ya sin jugadas: cerrarla al abrir.
