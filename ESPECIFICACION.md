@@ -1,8 +1,8 @@
 # Pasatiempos — Especificación
 
-Versión 1.8 · 1 de diciembre de 2026 (v1.6: rediseño visual «Cada juego, su color»; v1.7 y v1.8: ajustes a petición del usuario)
+Versión 1.9 · 5 de diciembre de 2026 (v1.6: rediseño visual «Cada juego, su color»; v1.7 y v1.8: ajustes a petición del usuario; v1.9: sexto juego, el Sudoku de sumas, §5.7, en preparación)
 
-Aplicación web instalable (PWA) para iPad con cinco juegos de mesa y lógica, pensada para **una persona mayor**. Uso personal: sin anuncios, sin servidores, sin cuentas, sin internet después de instalarla.
+Aplicación web instalable (PWA) para iPad con seis juegos de mesa y lógica (el sexto, el Sudoku de sumas, en preparación: fase 7), pensada para **una persona mayor**. Uso personal: sin anuncios, sin servidores, sin cuentas, sin internet después de instalarla.
 
 Referencia visual: carpeta `diseno/` del repositorio (ver `diseno/README.md`). Si este documento y los diseños no coinciden, **manda este documento**; si este documento no dice nada, mandan los diseños.
 
@@ -59,7 +59,7 @@ GitHub Pages publica toda la raíz de `main`, así que `diseno/` y `tests/` tamb
 Cada juego es un módulo independiente. Añadir o cambiar un juego no debe tocar los demás.
 ```js
 export default {
-  id: 'sudoku',                 // sudoku | palabras | parejas | calculos | rummy
+  id: 'sudoku',                 // sudoku | sumas | palabras | parejas | calculos | rummy
   nombre: 'Sudoku',
   montar(contenedor, ctx),      // ctx: { db, ajustes, partidas, navegar, jugar, nueva }
   desmontar(),
@@ -67,6 +67,8 @@ export default {
 };
 ```
 El nombre corto de cada juego y su subtítulo para Inicio están en `js/juegos/catalogo.js`, y el resumen de «Continuar partida» se guarda con la partida (§2.5). (v1.8: los juegos ya no repiten el subtítulo (`descripcion`) ni dan el resumen (`partidaEnCurso()`): nadie los usaba.)
+
+(v1.9) El Sudoku y el Sudoku de sumas comparten la base del tablero 9×9 (geometría, máscaras de candidatos, resolutor por búsqueda y solución completa al azar), que pasa de `js/juegos/sudoku/` a `js/core/sudoku-base.js`. Es la única pieza común: lo propio de cada juego sigue en su carpeta.
 
 ### 2.5 Datos (IndexedDB)
 Base `pasatiempos`, almacenes:
@@ -129,6 +131,7 @@ Las estadísticas se **calculan** a partir de `resultados` (no se guardan duplic
 | Parejas | `#D9D0FF` / `#2A2550` | `#22154F` / `#D9D0FF` | `#BFB0FF` / `#463C8A` | — |
 | Cálculos | `#BFE4FF` / `#14324A` | `#0A2F4C` / `#BFE4FF` | `#3D7FB0` / `#5FA3D6` | — |
 | Rummy | `#CDEBDD` / `#183A30` | `#0F3A2E` / `#CDEBDD` | — | — |
+| Sudoku de sumas (v1.9, «arena») | `#EADCC6` / `#3A3022` | `#3D2C12` / `#EADCC6` | `#DCC49E` / `#64523A` | `#F3EADC` / `#322A1F` |
 
 Uso por juego:
 - **Sudoku:** botones de la barra en `--j-fondo`; casilla seleccionada `--j-fuerte` (sustituye a `--seleccion`); casillas con el mismo número `--j-suave` (sustituye a `--mismo-numero`); fila, columna y bloque en `--resaltado`. Si la casilla seleccionada tiene un número equivocado, va en `--superficie` con un anillo `--j-texto` (el rojo sobre `--j-fuerte` no llega a 3:1 en oscuro); las notas de la casilla seleccionada van en `--texto`.
@@ -137,7 +140,7 @@ Uso por juego:
 - **Cálculos:** botones de la barra en `--j-fondo`; huecos con borde discontinuo de 3 px `--j-fuerte`; hueco seleccionado con fondo `--j-fondo` y borde continuo `--j-texto`.
 - **Rummy:** botones de la barra y la tarjeta del jugador al que le toca en `--j-fondo` con `--j-texto`; «Terminar turno» en `--j-texto` con texto `--j-fondo` (v1.8; antes en el verde del tapete, que ya es el fondo de toda la pantalla). Sobre el tapete van en blanco `#FFFFFF` el cronómetro y los nombres y fichas de los jugadores (v1.8). Avisos sobre el tapete (v1.7) en `--superficie` con contorno `--j-texto`; los de error («Hay una combinación no válida…»), con texto y contorno `--error` (sobre `--j-fondo` no llegan a 4,5:1). Tapete, atril y fichas no cambian.
 
-Contrastes comprobados: `--j-texto` sobre `--j-fondo` ≥ 7:1 en los dos temas; `--acento-texto` sobre `--j-fuerte` del Sudoku ≥ 3:1 (números de 44 px en negrita).
+Contrastes comprobados: `--j-texto` sobre `--j-fondo` ≥ 7:1 en los dos temas; `--acento-texto` sobre `--j-fuerte` del Sudoku ≥ 3:1 (números de 44 px en negrita). Sudoku de sumas (v1.9): `--j-texto` sobre `--j-fondo` 9,9:1 y 9,6:1; `--acento-texto` sobre `--j-fuerte` 3,6:1 y 4,7:1; `--texto` sobre `--j-fuerte` 10,1:1 y 6,8:1. Se usa como el Sudoku (barra, casilla seleccionada, mismo número).
 
 Rummy (iguales en ambos temas): tapete `#2F6F5E` con borde interior `#275D4F`; ficha `#FBF6E9`, borde `#D9CDB8`, sombra `#CBBEA6`; dorso `#E9DFCB`; atril madera `#A86B3C`, balda `#8A5428`, sombra `#7A4A26`. Colores de ficha: rojo `#C62828` ●, azul `#1565C0` ▲, negro `#222222` ■, verde `#2E7D32` ◆ (v1.7; antes naranja `#AD5700`, que se confundía con el rojo). Comodín: carita dibujada en rojo. Zona «Nueva combinación»: borde discontinuo `#CFE5DD` y texto `#FFFFFF` sobre el tapete. Jugadas de los rivales (v1.7): marco `#FFE066` (solo durante su jugada) y cara de ficha resaltada `#FFF4C2`. Caritas de los jugadores (v1.8, `js/juegos/rummy/caritas.js`): piel `#F1C7A1`, rasgos `#3A2A20`; Tú, fondo `#FBE3A6` y pelo ondulado `#B07A4A`; Lola, fondo `#F7D6D0` y melena `#7A4A2A`; Paco, fondo `#D3E3F1`, pelo `#9C9C9C` y bigote `#6B6B6B`; Carmen, fondo `#E4DCF2`, pelo `#D8D8D8` (contorno `#A8A8A8`) y gafas. En la tarjeta de quien juega (fondo `--j-fondo`, claro en el tema claro), la carita lleva un aro de 2 px en `--j-texto` para que su fondo pastel no se confunda con el de la tarjeta.
 
@@ -172,6 +175,7 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Para no repetir 
 - **Sudoku:** poner número, clic (las notas, sin sonido); número equivocado con «Marcar errores en rojo» activado, «toc» (desactivado, clic: no se delata el error); completar fila, columna o bloque, dos notas subiendo; pista; resolverlo, ganar (y no el sonido de la última jugada).
 - **Palabras:** una nota por letra al ir formando la palabra, cada una más aguda (escala pentatónica); palabra del nivel, campanita; extra, campanita más suave; repetida o no válida, «toc» (con menos de 3 letras, nada: suele ser sin querer); Mezclar, soplido; pista; nivel completado, ganar.
 - **Parejas:** quitar una pareja, «pop» doble; si se va una fila entera, barrido; «Añadir números», cascada de clics; pareja que no vale, «toc»; pista; tablero vacío, ganar; sin jugadas, perder (con la jugada que termina la partida, sea ganando o perdiendo, suena solo el final).
+- **Sudoku de sumas** (v1.9): los mismos que el Sudoku; completar un grupo con la suma correcta, también las dos notas subiendo.
 - **Cálculos:** colocar, clic; número equivocado con «Marcar errores en rojo», «toc»; una cuenta completa y correcta, dos notas subiendo; pista; resolverlo, ganar.
 
 ---
@@ -181,7 +185,7 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Para no repetir 
 ### 4.1 Inicio
 - Cabecera: título «Pasatiempos» (50 px, 800) y fecha de hoy debajo. (v1.6: sin el icono «P».)
 - Tarjeta **«Continuar partida»** (solo si hay una en curso; la más reciente): arriba «Continuar partida»; título con el juego y su dificultad o nivel («Sudoku · Fácil», «Palabras · Nivel 12», «Rummy · Intermedio»), detalle (p. ej. «37 de 81 casillas · 04:12», con el tiempo solo si se muestra el cronómetro, o «Te quedan 16 fichas») y botón «Reanudar» (píldora `--superficie`). Fondo: el tapete del Rummy si es una partida de Rummy, con las primeras fichas del atril; en los demás juegos, `--j-fondo` de ese juego con su barra de progreso.
-- **Juegos**, en este orden: Sudoku, Palabras, Parejas de números, Cálculos cruzados, Rummy, como **baldosas de juego** (§3.3) en una **lista de cinco filas iguales** (v1.8, a petición del usuario: antes dos columnas y el Rummy, más bajo, a lo ancho, y las baldosas no medían lo mismo): en cada fila, el dibujo del juego (en un hueco del mismo ancho para todos), el nombre y el subtítulo, y «Jugar» a la derecha. Las cinco filas reparten el alto disponible. Se descartó 3 + 2 (tres arriba, dos abajo): con tres columnas, «Parejas de números» no cabe con texto Grande.
+- **Juegos**, en este orden: Sudoku, Sudoku de sumas (v1.9), Palabras, Parejas de números, Cálculos cruzados, Rummy, como **baldosas de juego** (§3.3) en una **lista de cinco filas iguales** (v1.8, a petición del usuario: antes dos columnas y el Rummy, más bajo, a lo ancho, y las baldosas no medían lo mismo): en cada fila, el dibujo del juego (en un hueco del mismo ancho para todos), el nombre y el subtítulo, y «Jugar» a la derecha. Las filas reparten el alto disponible. (v1.9) Con el Sudoku de sumas son seis: hay que comprobar que caben sin desplazarse en horizontal con texto Grande; si no, se reduce el alto del dibujo y del subtítulo antes que el de la píldora «Jugar». Se descartó 3 + 2 (tres arriba, dos abajo): con tres columnas, «Parejas de números» no cabe con texto Grande.
 - Botones grandes **Estadísticas** y **Ajustes** (botones secundarios), abajo.
 - Horizontal: columna izquierda de 420 px con cabecera, «Continuar» y Estadísticas/Ajustes; a la derecha las baldosas, con la misma disposición.
 - Al elegir un juego con dificultades, preguntar la dificultad con botones grandes (Fácil / Medio / Difícil / Experto), recordando la última elegida (se resalta).
@@ -190,7 +194,7 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Para no repetir 
 
 ### 4.2 Estadísticas
 - Estilo (v1.6): pantalla sobria, con `--acento` y sin colores de juego salvo una muestra pequeña del color de cada juego junto a su nombre en el selector.
-- Selector de juego: **Sudoku · Palabras · Parejas · Cálculos · Rummy** (también en vertical). Solo aparecen los juegos ya disponibles; con uno solo no hay selector y el título es «Estadísticas · Sudoku».
+- Selector de juego: **Sudoku · Sumas · Palabras · Parejas · Cálculos · Rummy** (también en vertical; v1.9: «Sumas» es el nombre corto del Sudoku de sumas; comprobar que los seis caben en vertical con texto Grande). Solo aparecen los juegos ya disponibles; con uno solo no hay selector y el título es «Estadísticas · Sudoku».
 - Cuatro cifras: Partidas jugadas, Partidas terminadas (o ganadas), Racha actual (días seguidos con alguna partida terminada), Tiempo total. Las cuatro cajas miden lo mismo en todos los juegos y sus números tienen el mismo tamaño (v1.6).
 - **Mejor tiempo** por dificultad («Sin partidas» si no hay).
 - **Últimas partidas** (5 como máximo): fecha relativa («Hoy», «Ayer», «7 nov»), dificultad, duración, resultado.
@@ -199,13 +203,14 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Para no repetir 
 ### 4.3 Ajustes
 Estilo (v1.6): pantalla sobria, con `--acento`, sin colores de juego.
 
-Disposición (v1.8, a petición del usuario): en horizontal, arriba y a todo el ancho los ajustes generales (Tema, Tamaño del texto y Sonido, uno al lado del otro, cada uno con su título y debajo su selector; anchos 3 : 2 : 2 según el número de botones, para que los siete midan lo mismo; con texto Grande, 5 : 3 : 2, para que quepan «Automático» y «Grande»); debajo, los de los juegos en dos columnas: Sudoku, Palabras y Cálculos a la izquierda y Rummy a la derecha (antes los generales ocupaban solos la columna izquierda); en estas columnas, un botón cuyo texto no cabe en su parte («Sin límite» y «Muy despacio» con texto Grande) se lleva lo que necesita y los demás se reparten el resto a partes iguales (v1.8; antes se partía en dos líneas). En vertical, una sola columna en el mismo orden (dos columnas no caben: los selectores del Rummy necesitan todo el ancho). Cada tarjeta empieza con una **cabecera** con su título (28 px, 800), todas iguales: fondo `--acento-suave` y texto `--texto` (v1.8, a petición del usuario; se probó con el color de cada juego y era demasiado color, sin ayudar a reconocerlos). Títulos: «Generales», «Sudoku», «Palabras», «Cálculos cruzados», «Rummy»; dentro, cada ajuste con su nombre corto (22 px, 700): «Nivel de los rivales», «Tiempo por turno», «Velocidad de los rivales», «Mostrar cronómetro», «Modo de juego» (antes «Rummy: nivel de los rivales»…; para el lector de pantalla los selectores siguen llevando el nombre del juego delante).
+Disposición (v1.8, a petición del usuario): en horizontal, arriba y a todo el ancho los ajustes generales (Tema, Tamaño del texto y Sonido, uno al lado del otro, cada uno con su título y debajo su selector; anchos 3 : 2 : 2 según el número de botones, para que los siete midan lo mismo; con texto Grande, 5 : 3 : 2, para que quepan «Automático» y «Grande»); debajo, los de los juegos en dos columnas: Sudoku, Sudoku de sumas (v1.9), Palabras y Cálculos a la izquierda y Rummy a la derecha (antes los generales ocupaban solos la columna izquierda); en estas columnas, un botón cuyo texto no cabe en su parte («Sin límite» y «Muy despacio» con texto Grande) se lleva lo que necesita y los demás se reparten el resto a partes iguales (v1.8; antes se partía en dos líneas). En vertical, una sola columna en el mismo orden (dos columnas no caben: los selectores del Rummy necesitan todo el ancho). Cada tarjeta empieza con una **cabecera** con su título (28 px, 800), todas iguales: fondo `--acento-suave` y texto `--texto` (v1.8, a petición del usuario; se probó con el color de cada juego y era demasiado color, sin ayudar a reconocerlos). Títulos: «Generales», «Sudoku», «Sudoku de sumas», «Palabras», «Cálculos cruzados», «Rummy»; dentro, cada ajuste con su nombre corto (22 px, 700): «Nivel de los rivales», «Tiempo por turno», «Velocidad de los rivales», «Mostrar cronómetro», «Modo de juego» (antes «Rummy: nivel de los rivales»…; para el lector de pantalla los selectores siguen llevando el nombre del juego delante).
 
 Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen cuando ese juego está disponible:
 - **Tema:** Claro / Oscuro / Automático.
 - **Tamaño del texto:** Normal / Grande.
 - **Sonido** (v1.8, §3.5): sí por defecto.
 - **Sudoku:** Marcar errores en rojo (sí), Mostrar cronómetro (sí), Resaltar números iguales (no).
+- **Sudoku de sumas** (v1.9): los mismos tres que el Sudoku, con sus propios valores: Marcar errores en rojo (sí), Mostrar cronómetro (sí), Resaltar números iguales (no). Sin «Ayuda de sumas» (decisión del usuario, v1.9).
 - **Palabras: modo de juego:** Crucigrama / Lista (más difícil).
 - **Cálculos cruzados:** Marcar errores en rojo (sí).
 - **Rummy: nivel de los rivales:** Principiante / Intermedio / Experto (común a los tres; se aplica desde la próxima partida; v1.8: sin nota debajo, a petición del usuario).
@@ -218,7 +223,7 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - Pausa automática del cronómetro cuando la app pasa a segundo plano.
 - Al terminar: pantalla de enhorabuena sencilla (sin animaciones bruscas) con tiempo, dato destacado y botones «Otra partida» e «Inicio» (en el Rummy, en vez del tiempo, quién ha ganado y la tabla de puntos; en Parejas sin jugadas, cuántos números quedaban y cuántas parejas has quitado). (v1.8) Es una tarjeta que **flota en el centro, sobre el juego**, con el velo de las ventanas (`--velo`) detrás; el tablero y los controles se quedan como estaban (antes la tarjeta ocupaba el sitio de los controles y todo cambiaba de tamaño). Lo mismo la tarjeta «En pausa» del Sudoku. El foco va a su primer botón.
 - «Inicio» durante una partida guarda y sale sin preguntar.
-- **Deshacer** ilimitado dentro de la partida en Sudoku, Parejas y Cálculos (Palabras no lo tiene; en el Rummy, «Deshacer jugada» devuelve la mesa y el atril al principio del turno).
+- **Deshacer** ilimitado dentro de la partida en Sudoku, Sudoku de sumas, Parejas y Cálculos (Palabras no lo tiene; en el Rummy, «Deshacer jugada» devuelve la mesa y el atril al principio del turno).
 
 ---
 
@@ -351,7 +356,7 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 
 
 ### 5.6 Ayuda de cada juego (v1.7)
-**Botón:** en la barra de cada juego, a la derecha del todo y siempre en el mismo sitio: un círculo de 56 px con un «?» grande, sin texto (excepción pedida por el usuario a «botones con texto»; para el lector de pantalla se llama «Ayuda»). Medido en los cinco juegos, en las dos orientaciones y con texto Grande: cabe a la derecha en todos. En el Rummy, «Deshacer jugada» va también solo con su icono (v1.8). Los textos están en `js/juegos/<juego>/ayuda.js`.
+**Botón:** en la barra de cada juego, a la derecha del todo y siempre en el mismo sitio: un círculo de 56 px con un «?» grande, sin texto (excepción pedida por el usuario a «botones con texto»; para el lector de pantalla se llama «Ayuda»). Medido en los cinco primeros juegos (falta el Sudoku de sumas), en las dos orientaciones y con texto Grande: cabe a la derecha en todos. En el Rummy, «Deshacer jugada» va también solo con su icono (v1.8). Los textos están en `js/juegos/<juego>/ayuda.js`.
 **Ventana:** la misma de elegir partida (§3), pero un 50 % más ancha (900 px como máximo): barra con el color del juego, título «Cómo se juega al Sudoku» (al Rummy; a Palabras, a Parejas de números, a Cálculos cruzados) y la «✕» de cerrar; se cierra también al tocar fuera o con Escape. El texto se desplaza hacia abajo. Mientras está abierta, la partida queda en pausa (cronómetro y tiempo por turno parados; en el Rummy, los rivales terminan el paso que estaban enseñando y esperan a que se cierre —v1.8; antes seguían jugando detrás de la ventana—). No se abre sola.
 **Textos** (frases cortas; mismos apartados en todos los juegos):
 
@@ -360,6 +365,12 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 - *Cómo se juega.* 1) Toca una casilla vacía. 2) Toca un número de abajo. 3) Si te equivocas, toca «Borrar» o «Deshacer».
 - *Los botones.* «Notas»: si está en «sí», los números se apuntan pequeños, como recordatorio. «Pista»: pone el número correcto en la casilla elegida. «Pausa»: para el reloj.
 - *Consejo.* Empieza por las filas, columnas o cuadrados a los que les faltan pocos números.
+
+**Sudoku de sumas** (v1.9; a revisar con el boceto)
+- *Objetivo.* Rellenar todas las casillas con números del 1 al 9 sin que se repita ninguno en la misma fila, en la misma columna ni en el mismo cuadrado de 3 × 3. Además, los números de cada grupo (las casillas rodeadas con una línea de puntos) tienen que sumar el número pequeño de su esquina, y dentro de un grupo no se repite ningún número.
+- *Cómo se juega.* 1) Toca una casilla vacía. 2) Toca un número de abajo. 3) Si te equivocas, toca «Borrar» o «Deshacer».
+- *Los botones.* «Notas»: si está en «sí», los números se apuntan pequeños, como recordatorio. «Pista»: pone el número correcto en la casilla elegida. «Pausa»: para el reloj.
+- *Consejo.* Empieza por los grupos de dos casillas con sumas muy pequeñas o muy grandes: un 3 solo puede ser 1 y 2, y un 17, 8 y 9. Y recuerda que cada fila, cada columna y cada cuadrado suman 45.
 
 **Palabras**
 - *Objetivo.* Formar todas las palabras del nivel con las letras del círculo.
@@ -387,6 +398,42 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 - *Los botones.* Los dos «Ordenar»: el de los tres sietes junta los números iguales y el del 7 8 9, las escaleras; separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas. «Deshacer jugada»: devuelve todo a como estaba al empezar tu turno; tócalo también si has puesto fichas y prefieres robar.
 - *Consejo.* Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.
 
+### 5.7 Sudoku de sumas (v1.9, en preparación: fase 7)
+Juego aparte, no un modo del Sudoku (decisión del usuario). Es un Sudoku «killer»: las reglas del Sudoku y, además, las casillas están repartidas en **grupos** (en los textos técnicos, «jaulas»), cada uno con la **suma** de sus números en la esquina; dentro de un grupo no se repite ningún número. Lleva **cifras de partida** que dependen de la dificultad, como el Sudoku.
+
+**Barra:** título «Sudoku de sumas»; si no cabe en una línea (vertical con texto Grande), se reduce hasta que quepa, sin bajar de 22 px, para que la barra no crezca.
+
+**Pantalla e interacción:** las del Sudoku (§5.1): tablero 9×9 de casillas de 76 px, teclado 1–9, Deshacer, Borrar, Notas, Pista, Pausa, cronómetro, resaltados, errores en rojo, números completos atenuados y las mismas reglas para la Pista y para borrar notas. Lo propio:
+- Cada grupo se rodea con una **línea discontinua** de 2,5 px en `--texto-2`, a 6 px por dentro del borde de sus casillas (decisión del usuario: solo línea, sin fondos de colores; con colores, el resaltado de fila, columna y bloque los tapaba). Su suma va en la esquina superior izquierda de su primera casilla (la de más arriba y, si hay varias, la de más a la izquierda), en `--texto`, 18 px y 800, sobre el fondo de la casilla para que la línea no la cruce. Como las notas del Sudoku, en px: no cambia con texto Grande.
+- El grupo de la casilla seleccionada **no** se resalta aparte (decisión del usuario): solo fila, columna y bloque, como en el Sudoku. Sin «Ayuda de sumas» con las combinaciones posibles (decisión del usuario).
+- **Notas y suma no se pueden tapar:** las notas dejan 7 px al borde (para no pisar la línea); en la casilla que lleva la suma, la rejilla de notas empieza debajo de la suma. Caben las nueve, justas.
+- Para el lector de pantalla, cada casilla dice también su grupo: «Fila 3, columna 5, vacía; grupo de 3 casillas que suman 15».
+
+**Generación en el dispositivo**, en un **Web Worker** (mientras tanto, «Preparando el tablero…»; el iPad no se queda parado). Basado en el generador de KSudoku (KDE) y en el del Sudoku de la app:
+1. Solución completa al azar.
+2. **Grupos:** se hacen crecer desde una casilla, primero desde las que se han quedado encerradas (sin salida o en un callejón), luego al azar; cada uno con un tamaño al azar entre 2 y el máximo de su dificultad, añadiendo casillas vecinas (arriba, abajo, a los lados) sin repetir número. Si queda alguna casilla sola, se une a un grupo vecino que no tenga su número (aunque así pase del máximo en 1); si no se puede, se queda como grupo de 1.
+3. **Cifras de partida:** se empieza con el tablero lleno y se quitan números en orden aleatorio; cada hueco se mantiene solo si el tablero se sigue pudiendo resolver **por deducción** con las técnicas permitidas en esa dificultad. Eso garantiza también que la solución es única, y además se comprueba en las pruebas con un resolutor por búsqueda que conoce los grupos.
+4. Se comprueba que necesita la técnica mínima de su dificultad; si no, otra solución. Con un tiempo máximo y, si se acaba, el mejor tablero encontrado (como el Sudoku).
+
+**Técnicas del resolutor «humano»** (por niveles, como en el Sudoku):
+1. Casilla con un solo candidato, número que solo cabe en un sitio, y **combinaciones de cada grupo** (con su suma y su tamaño, qué números pueden ir en cada casilla: un 3 en dos casillas solo puede ser 1 y 2).
+2. Intersecciones de bloque y línea, y **número obligado de un grupo**: si todas las combinaciones de un grupo llevan un número y el grupo está entero en una fila, columna o bloque, ese número no puede ir en el resto.
+3. **Regla del 45** en una fila, columna o bloque: lo que falta para 45 después de restar los grupos que caben enteros dentro es la suma de las casillas que quedan (hasta 4 casillas); y lo que sobresale, al revés.
+4. Regla del 45 con 2 o 3 filas o columnas seguidas (90 y 135), y parejas desnudas.
+
+**Dificultades** (medidas con el prototipo, 30 tableros por nivel, en un PC; en el iPad se medirán otra vez):
+
+| Dificultad | Cifras de partida | Tamaño de los grupos | Técnicas | Tiempo de preparación (mediana / máximo) |
+|---|---|---|---|---|
+| Fácil | 30 | 2 a 3 | nivel 1 | 1 ms / 17 ms |
+| Medio | 15 | 2 a 4 | hasta nivel 2 | 4 ms / 6 ms |
+| Difícil | 8 como máximo | 2 a 5 | necesita el 3 | 76 ms / 0,4 s |
+| Experto | 4 como máximo | 2 a 6 | necesita el 3 o el 4 | 0,4 s / 2,2 s |
+
+Notas de la medición: con estas cifras el Medio nunca necesita el nivel 2 (con 20 cifras de partida, ni probando 10.000 tableros), así que, como el Sudoku, se distingue del Fácil por las cifras y el tamaño de los grupos. El Experto **sin ninguna cifra de partida** (el «killer» clásico) se probó y se descartó: tardaba 18 s de mediana y hasta 73 s en el PC; con 2 cifras como máximo y grupos de 2 a 5, 0,1 s / 0,6 s (se prefirió 4 cifras con grupos de hasta 6: más cercano al «killer» de grupos grandes). Tras unir las casillas solas, apenas quedan grupos de 1 (2 en 120 tableros, solo en Experto). Los 60 tableros comprobados con el resolutor por búsqueda tenían solución única.
+
+**Datos:** partida en curso y resultados con `juego: 'sumas'`, como el Sudoku (pistas usadas y errores en `detalles`). Estadísticas: las del Sudoku (mejor tiempo por dificultad).
+
 ---
 
 ## 6. Fases de trabajo
@@ -401,11 +448,12 @@ Cada fase termina con la app publicada en GitHub Pages y probada en el iPad.
 | 4 | **Cálculos cruzados** | El generador produce tableros con solución única en las 4 dificultades (pruebas); partida jugable. |
 | 5 | **Rummy** | Reglas cubiertas por pruebas; partidas completas contra 3 rivales en los 3 niveles; el iPad no se bloquea mientras piensan. |
 | 6 | **Rediseño visual** «Cada juego, su color» (v1.6, §3) | Letra nueva en `/fonts/`; tokens nuevos en `css/base.css`; Inicio, los cinco juegos (Palabras en sus dos modos), Estadísticas, Ajustes y las ventanas (elegir dificultad, pausa, enhorabuena) con el estilo nuevo, en vertical y horizontal, tema claro y oscuro, texto normal y grande; sin cambios en reglas ni datos guardados. |
+| 7 | **Sudoku de sumas** (v1.9, §5.7) | El generador produce tableros con solución única en las 4 dificultades, comprobada en las pruebas con un resolutor por búsqueda que conoce los grupos; cada dificultad necesita su técnica; el tiempo de preparación medido en el iPad; partida jugable en vertical y horizontal, temas claro y oscuro, texto normal y Grande; Inicio, Estadísticas y Ajustes con el sexto juego; el Sudoku sigue funcionando igual tras mover su base común. |
 
 ---
 
 ## 7. Pruebas
-- Lógica separada de la vista para poder probarla con `node --test`: generadores y resolutores (Sudoku, Cálculos), validación de niveles (Palabras), reglas de conexión (Parejas), validación de combinaciones, primera bajada y búsqueda (Rummy).
+- Lógica separada de la vista para poder probarla con `node --test`: generadores y resolutores (Sudoku, Sudoku de sumas, Cálculos; en el de sumas, la unicidad se comprueba con un resolutor por búsqueda distinto del que genera), validación de niveles (Palabras), reglas de conexión (Parejas), validación de combinaciones, primera bajada y búsqueda (Rummy).
 - Revisión visual en Safari con tamaños 820×1180 y 1180×820, ambos temas y ambos tamaños de texto, comparando con `diseno/`.
 
 ---
@@ -417,3 +465,12 @@ Para confirmar con el usuario cuando llegue cada fase:
 3. ~~Rummy: ¿jugar a una sola partida o a varias rondas con puntuación acumulada?~~ **Decidido:** una sola partida (por ahora).
 4. ~~¿Sonidos opcionales (desactivados por defecto)?~~ **Decidido:** sin sonidos. (v1.8: cambiado a petición del usuario: sonidos activados por defecto y que se pueden quitar, §3.5.)
 5. Rediseño (fase 6), pantallas sin maqueta resueltas aplicando §3 (pendientes de visto bueno): Palabras en modo crucigrama igual que el modo lista; la ventana de elegir partida lleva el título en una barra con el color del juego; las tarjetas de pausa y enhorabuena, una franja superior con el color del juego; Estadísticas y Ajustes, sobrias, con una muestra del color de cada juego en el selector de Estadísticas.
+6. Sudoku de sumas (fase 7, v1.9), pendiente de decidir con el boceto:
+   - ~~Cómo se marcan los grupos~~ **Decidido:** línea discontinua.
+   - ~~Ayuda de sumas~~ **Decidido:** no.
+   - ~~Color del juego~~ **Decidido:** «arena» (§3.2). Falta su dibujo para Inicio.
+   - ~~Resaltar el grupo de la casilla seleccionada~~ **Decidido:** no.
+   - ~~Experto: 4 o 2 cifras de partida~~ **Decidido:** 4 cifras como máximo y grupos de 2 a 6.
+   - ~~Título en la barra~~ **Decidido:** «Sudoku de sumas» completo. Si no cabe en una línea (en vertical con texto Grande), el título se hace más pequeño hasta que quepa (como mínimo 22 px); el subtítulo pasa debajo como en los demás juegos y la barra no crece.
+   - **Notas en la casilla con la suma:** caben las nueve, pero justas (la tercera fila roza la línea del grupo).
+   Boceto: `diseno/sumas-boceto.html` (con el servidor local), con todas estas opciones, en las dos orientaciones, los dos temas y los dos tamaños de texto. Visto en el boceto: con «Colores» solo, el gris de la fila, columna y bloque de la casilla elegida tapa los colores de los grupos y en esa cruz no se distinguen.

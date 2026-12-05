@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boceto · Sudoku de sumas</title>
+<!-- Boceto de la fase 7 (ESPECIFICACION.md §5.7 y §8.6). No es código de la app: sirve para elegir
+     cómo se marcan los grupos, el color del juego, la ayuda de sumas y dónde van las notas.
+     Se abre con el servidor local: http://localhost:8000/diseno/sumas-boceto.html
+     Con «?pantalla&…» dibuja solo la pantalla del iPad (la usa el marco de abajo). -->
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/componentes.css">
+<link rel="stylesheet" href="../js/juegos/sudoku/sudoku.css">
+<style>
+  /* ---------- Colores candidatos (solo para el boceto) ---------- */
+  .color-rosa  { --j-fondo: #FFD3E2; --j-texto: #4D1027; --j-fuerte: #FFB3CD; --j-suave: #FFE6EF; }
+  .color-lima  { --j-fondo: #E2F0B4; --j-texto: #2C3A05; --j-fuerte: #CFE58A; --j-suave: #EEF6D3; }
+  .color-arena { --j-fondo: #EADCC6; --j-texto: #3D2C12; --j-fuerte: #DCC49E; --j-suave: #F3EADC; }
+  [data-tema="oscuro"] .color-rosa  { --j-fondo: #45202F; --j-texto: #FFD3E2; --j-fuerte: #6E2E47; --j-suave: #3A1F2A; }
+  [data-tema="oscuro"] .color-lima  { --j-fondo: #2E3A14; --j-texto: #E2F0B4; --j-fuerte: #4F6420; --j-suave: #283117; }
+  [data-tema="oscuro"] .color-arena { --j-fondo: #3A3022; --j-texto: #EADCC6; --j-fuerte: #64523A; --j-suave: #322A1F; }
+
+  /* Fondos suaves de los grupos (opción «Colores»): cuatro tonos, vecinos siempre distintos */
+  .sumas { --g0: var(--superficie); --g1: #EEF1FA; --g2: #EAF4EC; --g3: #FAF0E4; }
+  [data-tema="oscuro"] .sumas { --g1: #1E2638; --g2: #1A2D28; --g3: #2E2719; }
+
+  /* ---------- Casillas con grupos ---------- */
+  .sumas .casilla { position: relative; }
+  .sumas.con-colores .casilla[data-g="1"]:not(.relacionada):not(.seleccionada) { background: var(--g1); }
+  .sumas.con-colores .casilla[data-g="2"]:not(.relacionada):not(.seleccionada) { background: var(--g2); }
+  .sumas.con-colores .casilla[data-g="3"]:not(.relacionada):not(.seleccionada) { background: var(--g3); }
+
+  .jaula, .esquina { position: absolute; pointer-events: none; border: 0 dashed var(--texto-2); }
+  .sumas:not(.con-linea) .jaula, .sumas:not(.con-linea) .esquina { display: none; }
+  .jaula.t { border-top-width: 2.5px; } .jaula.r { border-right-width: 2.5px; }
+  .jaula.b { border-bottom-width: 2.5px; } .jaula.l { border-left-width: 2.5px; }
+  .esquina { width: 6px; height: 6px; }
+  .esquina.tl { top: 0; left: 0; border-right-width: 2.5px; border-bottom-width: 2.5px; }
+  .esquina.tr { top: 0; right: 0; border-left-width: 2.5px; border-bottom-width: 2.5px; }
+  .esquina.bl { bottom: 0; left: 0; border-right-width: 2.5px; border-top-width: 2.5px; }
+  .esquina.br { bottom: 0; right: 0; border-left-width: 2.5px; border-top-width: 2.5px; }
+  /* Grupo de la casilla seleccionada: línea continua en el color del juego */
+  .sumas.resaltar-grupo .en-grupo .jaula,
+  .sumas.resaltar-grupo .en-grupo .esquina { border-style: solid; border-color: var(--j-texto); }
+  .sumas.resaltar-grupo:not(.con-linea) .en-grupo .jaula { display: block; }
+
+  .suma {
+    position: absolute; top: 2px; left: 3px; z-index: 1;
+    padding: 0 2px; border-radius: 4px;
+    background: inherit;
+    font-size: max(18px, calc(var(--casilla) * 0.24));
+    font-weight: 800; line-height: 1.05; color: var(--texto);
+  }
+  /* Notas: en la casilla con la suma, la rejilla baja para no taparla */
+  .sumas .notas { padding: 7px; }   /* la línea del grupo va a 6 px del borde: que no pise las notas */
+  .sumas .casilla.con-suma .notas { padding: calc(max(18px, var(--casilla) * 0.24) + 1px) 7px 4px; }
+  .sumas .casilla.con-suma .notas > span { font-size: 18px; }
+
+  /* ---------- Ayuda de sumas ---------- */
+  .ayuda-sumas {
+    background: var(--superficie); border: 2px solid var(--borde); border-radius: 20px;
+    padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+    font-size: 1.1875rem;
+  }
+  .ayuda-sumas strong { font-weight: 700; }
+  .ayuda-sumas .combi { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ayuda-sumas .combi.no { color: var(--texto-2); text-decoration: line-through; font-weight: 400; }
+
+  /* ---------- Página de control (fuera del marco) ---------- */
+  body.control { padding: 24px; display: grid; grid-template-columns: 360px 1fr; gap: 24px; align-items: start; }
+  .control h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 8px; }
+  .control p.nota { color: var(--texto-2); font-size: 1.0625rem; margin-bottom: 16px; }
+  .control fieldset { border: 0; margin: 0 0 14px; padding: 0; }
+  .control legend { font-weight: 700; margin-bottom: 6px; }
+  .control .opciones { display: flex; flex-wrap: wrap; gap: 6px; }
+  .control .opciones button {
+    min-height: 48px; padding: 0 14px; border-radius: 14px; border: 2px solid var(--borde);
+    background: var(--superficie); color: var(--texto); font: inherit; font-weight: 700;
+  }
+  .control .opciones button[aria-pressed="true"] { background: var(--acento); color: var(--sobre-acento); border-color: var(--acento); }
+  .marco { transform-origin: top left; border: 0; border-radius: 24px; box-shadow: 0 0 0 2px var(--borde); background: var(--fondo); }
+</style>
+</head>
+<body>
+<script type="module">
+import { h, icono, barraJuego } from '../js/core/ui.js';
+
+// Tablero de ejemplo sacado del prototipo del generador (dificultad Medio: 15 cifras, grupos de 2 a 4)
+const T = {"dados":[0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,0,0,7,0,0,0,0,0,8,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,3,0,0,0,7,0,8,2,5,0,0,3,0]};
+Object.assign(T, JSON.parse(document.getElementById('datos')?.textContent || '{}'));
+
+const q = new URLSearchParams(location.search);
+const opc = (k, d) => q.get(k) || d;
+
+if (q.has('pantalla')) pantalla(); else control();
+
+// ---------------------------------------------------------------- pantalla del iPad
+function pantalla() {
+  document.documentElement.dataset.tema = opc('tema', 'claro');
+  document.documentElement.dataset.texto = opc('texto', 'normal');
+  const marcado = opc('marcado', 'linea');
+  const raiz = h('div', { class: [
+    'sudoku sumas', `color-${opc('color', 'rosa')}`,
+    marcado !== 'colores' && 'con-linea', marcado !== 'linea' && 'con-colores',
+    opc('grupo', 'si') === 'si' && 'resaltar-grupo',
+  ].filter(Boolean).join(' ') });
+  document.body.append(raiz);
+
+  const { sol, jaula, sumas } = T;
+  const dados = T.dados;
+  // Lo que «ha jugado» la persona en el ejemplo
+  const puestos = { 30: sol[30], 31: sol[31], 49: sol[49], 22: sol[22] === 9 ? 1 : 9 };   // 22: equivocado
+  const sel = 40;
+  const notas = { 39: [1,2,3,4,5,6,7,8,9], 41: [3, 4, 6], 38: [1, 6, 9], 48: [3, 4] };
+  // la casilla 39 lleva todas las notas; si no tiene la suma, se usa la primera casilla de su grupo
+  const primera = sumas.map((_, k) => jaula.indexOf(k));
+  const conSuma = new Set(primera);
+  const casillaNotasLlenas = [...conSuma].find((i) => !dados[i] && !puestos[i] && i > 27 && i < 45) ?? 39;
+  delete notas[39]; notas[casillaNotasLlenas] = [1,2,3,4,5,6,7,8,9];
+
+  // Colores de los grupos: cuatro tonos, vecinos distintos (reparto voraz)
+  const ady = (i) => [i - 9, i + 9, i % 9 ? i - 1 : -1, i % 9 < 8 ? i + 1 : -1].filter((k) => k >= 0 && k < 81);
+  const tono = new Array(sumas.length).fill(-1);
+  for (let k = 0; k < sumas.length; k++) {
+    const usados = new Set();
+    for (let i = 0; i < 81; i++) if (jaula[i] === k) for (const v of ady(i)) if (jaula[v] !== k && tono[jaula[v]] >= 0) usados.add(tono[jaula[v]]);
+    tono[k] = [0, 1, 2, 3].find((t) => !usados.has(t)) ?? 0;
+  }
+
+  const fila = (i) => (i / 9) | 0, col = (i) => i % 9, blq = (i) => ((fila(i) / 3) | 0) * 3 + ((col(i) / 3) | 0);
+  const tablero = h('div', { class: 'sudoku-tablero', role: 'group', 'aria-label': 'Tablero del Sudoku de sumas' });
+  for (let i = 0; i < 81; i++) {
+    const f = fila(i), c = col(i), j = jaula[i];
+    const misma = (k) => k >= 0 && k < 81 && jaula[k] === j;
+    const t = f > 0 && misma(i - 9), b = f < 8 && misma(i + 9), l = c > 0 && misma(i - 1), r = c < 8 && misma(i + 1);
+    const clases = ['casilla'];
+    if (c % 3 === 2 && c < 8) clases.push('borde-bloque-d');
+    if (f % 3 === 2 && f < 8) clases.push('borde-bloque-a');
+    if (c === 8) clases.push('ultima-columna');
+    if (f === 8) clases.push('ultima-fila');
+    if (dados[i]) clases.push('dada');
+    if (i === sel) clases.push('seleccionada');
+    else if (f === fila(sel) || c === col(sel) || blq(i) === blq(sel)) clases.push('relacionada');
+    if (puestos[i] && puestos[i] !== sol[i]) clases.push('error');
+    if (conSuma.has(i)) clases.push('con-suma');
+    if (j === jaula[sel]) clases.push('en-grupo');
+
+    const g = 6;   // separación de la línea al borde de la casilla
+    const linea = h('span', { class: ['jaula', !t && 't', !r && 'r', !b && 'b', !l && 'l'].filter(Boolean).join(' '),
+      style: { top: t ? '0' : `${g}px`, right: r ? '0' : `${g}px`, bottom: b ? '0' : `${g}px`, left: l ? '0' : `${g}px` } });
+    const esquinas = [];
+    if (t && l && !misma(i - 10)) esquinas.push(h('span', { class: 'esquina tl' }));
+    if (t && r && !misma(i - 8)) esquinas.push(h('span', { class: 'esquina tr' }));
+    if (b && l && !misma(i + 8)) esquinas.push(h('span', { class: 'esquina bl' }));
+    if (b && r && !misma(i + 10)) esquinas.push(h('span', { class: 'esquina br' }));
+
+    const valor = dados[i] || puestos[i];
+    let dentro = valor ? String(valor) : null;
+    if (!valor && notas[i]) dentro = h('span', { class: 'notas', 'aria-hidden': 'true' },
+      [1,2,3,4,5,6,7,8,9].map((n) => h('span', {}, notas[i].includes(n) ? String(n) : '')));
+    tablero.append(h('button', { type: 'button', class: clases.join(' '), dataset: { g: tono[j] } },
+      linea, esquinas, conSuma.has(i) ? h('span', { class: 'suma' }, String(sumas[j])) : null, dentro));
+  }
+
+  const herramienta = (nombre, texto) => h('button', { type: 'button', class: 'herramienta' }, icono(nombre), texto);
+  const teclas = [1,2,3,4,5,6,7,8,9].map((n) => h('button', { type: 'button', class: 'tecla' }, String(n)));
+
+  // Ayuda de sumas: combinaciones del grupo de la casilla seleccionada
+  let ayuda = null;
+  if (opc('ayuda', 'si') === 'si') {
+    const k = jaula[sel], n = jaula.filter((x) => x === k).length, s = sumas[k];
+    const combis = [];
+    const rec = (desde, quedan, resto, act) => {
+      if (!quedan) { if (!resto) combis.push(act); return; }
+      for (let d = desde; d <= 9 && d <= resto; d++) rec(d + 1, quedan - 1, resto - d, [...act, d]);
+    };
+    rec(1, n, s, []);
+    // Las que ya no pueden ser (por los números de la fila, columna o bloque de la casilla) se tachan
+    const vistos = new Set();
+    for (let i = 0; i < 81; i++) {
+      const v = dados[i] || puestos[i];
+      if (v && jaula[i] !== k && (fila(i) === fila(sel) || col(i) === col(sel) || blq(i) === blq(sel))) vistos.add(v);
+    }
+    const posible = (cmb) => cmb.some((d) => !vistos.has(d));
+    ayuda = h('div', { class: 'ayuda-sumas', 'aria-label': 'Ayuda de sumas' },
+      h('strong', {}, `${s} en ${n} casillas:`),
+      combis.map((cmb) => h('span', { class: `combi${posible(cmb) ? '' : ' no'}` }, cmb.join(' + '))));
+  }
+
+  const notasBtn = herramienta('notas', 'Notas: no');
+  const cabecera = barraJuego({
+    alInicio: () => {}, titulo: 'Sudoku de sumas', subtitulo: 'Medio', clase: 'sudoku-cabecera',
+    derecha: [h('span', { class: 'barra-tiempo' }, '04:12'),
+      h('button', { type: 'button', class: 'boton-pausa' }, icono('pausa'), 'Pausa'),
+      h('button', { type: 'button', class: 'boton-ayuda', 'aria-label': 'Ayuda' }, icono('ayuda'))],
+  });
+  const controles = h('div', { class: 'sudoku-controles' },
+    ayuda,
+    h('div', { class: 'sudoku-herramientas' },
+      herramienta('deshacer', 'Deshacer'), herramienta('borrar', 'Borrar'), notasBtn, herramienta('pista', 'Pista')),
+    h('div', { class: 'sudoku-teclado' }, teclas));
+  raiz.append(cabecera, tablero, h('div', { class: 'sudoku-lateral' }, controles));
+}
+
+// ---------------------------------------------------------------- página de control
+function control() {
+  document.body.classList.add('control');
+  const estado = { orientacion: 'vertical', tema: 'claro', texto: 'normal', marcado: 'linea', color: 'rosa', ayuda: 'si', grupo: 'si' };
+  const grupos = [
+    ['orientacion', 'Orientación', [['vertical', 'Vertical'], ['horizontal', 'Horizontal']]],
+    ['marcado', 'Cómo se marcan los grupos', [['linea', 'Línea'], ['colores', 'Colores'], ['las-dos', 'Las dos']]],
+    ['color', 'Color del juego', [['rosa', 'Rosa'], ['lima', 'Lima'], ['arena', 'Arena']]],
+    ['ayuda', 'Ayuda de sumas', [['si', 'Sí'], ['no', 'No']]],
+    ['grupo', 'Resaltar el grupo elegido', [['si', 'Sí'], ['no', 'No']]],
+    ['tema', 'Tema', [['claro', 'Claro'], ['oscuro', 'Oscuro']]],
+    ['texto', 'Tamaño del texto', [['normal', 'Normal'], ['grande', 'Grande']]],
+  ];
+  const marco = h('iframe', { class: 'marco', title: 'Pantalla del iPad' });
+  const panel = h('div', {},
+    h('h1', {}, 'Sudoku de sumas · boceto'),
+    h('p', { class: 'nota' }, 'Pantalla del iPad a tamaño real (820 × 1180 o 1180 × 820), reducida para que quepa. Seleccionada: la casilla del centro. Hay una casilla con las nueve notas y un número equivocado.'),
+    grupos.map(([clave, titulo, ops]) => h('fieldset', {}, h('legend', {}, titulo),
+      h('div', { class: 'opciones' }, ops.map(([v, t]) => h('button', {
+        type: 'button', 'aria-pressed': String(estado[clave] === v), dataset: { clave, v },
+        on: { click: (ev) => {
+          estado[clave] = v;
+          ev.currentTarget.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+          pintar();
+        } } }, t))))));
+  document.body.append(panel, h('div', {}, marco));
+  function pintar() {
+    document.documentElement.dataset.tema = estado.tema;
+    const [w, hgt] = estado.orientacion === 'vertical' ? [820, 1180] : [1180, 820];
+    const p = new URLSearchParams({ pantalla: '', ...estado });
+    marco.src = `${location.pathname}?${p}`;
+    marco.width = w; marco.height = hgt;
+    const escala = Math.min(1, (innerHeight - 48) / hgt, (innerWidth - 360 - 72) / w);
+    marco.style.transform = `scale(${escala})`;
+    marco.parentElement.style.height = `${hgt * escala}px`;
+  }
+  addEventListener('resize', pintar);
+  pintar();
+}
+</script>
+<script type="application/json" id="datos">
+{"dados":[0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,9,0,0,0,0,0,0,0,0,0,0,0,0,0,2,5,0,0,7,0,0,0,0,0,8,1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,3,0,0,0,7,0,8,2,5,0,0,3,0],"sol":[9,2,6,8,7,4,3,1,5,4,8,1,3,9,5,6,7,2,5,3,7,1,2,6,8,4,9,2,9,3,5,8,1,4,6,7,8,1,4,9,6,7,2,5,3,6,7,5,4,3,2,9,8,1,3,5,2,6,1,8,7,9,4,1,6,9,7,4,3,5,2,8,7,4,8,2,5,9,1,3,6],"jaula":[15,15,9,9,8,8,3,3,3,15,15,16,9,7,7,13,14,2,15,16,16,20,20,12,13,14,2,4,4,19,19,21,12,13,1,1,4,19,19,6,21,22,0,0,1,18,18,6,6,23,22,22,24,1,17,17,25,23,23,23,26,24,27,28,25,25,10,10,26,26,26,27,28,28,11,11,11,5,5,5,27],"sumas":[7,17,11,9,19,13,18,14,11,17,11,15,7,18,11,28,11,8,13,13,3,14,18,18,17,17,17,18,12]}
+</script>
+</body>
+</html>
