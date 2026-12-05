@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crearAzar } from '../js/core/azar.js';
-import { UNIDADES, VECINAS, tieneConflictos, candidatosDe, bitsANumeros } from '../js/juegos/sudoku/tablero.js';
-import { contarSoluciones, tieneSolucionUnica, resolver, solucionAleatoria } from '../js/juegos/sudoku/resolutor.js';
+import { UNIDADES, VECINAS, tieneConflictos, candidatosDe, bitsANumeros } from '../js/core/sudoku-base.js';
+import { contarSoluciones, tieneSolucionUnica, resolver, solucionAleatoria } from '../js/core/sudoku-base.js';
 import { resolverConTecnicas } from '../js/juegos/sudoku/tecnicas.js';
 import { generarSudoku, NIVELES } from '../js/juegos/sudoku/generador.js';
 import {

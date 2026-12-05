@@ -7,7 +7,7 @@
 // 3. Se comprueba que el tablero necesita la técnica mínima de su dificultad.
 //    Si no, se prueba con otra solución (hasta agotar el tiempo; entonces se usa el mejor).
 import { crearAzar } from '../../core/azar.js';
-import { solucionAleatoria } from './resolutor.js';
+import { solucionAleatoria } from '../../core/sudoku-base.js';
 import { resolverConTecnicas } from './tecnicas.js';
 
 export const NIVELES = {

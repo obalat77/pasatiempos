@@ -7,7 +7,7 @@
 //   3  Parejas y tríos (desnudos y ocultos) en una unidad
 //   4  X-wing
 // Si con todo eso no se puede terminar, `resuelto` es false (haría falta tantear).
-import { UNIDADES, VECINAS, TODOS, contarBits, unicoNumero, fila, columna, bloque } from './tablero.js';
+import { UNIDADES, VECINAS, TODOS, contarBits, unicoNumero, fila, columna, bloque } from '../../core/sudoku-base.js';
 
 export const NIVEL_MAXIMO = 4;
 

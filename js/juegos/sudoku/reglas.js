@@ -1,7 +1,7 @@
 // Reglas de una partida de Sudoku (ESPECIFICACION.md §5.1), sin pantalla.
 // La partida es un objeto simple (se puede guardar tal cual en IndexedDB).
 // Las funciones lo modifican y apuntan cada cambio en `historial` para poder deshacer.
-import { VECINAS, UNIDADES, candidatosDe, contarBits } from './tablero.js';
+import { VECINAS, UNIDADES, candidatosDe, contarBits } from '../../core/sudoku-base.js';
 
 /**
  * @param {{ tablero: number[], solucion: number[], dificultad: string }} sudoku

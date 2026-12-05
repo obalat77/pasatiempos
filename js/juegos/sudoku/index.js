@@ -9,7 +9,7 @@ import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante } from '../../co
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import { generarSudoku } from './generador.js';
-import { fila, columna, bloque } from './tablero.js';
+import { fila, columna, bloque } from '../../core/sudoku-base.js';
 import * as R from './reglas.js';
 import { sonar } from '../../core/sonido.js';
 
