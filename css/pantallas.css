@@ -1,5 +1,5 @@
 /* Disposición de las pantallas de la plataforma (Inicio, Estadísticas, Ajustes).
-   Referencia: 820 × 1180 (vertical) y 1180 × 820 (horizontal). */
+   Referencia: iPad de 8.ª generación, 810 × 1080 (vertical) y 1080 × 810 (horizontal). */
 
 .pantalla {
   min-height: 100vh;
@@ -175,11 +175,13 @@
 }
 .inicio-nav svg { flex: none; width: 28px; height: 28px; }
 
-/* Horizontal: «Continuar» + Estadísticas/Ajustes a la izquierda (420 px), baldosas a la derecha */
+/* Horizontal: «Continuar» + Estadísticas/Ajustes a la izquierda (340 px), baldosas a la derecha.
+   v1.9: 340 px (antes 420) y dibujos más estrechos para que, a 1080 de ancho, los nombres
+   quepan en una línea (antes «Parejas de números» se partía y la pantalla se desplazaba) */
 @media (orientation: landscape) {
   .inicio {
     display: grid;
-    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    grid-template-columns: 340px minmax(0, 1fr);
     column-gap: 28px;
     align-items: stretch;
   }
@@ -189,8 +191,15 @@
   .continuar { grid-template-columns: minmax(0, 1fr); }
   .continuar-reanudar { width: 100%; }
   .inicio .icono-juego { --icono: 64px; }
-  .inicio .baldosa { padding: 12px 22px; gap: 18px; }
-  .inicio .baldosa-dibujo { width: 140px; }
+  .inicio .baldosa { padding: 10px 18px; gap: 14px; }
+  .inicio .baldosa-dibujo { width: 116px; }
+  .inicio .baldosa-jugar { padding: 0 1rem; }
+  .inicio .icono-juego { gap: 6px; }
+  .inicio .icono-rummy .mini-ficha { width: 34px; height: 48px; font-size: 21px; border-radius: 7px; }
+  .inicio .icono-rummy .mini-ficha i { font-size: 10px; margin-top: 2px; }
+  .inicio .icono-parejas > span { width: 42px; height: 54px; font-size: 28px; border-radius: 10px; }
+  .inicio .icono-calculos > span { font-size: 34px; padding: 4px 12px; }
+  html[data-texto="grande"] .inicio-cabecera h1 { font-size: 2.5rem; }   /* 48 px: cabe en 340 */
   .inicio-nav { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   html[data-texto="grande"] .inicio .icono-juego { --icono: 52px; }
   /* v1.9: con seis juegos no cabían (955 px de alto): nombre y subtítulo en una línea */
@@ -209,6 +218,22 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
   html[data-texto="grande"] .inicio { padding-top: max(36px, env(safe-area-inset-top)); padding-bottom: max(36px, env(safe-area-inset-bottom)); }
 }
 @media (orientation: portrait) {
+  /* v1.9: a 1080 de alto no cabían seis baldosas de 100 px; ahora 84 (81 con texto Grande),
+     y con más alto crecen para llenarlo */
+  .inicio { gap: 16px; }
+  .inicio .juegos { gap: 12px; }
+  .inicio .baldosa { min-height: 0; padding: 10px 24px; }
+  .inicio .icono-juego { --icono: 60px; }
+  .inicio .icono-rummy .mini-ficha { width: 40px; height: 54px; font-size: 24px; border-radius: 8px; }
+  .inicio .icono-rummy .mini-ficha i { font-size: 11px; margin-top: 2px; }
+  .inicio .icono-parejas > span { width: 44px; height: 56px; font-size: 30px; border-radius: 10px; }
+  .inicio .icono-calculos > span { font-size: 36px; padding: 2px 14px; }
+  .inicio .continuar { padding: 20px 28px; }
+  .inicio-nav .boton { min-height: 4.5rem; }
+  html[data-texto="grande"] .inicio .icono-juego { --icono: 56px; }
+  html[data-texto="grande"] .inicio .baldosa-nombre { font-size: 1.5625rem; }   /* 30 px, como en horizontal */
+  html[data-texto="grande"] .inicio .baldosa-sub { font-size: 1rem; }           /* 19,2 px */
+  html[data-texto="grande"] .inicio-nav .boton { min-height: 4.25rem; }
   .inicio-izquierda { display: contents; }
   .inicio .continuar { order: 1; }
   .inicio .juegos { order: 2; flex: 1 0 auto; }   /* v1.8: las cinco filas reparten el alto que sobra */
