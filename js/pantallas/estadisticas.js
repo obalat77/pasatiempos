@@ -109,7 +109,7 @@ function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
   return h('div', { class: 'estadisticas-cuerpo hucha' },
     h('div', { class: 'hucha-resumen' },
       cifras,
-      h('p', { class: 'hucha-desde' }, `Desde el ${fechaLarga(new Date(desde))}. Al empezar había ${pesetas(SALDO_INICIAL)}.`),
+      h('p', { class: 'hucha-desde' }, `Desde el ${fechaLarga(new Date(desde))}.`),
       h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, 'Empezar de cero')),
     h('div', { class: 'estadisticas-listas' },
       lista('Por juego', juegos.map(fila), ''),
