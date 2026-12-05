@@ -163,6 +163,7 @@ class PartidaCalculos {
   pintar() {
     const { p } = this;
     const marcarErrores = this.marcaErrores();
+    p.bloquearCorrectos = marcarErrores;   // v2.0: con los errores a la vista, lo correcto no se cambia
     for (const [k, el] of this.huecosEl) {
       const v = p.valores[k];
       el.textContent = v ? String(v) : '';

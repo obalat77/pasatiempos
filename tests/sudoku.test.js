@@ -143,7 +143,7 @@ test('notas solo en casillas vacías; borrar vacía número y notas', () => {
   assert.ok(tieneNota(p, 2, 1) && tieneNota(p, 2, 2));
   alternarNota(p, 2, 1);
   assert.ok(!tieneNota(p, 2, 1), 'tocar otra vez la quita');
-  ponerNumero(p, 2, 4);
+  ponerNumero(p, 2, 5);   // equivocado (es un 4): se puede borrar
   assert.equal(p.notas[2], 0, 'el número sustituye a las notas');
   assert.equal(alternarNota(p, 2, 3), false, 'no se anota sobre un número');
   assert.equal(borrar(p, 2), true);
@@ -159,7 +159,7 @@ test('deshacer ilimitado devuelve números y notas, también las de las vecinas'
   alternarNota(p, 10, 6);
   ponerNumero(p, 2, 6);
   borrar(p, 2);
-  ponerNumero(p, 2, 4);
+  ponerNumero(p, 2, 5);
   assert.equal(deshacer(p), 2);
   assert.equal(p.valores[2], 0);
   deshacer(p);
@@ -204,7 +204,7 @@ test('partida completa a base de pistas: resuelta, llenas y números completos',
 
 test('la partida se puede guardar como JSON y seguir', () => {
   const p = partidaDeEjemplo();
-  ponerNumero(p, 2, 4);
+  ponerNumero(p, 2, 5);
   alternarNota(p, 3, 6);
   const copia = JSON.parse(JSON.stringify(p));
   assert.equal(deshacer(copia), 3);
@@ -242,4 +242,17 @@ test('partida: límite de errores (v1.9)', async () => {
   R.ponerNumero(p, vacias[6], (s.solucion[vacias[6]] % 9) + 1);
   assert.ok(R.perdida(p));
   assert.ok(!R.perdida(R.crearPartida(s)), 'sin límite por defecto');
+});
+
+test('un número correcto ya no se cambia, ni se borra, ni se deshace (v2.0)', () => {
+  const p = partidaDeEjemplo();
+  ponerNumero(p, 3, 9);                       // equivocado (es un 6)
+  ponerNumero(p, 2, 4);                       // correcto
+  assert.equal(ponerNumero(p, 2, 5), false, 'no se cambia');
+  assert.equal(borrar(p, 2), false, 'no se borra');
+  assert.equal(p.valores[2], 4);
+  assert.equal(deshacer(p), 3, 'deshacer se lo salta y deshace lo anterior');
+  assert.equal(p.valores[2], 4);
+  assert.equal(p.valores[3], 0);
+  assert.equal(deshacer(p), -1);
 });

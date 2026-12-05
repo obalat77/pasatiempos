@@ -25,6 +25,9 @@ export function crearPartida({ tablero, solucion, grupos, dificultad, limiteErro
 
 export const esDado = (p, i) => p.dados[i] !== 0;
 export const esError = (p, i) => p.valores[i] !== 0 && p.valores[i] !== p.solucion[i];
+/** v2.0: un número correcto ya no se puede cambiar ni borrar (los errores se ven en rojo, así que no hace falta). */
+export const esCorrecto = (p, i) => p.valores[i] !== 0 && p.valores[i] === p.solucion[i];
+const bloqueada = (p, i) => esDado(p, i) || esCorrecto(p, i);
 export const tieneNota = (p, i, n) => (p.notas[i] & (1 << n)) !== 0;
 export const casillasLlenas = (p) => p.valores.reduce((s, v) => s + (v ? 1 : 0), 0);
 export const resuelto = (p) => p.valores.every((v, i) => v === p.solucion[i]);
@@ -46,7 +49,7 @@ function apuntar(p, i) {
  * Devuelve false si no se puede (casilla inicial o el mismo número ya puesto).
  */
 export function ponerNumero(p, i, n, { esPista = false } = {}) {
-  if (esDado(p, i) || p.valores[i] === n) return false;
+  if (bloqueada(p, i) || p.valores[i] === n) return false;
   const cambio = apuntar(p, i);
   p.valores[i] = n;
   p.notas[i] = 0;
@@ -71,7 +74,7 @@ export function alternarNota(p, i, n) {
 
 /** Vacía la casilla i (número y notas). */
 export function borrar(p, i) {
-  if (esDado(p, i) || (!p.valores[i] && !p.notas[i])) return false;
+  if (bloqueada(p, i) || (!p.valores[i] && !p.notas[i])) return false;
   apuntar(p, i);
   p.valores[i] = 0;
   p.notas[i] = 0;
@@ -80,7 +83,9 @@ export function borrar(p, i) {
 
 /** Deshace el último cambio. Devuelve la casilla afectada, o -1 si no había nada. */
 export function deshacer(p) {
-  const cambio = p.historial.pop();
+  // Los cambios de casillas que ya tienen su número correcto no se deshacen (se saltan)
+  let cambio = p.historial.pop();
+  while (cambio && esCorrecto(p, cambio.i)) cambio = p.historial.pop();
   if (!cambio) return -1;
   p.valores[cambio.i] = cambio.valor;
   p.notas[cambio.i] = cambio.notas;

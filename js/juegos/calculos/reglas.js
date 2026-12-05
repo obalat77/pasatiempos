@@ -265,6 +265,13 @@ export const perdida = (p) => (p.limiteErrores || 0) > 0 && p.errores >= p.limit
 
 export const esHueco = (p, k) => p.huecos.includes(k);
 export const esError = (p, k) => esHueco(p, k) && p.valores[k] !== 0 && p.valores[k] !== p.solucion[k];
+/**
+ * v2.0: un número correcto ya no se puede cambiar ni borrar, si los errores se ven (límite de
+ * errores o «Marcar errores en rojo»; si no, bloquearlo diría que es correcto). La vista lo
+ * indica con `p.bloquearCorrectos`.
+ */
+export const esCorrecto = (p, k) => esHueco(p, k) && p.valores[k] !== 0 && p.valores[k] === p.solucion[k];
+const bloqueado = (p, k) => !!p.bloquearCorrectos && esCorrecto(p, k);
 
 /** Números que quedan en la bandeja (los que faltan menos los ya colocados), ordenados. */
 export function bandeja(p) {
@@ -278,7 +285,7 @@ export function bandeja(p) {
 
 /** Coloca n (de la bandeja) en el hueco k. Si ya había otro número, vuelve a la bandeja. */
 export function colocar(p, k, n, { esPista = false } = {}) {
-  if (!esHueco(p, k) || p.valores[k] === n) return false;
+  if (!esHueco(p, k) || bloqueado(p, k) || p.valores[k] === n) return false;
   const disponibles = bandeja(p);
   if (p.valores[k]) disponibles.push(p.valores[k]); // el que se quita vuelve a la bandeja
   if (!disponibles.includes(n)) return false;
@@ -289,14 +296,15 @@ export function colocar(p, k, n, { esPista = false } = {}) {
 }
 
 export function borrar(p, k) {
-  if (!esHueco(p, k) || !p.valores[k]) return false;
+  if (!esHueco(p, k) || bloqueado(p, k) || !p.valores[k]) return false;
   p.historial.push({ k, antes: p.valores[k] });
   p.valores[k] = 0;
   return true;
 }
 
 export function deshacer(p) {
-  const cambio = p.historial.pop();
+  let cambio = p.historial.pop();
+  while (cambio && bloqueado(p, cambio.k)) cambio = p.historial.pop();   // lo correcto no se deshace
   if (!cambio) return -1;
   p.valores[cambio.k] = cambio.antes;
   return cambio.k;

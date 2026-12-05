@@ -216,3 +216,18 @@ test('límite de errores (v2.0): cada número equivocado que se pone cuenta; des
   assert.equal(R.perdida(p), true);
   assert.equal(R.perdida(R.crearPartida(t)), false, 'sin límite nunca se pierde');
 });
+
+test('con errores a la vista, un número correcto ya no se cambia ni se deshace (v2.0)', () => {
+  const t = R.generarCalculos('facil', { semilla: 3 });
+  const p = R.crearPartida(t, { limiteErrores: 3 });
+  const [k] = p.huecos;
+  R.colocar(p, k, p.solucion[k]);
+  const otro = R.bandeja(p).find((n) => n !== p.solucion[k]);
+  assert.equal(R.borrar(p, k), true, 'sin bloquear (errores ocultos) se puede borrar');
+  R.colocar(p, k, p.solucion[k]);
+  p.bloquearCorrectos = true;
+  if (otro !== undefined) assert.equal(R.colocar(p, k, otro), false, 'no se cambia');
+  assert.equal(R.borrar(p, k), false, 'no se borra');
+  assert.equal(R.deshacer(p), -1, 'ni se deshace');
+  assert.equal(p.valores[k], p.solucion[k]);
+});

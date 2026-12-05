@@ -137,7 +137,8 @@ test('partida: guarda los grupos, sabe el grupo de cada casilla y cuándo está 
   for (const c of g.celdas) if (!p.valores[c]) R.ponerNumero(p, c, s.solucion[c]);
   assert.ok(R.grupoCompleto(p, i));
   R.deshacer(p);
-  assert.ok(!R.grupoCompleto(p, i));
+  assert.ok(R.grupoCompleto(p, i), 'lo correcto no se deshace (v2.0)');
+  assert.equal(R.borrar(p, i), false, 'ni se borra');
   // A base de pistas se termina
   while (R.darPista(p) >= 0);
   assert.ok(R.resuelto(p));
