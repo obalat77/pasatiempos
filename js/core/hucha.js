@@ -7,6 +7,7 @@
 // Lo que cada partida guarda sobre sus pesetas (`p.pesetas`, en el estado de la partida):
 //   { apuesta: true,  entrada, cobro, precioPista, precioAñadir? }   con apuesta (entrada ya pagada)
 //   { apuesta: false, premio, precioPista }                          sin apuesta (premio pequeño)
+//   { rummy: true }                                                  Rummy, a peseta el punto
 // Las partidas de antes de la v2.0 no tienen `pesetas`: se terminan sin pesetas.
 import { numero } from './formato.js';
 
@@ -109,6 +110,30 @@ export function pesetasRummy(puntos) {
   return puntos >= 0 ? puntos : -Math.min(MAXIMO_RUMMY, -puntos);
 }
 
+// ---------- Ventana de elegir partida ----------
+
+/** Juegos con límite de errores (y por tanto con apuesta si está activado). */
+export const CON_LIMITE = ['sudoku', 'sumas', 'calculos'];
+
+/** Frase de arriba de la ventana de elegir partida, o '' si el juego no la lleva. */
+export function fraseEleccion(juego, limite) {
+  if (CON_LIMITE.includes(juego)) {
+    if (!limite) return 'Sin límite de errores: no pagas nada y, si terminas, ganas unas pesetas.';
+    return `Con límite de ${limite} errores: pagas la entrada y, si terminas, cobras ${limite === 3 ? 'el doble' : 'una vez y media'}.`;
+  }
+  if (juego === 'parejas') return `Entrada: ${pesetas(PRECIOS_PAREJAS.entrada)}. Si dejas el tablero vacío, cobras ${pesetas(PRECIOS_PAREJAS.cobro)}.`;
+  if (juego === 'rummy') return `A peseta el punto. Si pierdes, pagas ${pesetas(MAXIMO_RUMMY)} como mucho.`;
+  return '';
+}
+
+/** Nota de cada botón de dificultad: «Entrada: 20 pesetas» o «Premio: 4 pesetas». */
+export function notaDificultad(juego, dificultad, limite) {
+  if (!CON_LIMITE.includes(juego)) return '';
+  const precios = PRECIOS_DIFICULTAD[dificultad];
+  if (!precios) return '';
+  return limite ? `Entrada: ${pesetas(precios.entrada)}` : `Premio: ${pesetas(precios.premio)}`;
+}
+
 // ---------- Resumen para Estadísticas ----------
 
 export const CONCEPTOS = {
@@ -116,7 +141,8 @@ export const CONCEPTOS = {
   premio: 'Premio',
   pista: 'Pista',
   añadir: 'Añadir números',
-  rummy: 'Rummy',
+  rummy: 'Partida',
+  abandono: 'Abandono',
 };
 
 /**

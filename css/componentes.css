@@ -224,6 +224,9 @@ html:has(.dialogo[open]), html:has(.dialogo[open]) body { overflow: hidden; }
 }
 .dialogo-nivel.ultima { background: var(--j-fondo, var(--acento-suave)); color: var(--j-texto, var(--texto)); border-color: transparent; }
 .dialogo-nivel-nota { font-size: 1.125rem; font-weight: 700; }
+/* v2.0: lo que cuesta o se gana en cada dificultad, y la frase de arriba */
+.dialogo-nivel-precio { font-size: 1.125rem; font-weight: 400; }
+.dialogo-pesetas { font-size: 1.1875rem; color: var(--texto); }
 .dialogo-nivel-ancho { width: 100%; }
 
 /* ---------- Avisos de abajo: versión nueva y «no se puede guardar» ---------- */

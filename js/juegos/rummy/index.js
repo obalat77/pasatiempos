@@ -9,6 +9,7 @@ import { crearAzar } from '../../core/azar.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import { mostrarFlotante } from '../../core/final.js';
+import { pesetas as textoPesetas, pesetasRummy } from '../../core/hucha.js';
 import { sonar } from '../../core/sonido.js';
 import * as R from './reglas.js';
 import { volar, centrada, seMueve, sinMovimiento } from './vuelo.js';
@@ -104,6 +105,7 @@ class PartidaRummy {
       this.reloj.base = guardada.segundos || 0;
     } else {
       this.p = R.crearPartida({ azar: crearAzar(), nivel: ctx.ajustes.obtener('rummy.nivel') });
+      this.p.pesetas = { rummy: true };   // v2.0 (§4.5): a peseta el punto (las de antes, sin pesetas)
       this.inicio = Date.now();
     }
     // Atril en casillas (v1.7): se guarda con la partida para conservar tu orden
@@ -1140,6 +1142,8 @@ class PartidaRummy {
           .map((id) => ({ n: R.fichaDe(id).n, c: R.fichaDe(id).c, simbolo: R.SIMBOLO[R.fichaDe(id).c] })),
       },
       estado: { ...this.p, casillas: this.casillas },   // el turno en curso empieza de nuevo al reanudar
+      // v2.0: lo que se paga si se abandona (los puntos de tu atril, 50 como mucho)
+      abandono: this.p.pesetas ? pesetasRummy(-R.puntosAtril(yo.atril)) : 0,
     }).catch((e) => console.error('No se pudo guardar la partida', e));
   }
 
@@ -1154,6 +1158,7 @@ class PartidaRummy {
       detalles: { nivel: p.nivel, ganador: p.ganador, nombres: p.jugadores.map((x) => x.nombre), puntos: p.puntos },
       partida: { dificultad: null, inicio: this.inicio, segundos },
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
+    const pesetas = await this.cobrarPesetas();
     this.mensaje = null;
     this.pintar();
     sonar(p.ganador === 0 ? 'ganar' : 'perder');
@@ -1170,10 +1175,25 @@ class PartidaRummy {
         ? (p.ganador === 0 ? 'Te has quedado sin fichas.' : `${ganador.nombre} se ha quedado sin fichas.`)
         : 'No quedaban fichas por robar: gana quien tiene menos puntos en el atril.'),
       h('div', { class: 'tabla-puntos', 'aria-label': 'Puntos' }, filas),
+      pesetas.length ? h('div', { class: 'pesetas-final' }, pesetas.map((t) => h('p', {}, t))) : null,
       h('div', { class: 'botones' },
         h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => this.otraPartida() } }, 'Otra partida'),
         h('button', { type: 'button', class: 'boton boton-secundario', on: { click: () => this.ctx.navegar('') } }, 'Inicio')));
     mostrarFlotante(this.raiz, tarjeta);   // v1.8: flotando; la mesa y el atril se quedan como están
+  }
+
+  /** v2.0 (§4.5): a peseta el punto; si pierdes, pagas 50 como mucho. Devuelve las líneas de la tarjeta. */
+  async cobrarPesetas() {
+    if (!this.p.pesetas || !this.ctx.hucha) return [];
+    try {
+      const { importe, saldo } = await this.ctx.hucha.mover(ID, 'rummy', pesetasRummy(this.p.puntos[0]));
+      const linea = importe > 0 ? `Has ganado ${textoPesetas(importe)}`
+        : importe < 0 ? `Has pagado ${textoPesetas(-importe)}` : 'Esta vez, sin pesetas';
+      return [linea, `En la hucha: ${textoPesetas(saldo)}`];
+    } catch (e) {
+      console.error('No se pudo apuntar en la hucha', e);
+      return [];
+    }
   }
 
   async otraPartida() {
