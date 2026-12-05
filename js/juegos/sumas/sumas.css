@@ -81,10 +81,10 @@
 .sc.relacionada { background: var(--resaltado); }
 .sc.mismo-numero { background: var(--j-suave); }
 .sc.seleccionada { background: var(--j-fuerte); }
-.sc.error { color: var(--error); }
+.sc.error { color: var(--error-cifra); background: var(--error-fondo); }   /* v2.0: fondo rojo claro */
 /* Seleccionada con un número equivocado: sobre --j-fuerte el rojo no se leía en oscuro (2,1:1), así que
-   la casilla va en --superficie con un anillo --j-texto (rojo ≥ 4,6:1 en los dos temas) */
-.sc.seleccionada.error { background: var(--superficie); box-shadow: inset 0 0 0 5px var(--j-texto); }
+   la casilla sigue en rojo claro con un anillo --j-texto */
+.sc.seleccionada.error { box-shadow: inset 0 0 0 5px var(--j-texto); }
 .sc:focus-visible { outline-offset: -4px; }
 
 .sc-notas {
@@ -142,7 +142,6 @@
   line-height: 1.05;
   pointer-events: none;
 }
-.sc.seleccionada.error .sc-suma { background: var(--superficie); }
 
 /* ---------- Controles ---------- */
 .sumas-controles { display: flex; flex-direction: column; gap: 16px; }

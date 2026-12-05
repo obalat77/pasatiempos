@@ -44,6 +44,10 @@
   --mismo-numero: #D2ECE7;
   --error: #C62828;
   --eliminado: #C7C7CC;
+  /* v2.0: casilla con un número equivocado: fondo rojo claro y la cifra en un rojo con más contraste
+     (sacados de --error, así sirven en los dos temas: cifra sobre fondo 6,2:1 en claro y 5,3:1 en oscuro) */
+  --error-fondo: color-mix(in srgb, var(--error) 14%, var(--superficie));
+  --error-cifra: color-mix(in srgb, var(--error) 75%, var(--texto));
 
   /* Colores fijos (iguales en ambos temas) */
   /* Rummy: tapete y fichas (los usan el juego y la tarjeta «Continuar» de Inicio) */

@@ -49,7 +49,7 @@
 .cc.hueco { background: var(--superficie); border: 3px dashed var(--j-fuerte); color: var(--acento-texto); }
 .cc.hueco.lleno { border: 2px solid var(--borde); }
 .cc.hueco.seleccionado { background: var(--j-fondo); border: 3px solid var(--j-texto); }
-.cc.hueco.error { color: var(--error); }
+.cc.hueco.error { color: var(--error-cifra); background: var(--error-fondo); }   /* v2.0: fondo rojo claro */
 .cc:focus-visible { outline-offset: 2px; }
 
 /* ---------- Bandeja ---------- */

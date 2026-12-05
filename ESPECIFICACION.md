@@ -121,6 +121,8 @@ Las estadísticas se **calculan** a partir de `resultados` (no se guardan duplic
 | `--chip` | `rgb(255 255 255 / 0.74)` | `rgb(255 255 255 / 0.12)` | píldoras dentro de una baldosa de Inicio o de la barra de una ventana («Jugar», la «✕» de cerrar) |
 | `--mismo-numero` | `#D2ECE7` | `#1D4240` | casillas con el mismo número |
 | `--error` | `#C62828` | `#EF5350` | número incorrecto |
+| `--error-fondo` | `--error` al 14 % sobre `--superficie` | ídem | (v2.0) fondo de la casilla con un número incorrecto |
+| `--error-cifra` | `--error` al 75 % con `--texto` | ídem | (v2.0) la cifra incorrecta sobre `--error-fondo` (6,2:1 en claro, 5,3:1 en oscuro; con `--error` puro, en oscuro, solo 4,1:1) |
 | `--eliminado` | `#C7C7CC` | `#5B6B7C` | números ya emparejados (Parejas) |
 
 **Color de cada juego (v1.6).** Cada juego tiene su color: en Inicio rellena su baldosa y, dentro del juego, se usa **solo** en los botones de la barra de juego (v1.8; antes, toda la barra) y en lo que se elige o se destaca. Tableros, teclas y botones siguen en `--superficie` con `--borde`. Los números que pone el jugador van siempre en `--acento-texto`. En la pantalla de cada juego, la raíz lleva su clase (`juego-sudoku`, …) que define `--j-fondo`, `--j-texto`, `--j-fuerte` y `--j-suave`:
@@ -135,7 +137,7 @@ Las estadísticas se **calculan** a partir de `resultados` (no se guardan duplic
 | Sudoku de sumas (v1.9, «arena») | `#EADCC6` / `#3A3022` | `#3D2C12` / `#EADCC6` | `#DCC49E` / `#64523A` | `#F3EADC` / `#322A1F` |
 
 Uso por juego:
-- **Sudoku:** botones de la barra en `--j-fondo`; casilla seleccionada `--j-fuerte` (sustituye a `--seleccion`); casillas con el mismo número `--j-suave` (sustituye a `--mismo-numero`); fila, columna y bloque en `--resaltado`. Si la casilla seleccionada tiene un número equivocado, va en `--superficie` con un anillo `--j-texto` (el rojo sobre `--j-fuerte` no llega a 3:1 en oscuro); las notas de la casilla seleccionada van en `--texto`.
+- **Sudoku:** botones de la barra en `--j-fondo`; casilla seleccionada `--j-fuerte` (sustituye a `--seleccion`); casillas con el mismo número `--j-suave` (sustituye a `--mismo-numero`); fila, columna y bloque en `--resaltado`. Un número equivocado va en `--error-cifra` sobre `--error-fondo` (v2.0, a petición del usuario: fondo rojo claro; igual en el Sudoku de sumas y en Cálculos con los errores marcados); si además es la casilla seleccionada, conserva ese fondo con un anillo `--j-texto` (el rojo sobre `--j-fuerte` no llega a 3:1 en oscuro); las notas de la casilla seleccionada van en `--texto`.
 - **Palabras:** botones de la barra, letras de la rueda y casillas de palabras encontradas en `--j-fondo` con letra `--j-texto`; letras ya tocadas y la línea que las une, invertidas (`--j-fuerte` de fondo, `--j-fondo` de letra); palabra en curso en una píldora `--j-fondo`. Letra descubierta con Pista en `--acento-texto`.
 - **Parejas:** botones de la barra y botón «Añadir números» en `--j-fondo`; número seleccionado `--j-fuerte` (sustituye a `--seleccion`).
 - **Cálculos:** botones de la barra en `--j-fondo`; huecos con borde discontinuo de 3 px `--j-fuerte`; hueco seleccionado con fondo `--j-fondo` y borde continuo `--j-texto`.
