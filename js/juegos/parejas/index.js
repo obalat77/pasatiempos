@@ -5,7 +5,7 @@ import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
-import { pesetasParejas, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoEntrada, textoPrecio } from '../../core/hucha.js';
+import { pesetasParejas, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, lineaSaldo, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -61,6 +61,8 @@ class PartidaParejas {
       await this.guardar();
       this.aviso = avisoEntrada(this.p.pesetas, 'Si dejas el tablero vacío');
     }
+    // v2.0: lo que hay en la hucha, para la línea de la apuesta
+    this.saldoHucha = await ctx.hucha?.saldo().catch(() => null);
     if (actual !== this) return;
 
     this.construir();
@@ -147,7 +149,7 @@ class PartidaParejas {
     lineaPartes(this.quedanAñadirV, [`Quedan ${p.añadidosRestantes}`, precio]);
     this.quedanAñadirH.textContent = `(quedan ${p.añadidosRestantes})`;
     this.añadirBtn.classList.toggle('con-precio', !!precio);   // en horizontal, en dos líneas como en vertical
-    lineaPartes(this.pesetasEl, [lineaPesetas(p.pesetas)]);
+    lineaPartes(this.pesetasEl, [lineaPesetas(p.pesetas), lineaSaldo(p.pesetas, this.saldoHucha)]);
     this.añadirBtn.disabled = p.añadidosRestantes <= 0 || this.terminada;
     this.añadirBtn.setAttribute('aria-label', `Añadir números, quedan ${p.añadidosRestantes}`);
     this.añadirBtn.classList.toggle('pista', this.pistaMarcada === 'añadir');
@@ -227,7 +229,12 @@ class PartidaParejas {
 
   /** v2.0: una pista o «Añadir números» con apuesta se paga de la hucha. */
   async pagar(que) {
-    if (await pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas, que)) this.guardar();
+    if (await pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas, que)) {
+      this.saldoHucha = await this.ctx.hucha.saldo().catch(() => null);
+      // Solo la línea de las pesetas: pintar todo quitaría la pareja marcada por la pista
+      lineaPartes(this.pesetasEl, [lineaPesetas(this.p.pesetas), lineaSaldo(this.p.pesetas, this.saldoHucha)]);
+      this.guardar();
+    }
   }
 
   despuesDeJugar() {

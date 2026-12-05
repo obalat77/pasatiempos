@@ -4,7 +4,7 @@ import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
   pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, notaDificultad, textoConcepto,
-  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy,
+  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy, lineaSaldo,
 } from '../js/core/hucha.js';
 
 test('se escribe con letras y punto de millar', () => {
@@ -185,4 +185,11 @@ test('Rummy: la tarjeta explica si la hucha no llegaba', () => {
   assert.deepEqual(lineasRummy(-21, 0, 0), ['No has pagado nada', 'Te tocaba pagar 21 pesetas, pero la hucha estaba vacía.', 'En la hucha: 0 pesetas']);
   assert.deepEqual(lineasRummy(73, 73, 173), ['Has ganado 73 pesetas', 'En la hucha: 173 pesetas']);
   assert.deepEqual(lineasRummy(0, 0, 100), ['Esta vez, sin pesetas', 'En la hucha: 100 pesetas']);
+});
+
+test('lo que queda en la hucha, solo en partidas con apuesta', () => {
+  assert.equal(lineaSaldo(pesetasDificultad('medio', 3, 100), 75), 'En la hucha: 75 pesetas');
+  assert.equal(lineaSaldo(pesetasDificultad('medio', 0, 100), 75), '');
+  assert.equal(lineaSaldo(pesetasParejas(100), 0), 'En la hucha: 0 pesetas');
+  assert.equal(lineaSaldo(pesetasParejas(100), null), '');
 });

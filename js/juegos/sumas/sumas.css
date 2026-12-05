@@ -19,6 +19,11 @@
   user-select: none;
   -webkit-user-select: none;
 }
+/* v2.0: con texto Grande, la línea «Apuesta · En la hucha · Errores» ocupa dos líneas en vertical */
+@media (orientation: portrait) {
+  html[data-texto="grande"] .sumas.con-saldo { --casilla: min(76px, calc((100vw - 102px) / 9), calc((100dvh - 496px) / 9)); }
+}
+
 
 /* ---------- Barra (común: .barra-juego) ---------- */
 /* El título no se parte: si no cabe, index.js lo hace más pequeño (hasta 22 px) */

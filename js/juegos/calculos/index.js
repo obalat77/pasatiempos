@@ -5,7 +5,7 @@ import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
-import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoEntrada, textoPrecio } from '../../core/hucha.js';
+import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, lineaSaldo, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -60,6 +60,8 @@ class PartidaCalculos {
       await this.guardar();
       this.aviso = avisoEntrada(pes);
     }
+    // v2.0: lo que hay en la hucha, para la línea de la apuesta
+    this.saldoHucha = await ctx.hucha?.saldo().catch(() => null);
     if (actual !== this) return;
 
     this.construir();
@@ -187,14 +189,18 @@ class PartidaCalculos {
   textoErrores() {
     const limite = this.p.limiteErrores || 0;
     const errores = limite ? `Errores: ${Math.min(this.p.errores, limite)} de ${limite}` : '';
-    return [lineaPesetas(this.p.pesetas), errores];
+    return [lineaPesetas(this.p.pesetas), lineaSaldo(this.p.pesetas, this.saldoHucha), errores];
   }
 
   /** v2.0: la pista cuesta pesetas (con apuesta, de la hucha; sin apuesta, baja el premio). */
   async pagarPista() {
     const pago = pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas);
     this.pintar();
-    if (await pago) { this.pintar(); this.guardar(); }
+    if (await pago) {
+      this.saldoHucha = await this.ctx.hucha.saldo().catch(() => null);
+      this.pintar();
+      this.guardar();
+    }
   }
 
   pintarReloj() {

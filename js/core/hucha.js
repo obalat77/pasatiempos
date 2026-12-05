@@ -197,6 +197,11 @@ export function lineaPesetas(pes) {
   return pes.apuesta ? `Apuesta: ${pesetas(pes.entrada)}` : `Premio: ${pesetas(pes.premio)}`;
 }
 
+/** v2.0: con apuesta, lo que queda en la hucha para la línea de la partida («En la hucha: 75 pesetas»). */
+export function lineaSaldo(pes, saldo) {
+  return pes?.apuesta && saldo !== null && saldo !== undefined ? `En la hucha: ${pesetas(saldo)}` : '';
+}
+
 /** Precio para el botón de la ayuda («2 pesetas»), o '' si es gratis. */
 export function textoPrecio(pes, que = 'pista') {
   const precio = que === 'añadir' ? pes?.precioAñadir : pes?.precioPista;
@@ -251,8 +256,9 @@ export async function lineasPerdida(hucha, pes) {
 
 /** Aviso al empezar si no había pesetas para la entrada. */
 export function avisoSinPesetas(pes) {
+  // Cada frase en su línea (lista: la tarjeta pone un salto entre ellas)
   return pes?.sinPesetas
-    ? `No tienes pesetas para la entrada (${pesetas(pes.entradaQueFalta)}). Esta partida es sin apuesta.`
+    ? [`No tienes pesetas para la entrada (${pesetas(pes.entradaQueFalta)}).`, 'Esta partida es sin apuesta.']
     : '';
 }
 
