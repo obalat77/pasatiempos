@@ -4,6 +4,8 @@ import {
   evaluar, SUMA, RESTA, POR, ENTRE, NIVELES, generarCalculos, contarSoluciones, cuentas, plano,
   crearPartida, bandeja, colocar, borrar, deshacer, darPista, resuelto, esError, resumen,
 } from '../js/juegos/calculos/reglas.js';
+import * as R from '../js/juegos/calculos/reglas.js';
+import { crearAzar } from '../js/core/azar.js';
 
 // Reloj de pruebas para el generador: avanza 1 ms cada vez que se consulta, con un límite enorme.
 // Sin él, el resultado depende de lo rápido que vaya el ordenador (si va lento, se acaba el tiempo
@@ -197,4 +199,20 @@ test('cuentas completas y correctas al colocar (para el sonido, v1.8)', async ()
   assert.equal(R.cuentasCompletasCon(p, k), 0);
   for (const h of p.huecos) R.colocar(p, h, p.solucion[h]);
   assert.ok(R.cuentasCompletasCon(p, k) >= 1);
+});
+
+test('límite de errores (v2.0): cada número equivocado que se pone cuenta; deshacer no lo descuenta', () => {
+  const t = R.generarCalculos('facil', { azar: crearAzar(77) });
+  const p = R.crearPartida(t, { limiteErrores: 3 });
+  assert.equal(R.perdida(p), false);
+  const k = p.huecos[0];
+  const malo = R.bandeja(p).find((n) => n !== p.solucion[k]);
+  if (malo === undefined) return; // todos iguales: no se puede equivocar
+  for (let vez = 0; vez < 3; vez++) {
+    assert.equal(R.colocar(p, k, malo), true);
+    R.deshacer(p);
+  }
+  assert.equal(p.errores, 3);
+  assert.equal(R.perdida(p), true);
+  assert.equal(R.perdida(R.crearPartida(t)), false, 'sin límite nunca se pierde');
 });

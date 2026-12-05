@@ -59,7 +59,8 @@ export function montar(contenedor, { ajustes, navegar }) {
     ])));
 
   const calculos = disponible('calculos') && seccion('Cálculos cruzados', 4, '',
-    siNoDe('calculos.marcarErrores', 'Marcar errores en rojo', 'Cálculos cruzados'));
+    siNoDe('calculos.marcarErrores', 'Marcar errores en rojo', 'Cálculos cruzados'),
+    limiteErrores('calculos', 'Cálculos cruzados'));   // v2.0 (§5.4)
 
   const rummy = disponible('rummy') && seccion('Rummy', 5, '',
     grupo('Nivel de los rivales', opcion('rummy.nivel', 'Rummy: nivel de los rivales', [

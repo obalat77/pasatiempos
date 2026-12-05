@@ -14,6 +14,7 @@ export const AJUSTES_POR_DEFECTO = Object.freeze({
   'sumas.limiteErrores': 'no',
   'palabras.modo': 'crucigrama',   // 'crucigrama' | 'lista'
   'calculos.marcarErrores': true,
+  'calculos.limiteErrores': 'no',  // v2.0: 'no' | '3' | '5' (con límite, la partida es una apuesta)
   'rummy.nivel': 'intermedio',     // 'principiante' | 'intermedio' | 'experto'
   'rummy.cronometro': true,
   'rummy.tiempoTurno': 'no',       // 'no' | '2min' | '1min' | '30s' (v1.6; por defecto sin límite)

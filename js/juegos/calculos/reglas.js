@@ -254,10 +254,14 @@ export function generarCalculos(dificultad, { azar = crearAzar(), semilla, tiemp
 
 // ---------- Partida ----------
 
-export function crearPartida(t) {
+/** `limiteErrores` (v2.0): 0 = sin límite; 3 o 5 (el ajuste, al empezar la partida). */
+export function crearPartida(t, { limiteErrores = 0 } = {}) {
   const valores = t.solucion.map((v, k) => (t.huecos.includes(k) ? 0 : v));
-  return { ...t, valores, historial: [], pistas: 0, errores: 0 };
+  return { ...t, valores, historial: [], pistas: 0, errores: 0, limiteErrores };
 }
+
+/** v2.0: ¿se ha llegado al límite de errores? (cada número equivocado que se pone cuenta) */
+export const perdida = (p) => (p.limiteErrores || 0) > 0 && p.errores >= p.limiteErrores;
 
 export const esHueco = (p, k) => p.huecos.includes(k);
 export const esError = (p, k) => esHueco(p, k) && p.valores[k] !== 0 && p.valores[k] !== p.solucion[k];

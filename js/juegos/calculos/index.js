@@ -1,10 +1,11 @@
 // Cálculos cruzados — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.4).
-import { h, icono, barraJuego } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, lineaPartes } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
-import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante } from '../../core/final.js';
+import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
+import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoSinPesetas, textoPrecio } from '../../core/hucha.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -48,9 +49,16 @@ class PartidaCalculos {
       this.reloj.base = guardada.segundos || 0;
     } else {
       await trasPintar();
-      this.p = R.crearPartida(R.generarCalculos(ctx.nueva.dificultad || 'facil'));
+      const dificultad = ctx.nueva.dificultad || 'facil';
+      // v2.0 (§4.5): con límite de errores es una apuesta; sin pesetas para la entrada, sin límite
+      const limite = Number(ctx.ajustes.obtener('calculos.limiteErrores')) || 0;
+      const pes = pesetasDificultad(dificultad, limite, limite ? await ctx.hucha.saldo() : 0);
+      this.p = R.crearPartida(R.generarCalculos(dificultad), { limiteErrores: pes.limite });
+      this.p.pesetas = pes;
       this.inicio = Date.now();
+      await pagarEntrada(ctx.hucha, ID, pes);
       await this.guardar();
+      this.aviso = avisoSinPesetas(pes);
     }
     if (actual !== this) return;
 
@@ -58,7 +66,13 @@ class PartidaCalculos {
     this.pintar();
     this.reloj.arrancar();
     document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
+    if (this.aviso) {
+      this.reloj.parar();
+      await avisoFlotante(this.raiz, { titulo: 'Sin apuesta', texto: this.aviso });
+      this.reloj.arrancar();
+    }
     if (R.resuelto(this.p)) this.terminar();
+    else if (R.perdida(this.p)) this.perder();
   }
 
   // ---------- Pantalla ----------
@@ -121,14 +135,18 @@ class PartidaCalculos {
         return k >= 0;
       })),
       herramienta('borrar', 'Borrar', () => this.accion(() => this.sel >= 0 && R.borrar(this.p, this.sel))),
-      herramienta('pista', 'Pista', () => this.accion(() => {
+      this.pistaBtn = herramienta('pista', 'Pista', () => this.accion(() => {
         const k = R.darPista(this.p, this.sel);
-        if (k >= 0) this.sel = k;
+        if (k >= 0) { this.sel = k; this.pagarPista(); }   // también si con ella se termina
         return k >= 0;
       }, () => sonar('pista'))));
 
-    this.lateral = h('div', { class: 'calculos-lateral' }, this.instruccion, this.bandejaEl, this.controles);
+    // v2.0: «Apuesta: 20 pesetas · Errores: 1 de 3» (o «Premio: 4 pesetas») encima de la bandeja
+    this.erroresEl = h('p', { class: 'contador-errores' });
+    this.lateral = h('div', { class: 'calculos-lateral' },
+      h('div', { class: 'calculos-arriba' }, this.instruccion, this.erroresEl), this.bandejaEl, this.controles);
     this.raiz.replaceChildren(cabecera, this.zona, this.lateral);
+    ponerPrecio(this.pistaBtn, textoPrecio(this.p.pesetas));
   }
 
   /** Casillas tan grandes como quepan (máximo 88 px), sin recortar nunca el tablero. */
@@ -142,7 +160,7 @@ class PartidaCalculos {
 
   pintar() {
     const { p } = this;
-    const marcarErrores = this.ctx.ajustes.obtener('calculos.marcarErrores');
+    const marcarErrores = this.marcaErrores();
     for (const [k, el] of this.huecosEl) {
       const v = p.valores[k];
       el.textContent = v ? String(v) : '';
@@ -157,7 +175,26 @@ class PartidaCalculos {
       ? quedan.map((n) => h('button', { type: 'button', class: 'ficha', 'aria-label': `Colocar ${n}`,
           on: { click: () => this.colocar(n) } }, String(n)))
       : [h('span', { class: 'sin-fichas' }, 'Ya están todos colocados')]));
+    lineaPartes(this.erroresEl, this.textoErrores());
     this.pintarReloj();
+  }
+
+  /** v2.0: con límite de errores, los errores se marcan siempre (si no, se perdería sin verlos). */
+  marcaErrores() {
+    return this.ctx.ajustes.obtener('calculos.marcarErrores') || (this.p.limiteErrores || 0) > 0;
+  }
+
+  textoErrores() {
+    const limite = this.p.limiteErrores || 0;
+    const errores = limite ? `Errores: ${Math.min(this.p.errores, limite)} de ${limite}` : '';
+    return [lineaPesetas(this.p.pesetas), errores];
+  }
+
+  /** v2.0: la pista cuesta pesetas (con apuesta, de la hucha; sin apuesta, baja el premio). */
+  async pagarPista() {
+    const pago = pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas);
+    this.pintar();
+    if (await pago) { this.pintar(); this.guardar(); }
   }
 
   pintarReloj() {
@@ -191,7 +228,7 @@ class PartidaCalculos {
     this.accion(() => R.colocar(this.p, k, n), () => {
       // v1.8: clic al colocar; «toc» si está mal (solo con «Marcar errores en rojo»); dos notas si sale una cuenta
       const mal = this.p.valores[k] !== this.p.solucion[k];
-      if (mal && this.ctx.ajustes.obtener('calculos.marcarErrores')) sonar('error');
+      if (mal && this.marcaErrores()) sonar('error');
       else if (R.cuentasCompletasCon(this.p, k)) sonar('logro');
       else sonar('clic');
     });
@@ -202,6 +239,7 @@ class PartidaCalculos {
     this.avisar(null);
     this.pintar();
     if (R.resuelto(this.p)) { this.terminar(); return; }
+    if (R.perdida(this.p)) { this.perder(); return; }
     alHacer?.();
     if (R.bandeja(this.p).length === 0) {
       this.avisar('Están todos colocados, pero alguna cuenta no sale. Cambia algún número.');
@@ -246,12 +284,38 @@ class PartidaCalculos {
       detalles: { pistas: this.p.pistas, errores: this.p.errores },
       partida: { dificultad, inicio: this.inicio, segundos },
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
+    const pesetas = await cobrarPartida(this.ctx.hucha, ID, this.p.pesetas);
     this.avisar('¡Todas las cuentas son correctas!');
     mostrarFlotante(this.raiz, tarjetaFinal({
       titulo: '¡Enhorabuena!',
       texto: `Nivel ${DIFICULTADES[dificultad].toLowerCase()} terminado en`,
       segundos,
       destacado: datoDestacado({ record: esRecord(segundos, anteriores), pistas: this.p.pistas }),
+      pesetas,
+      alOtraPartida: () => this.otraPartida(),
+      alInicio: () => this.ctx.navegar(''),
+    }));
+  }
+
+  /** v2.0: se ha llegado al límite de errores (como en el Sudoku). */
+  async perder() {
+    if (this.terminada) return;
+    this.terminada = true;
+    sonar('perder');
+    const segundos = this.reloj.detenerFinal();
+    this.sel = -1;
+    this.pintar();
+    const dificultad = this.p.dificultad;
+    await this.ctx.partidas.cerrar(ID, 'perdida', {
+      segundos,
+      detalles: { pistas: this.p.pistas, errores: this.p.errores, limiteErrores: this.p.limiteErrores },
+      partida: { dificultad, inicio: this.inicio, segundos },
+    }).catch((e) => console.error('No se pudo guardar el resultado', e));
+    const pesetas = await lineasPerdida(this.ctx.hucha, this.p.pesetas);
+    mostrarFlotante(this.raiz, tarjetaFinal({
+      titulo: 'Partida terminada',
+      texto: `Has llegado a ${this.p.limiteErrores} errores, el límite que tienes en Ajustes.`,
+      pesetas,
       alOtraPartida: () => this.otraPartida(),
       alInicio: () => this.ctx.navegar(''),
     }));
