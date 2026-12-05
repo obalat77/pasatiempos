@@ -306,6 +306,7 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
 .tarjeta-final .pesetas-final p { color: var(--texto); }
 .tarjeta-final .pesetas-final p:first-child { font-weight: 700; }
 .tarjeta-final .botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+.tarjeta-final > .boton-ancho { margin-top: 16px; }   /* aviso y pausa: el botón, separado del texto */
 /* Flotando sobre el juego (v1.8): centrada, con el velo de las ventanas detrás; lo de debajo no se mueve */
 .capa-final {
   position: fixed;
