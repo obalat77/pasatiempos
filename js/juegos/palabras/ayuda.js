@@ -12,6 +12,11 @@ export const AYUDA = {
       '«Mezclar»: cambia las letras de sitio; a veces así se ven otras palabras.',
       '«Pista»: descubre una letra.',
     ] },
+    { titulo: 'Pesetas', puntos: [
+      'Cada nivel completado da unas pesetas: más cuanto más largas son las palabras, y 1 más en el modo lista.',
+      'Cada pista resta 1 peseta del premio del nivel. Aquí nunca se pierde nada.',
+      'Lo que llevas se ve en Inicio y en Estadísticas, en «Hucha».',
+    ] },
     { titulo: 'Consejo', texto: 'Las palabras que existen pero no son del nivel también cuentan: se guardan como «Palabras extra».' },
   ],
 };

@@ -18,6 +18,11 @@ export const AYUDA = {
       'Los dos «Ordenar»: el de los tres sietes junta los números iguales y el del 7 8 9, las escaleras; separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas.',
       '«Deshacer jugada»: devuelve todo a como estaba al empezar tu turno; tócalo también si has puesto fichas y prefieres robar.',
     ] },
+    { titulo: 'Pesetas', puntos: [
+      'Se juega a peseta el punto. Si ganas, cobras los puntos de las fichas que les quedan a los demás.',
+      'Si pierdes, pagas los puntos de tus fichas, 50 como mucho. Si empiezas otra partida sin acabar esta, pagas los puntos que tengas en ese momento.',
+      'Lo que llevas se ve en Inicio y en Estadísticas, en «Hucha».',
+    ] },
     { titulo: 'Consejo', texto: 'Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.' },
   ],
 };
