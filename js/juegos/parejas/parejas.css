@@ -89,13 +89,21 @@
     gap: 16px;
   }
   .parejas-instruccion { text-align: left; }
+  /* v2.0: «Apuesta: 20 pesetas» debajo de la instrucción */
+  .parejas-arriba { display: flex; flex-direction: column; gap: 10px; }
+  .parejas .contador-errores { text-align: left; }
   .parejas-controles { grid-template-columns: 1fr; }
   .parejas .herramienta { min-height: 76px; }
   .boton-añadir { flex-direction: row; gap: 10px; }
+  /* v2.0: con precio, «Quedan 3 · 2 pesetas» debajo, como en vertical */
+  .boton-añadir.con-precio { flex-direction: column; gap: 2px; }
+  .boton-añadir.con-precio .quedan-añadir.solo-vertical { display: inline !important; }
+  .boton-añadir.con-precio .quedan-añadir.solo-horizontal { display: none !important; }
 }
 @media (orientation: portrait) {
-  .parejas-lateral { display: contents; }
+  .parejas-lateral, .parejas-arriba { display: contents; }
   .parejas-cabecera { order: 0; }
+  .parejas .contador-errores { order: 3; }   /* v2.0: encima de los botones */
   .parejas-instruccion { order: 1; }
   .parejas-tablero { order: 2; }
   .parejas-controles { order: 3; }

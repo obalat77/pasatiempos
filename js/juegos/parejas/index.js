@@ -1,10 +1,11 @@
 // Parejas de números — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.3).
-import { h, icono, barraJuego } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, lineaPartes } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
-import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante } from '../../core/final.js';
+import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
+import { pesetasParejas, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, avisoSinPesetas, textoPrecio } from '../../core/hucha.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -53,8 +54,12 @@ class PartidaParejas {
       this.reloj.base = guardada.segundos || 0;
     } else {
       this.p = R.crearPartida(R.generarTablero());
+      // v2.0 (§4.5): Parejas siempre es una apuesta (si hay pesetas para la entrada)
+      this.p.pesetas = pesetasParejas(await ctx.hucha.saldo());
       this.inicio = Date.now();
+      await pagarEntrada(ctx.hucha, ID, this.p.pesetas);
       await this.guardar();
+      this.aviso = avisoSinPesetas(this.p.pesetas);
     }
     if (actual !== this) return;
 
@@ -62,6 +67,11 @@ class PartidaParejas {
     this.pintar();
     this.reloj.arrancar();
     document.addEventListener('visibilitychange', this.alCambiarVisibilidad);
+    if (this.aviso) {
+      this.reloj.parar();
+      await avisoFlotante(this.raiz, { titulo: 'Sin apuesta', texto: this.aviso });
+      this.reloj.arrancar();
+    }
     // Una partida guardada podría haberse quedado ya sin jugadas: cerrarla al abrir.
     const estado = R.estado(this.p);
     if (estado === 'ganada') this.terminar('ganada');
@@ -92,11 +102,15 @@ class PartidaParejas {
       h('span', {}, 'Añadir números'), this.quedanAñadirV, this.quedanAñadirH);
     this.controles = h('div', { class: 'parejas-controles' },
       herramienta('deshacer', 'Deshacer', () => this.deshacer()),
-      herramienta('pista', 'Pista', () => this.pista()),
+      this.pistaBtn = herramienta('pista', 'Pista', () => this.pista()),
       this.añadirBtn);
 
-    this.lateral = h('div', { class: 'parejas-lateral' }, this.instruccion, this.controles);
+    // v2.0: «Apuesta: 20 pesetas»
+    this.pesetasEl = h('p', { class: 'contador-errores parejas-pesetas' });
+    this.lateral = h('div', { class: 'parejas-lateral' },
+      h('div', { class: 'parejas-arriba' }, this.instruccion, this.pesetasEl), this.controles);
     this.raiz.replaceChildren(cabecera, this.tablero, this.lateral);
+    ponerPrecio(this.pistaBtn, textoPrecio(this.p.pesetas));
   }
 
   pintar() {
@@ -128,8 +142,12 @@ class PartidaParejas {
 
     const { texto } = R.resumen(p);
     this.quedanEl.textContent = texto;
-    this.quedanAñadirV.textContent = `Quedan ${p.añadidosRestantes}`;
+    // v2.0: y lo que cuesta («Quedan 4 · 2 pesetas»)
+    const precio = textoPrecio(p.pesetas, 'añadir');
+    this.quedanAñadirV.textContent = `Quedan ${p.añadidosRestantes}${precio ? ` · ${precio}` : ''}`;
     this.quedanAñadirH.textContent = `(quedan ${p.añadidosRestantes})`;
+    this.añadirBtn.classList.toggle('con-precio', !!precio);   // en horizontal, en dos líneas como en vertical
+    lineaPartes(this.pesetasEl, [lineaPesetas(p.pesetas)]);
     this.añadirBtn.disabled = p.añadidosRestantes <= 0 || this.terminada;
     this.añadirBtn.setAttribute('aria-label', `Añadir números, quedan ${p.añadidosRestantes}`);
     this.añadirBtn.classList.toggle('pista', this.pistaMarcada === 'añadir');
@@ -179,6 +197,7 @@ class PartidaParejas {
 
   añadir() {
     if (this.terminada || !R.añadirNumeros(this.p)) return;
+    this.pagar('añadir');   // v2.0: cuesta pesetas (deshacer no las devuelve)
     if (R.estado(this.p) === 'jugando') sonar('cascada');
     this.despuesDeJugar();
     this.tablero.scrollTop = this.tablero.scrollHeight; // que se vean los números nuevos
@@ -192,7 +211,7 @@ class PartidaParejas {
   pista() {
     if (this.terminada) return;
     const pista = R.darPista(this.p);
-    if (pista) sonar('pista');
+    if (pista) { sonar('pista'); this.pagar('pista'); }
     this.pistaMarcada = pista;
     this.sel = -1;
     if (pista === 'añadir') this.avisar('No quedan parejas a la vista. Toca «Añadir números».');
@@ -202,6 +221,11 @@ class PartidaParejas {
       this.rejilla.children[pista[0]]?.scrollIntoView({ block: 'nearest' });
     }
     this.guardar();
+  }
+
+  /** v2.0: una pista o «Añadir números» con apuesta se paga de la hucha. */
+  async pagar(que) {
+    if (await pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas, que)) this.guardar();
   }
 
   despuesDeJugar() {
@@ -261,8 +285,11 @@ class PartidaParejas {
       },
       partida: { dificultad: null, inicio: this.inicio, segundos },
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
+    const pesetas = resultado === 'ganada'
+      ? await cobrarPartida(this.ctx.hucha, ID, this.p.pesetas)
+      : await lineasPerdida(this.ctx.hucha, this.p.pesetas);
 
-    const opciones = { alOtraPartida: () => this.otraPartida(), alInicio: () => this.ctx.navegar('') };
+    const opciones = { alOtraPartida: () => this.otraPartida(), alInicio: () => this.ctx.navegar(''), pesetas };
     const tarjeta = resultado === 'ganada'
       ? tarjetaFinal({ ...opciones, titulo: '¡Enhorabuena!', texto: 'Has dejado el tablero vacío en', segundos,
           destacado: datoDestacado({ record, pistas: this.p.pistas }) })
