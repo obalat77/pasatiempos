@@ -55,7 +55,8 @@ export function pesetasDificultad(dificultad, limite, saldo) {
       return { apuesta: true, entrada: precios.entrada, cobro: Math.round(precios.entrada * VECES_COBRO[limite]),
         precioPista: precios.pista, limite };
     }
-    return { apuesta: false, premio: precios.premio, precioPista: precios.pista, limite: 0,
+    // Sin pesetas para la entrada: sin apuesta, pero el límite de errores (un ajuste del juego) sigue
+    return { apuesta: false, premio: precios.premio, precioPista: precios.pista, limite,
       sinPesetas: true, entradaQueFalta: precios.entrada };
   }
   return { apuesta: false, premio: precios.premio, precioPista: precios.pista, limite: 0 };

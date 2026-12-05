@@ -26,10 +26,10 @@ test('con límite: entrada y cobro según el límite', () => {
   assert.equal(pesetasDificultad('dificil', 3, 40).apuesta, true);
 });
 
-test('con límite y sin pesetas para la entrada: sin apuesta y sin límite', () => {
+test('con límite y sin pesetas para la entrada: sin apuesta, pero con su límite de errores', () => {
   const p = pesetasDificultad('dificil', 3, 39);
   assert.equal(p.apuesta, false);
-  assert.equal(p.limite, 0);
+  assert.equal(p.limite, 3);
   assert.equal(p.sinPesetas, true);
   assert.equal(p.entradaQueFalta, 40);
   assert.equal(p.premio, 8);
