@@ -141,6 +141,17 @@
   display: flex; align-items: center; justify-content: center; font-size: calc(var(--c) * 0.65);
 }
 .icono-sudoku > span.lleno { background: var(--j-texto); color: var(--j-fondo); }
+.icono-sumas-grupo {
+  position: relative; display: flex; gap: 6px; padding: calc(var(--icono) * 0.34) 8px 8px;
+  border: 3px dashed var(--j-texto); border-radius: 12px;
+}
+.icono-sumas-grupo > b { position: absolute; top: 2px; left: 6px; font-size: calc(var(--icono) * 0.24); line-height: 1; }   /* parte del dibujo */
+.icono-sumas-grupo > span {
+  width: calc(var(--icono) * 0.5); height: calc(var(--icono) * 0.5); border-radius: 8px;
+  background: var(--chip); display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--icono) * 0.34);
+}
+.icono-sumas-grupo > span.lleno { background: var(--j-texto); color: var(--j-fondo); }
 .icono-palabras { position: relative; width: var(--icono); border-radius: 50%; background: var(--chip); font-size: calc(var(--icono) * 0.28); }
 .icono-palabras > span { position: absolute; transform: translate(-50%, -50%); }
 .icono-parejas > span {
@@ -182,6 +193,9 @@
   .inicio .baldosa-dibujo { width: 140px; }
   .inicio-nav { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   html[data-texto="grande"] .inicio .icono-juego { --icono: 52px; }
+  /* v1.9: con seis juegos no cabían (955 px de alto): nombre y subtítulo en una línea */
+  html[data-texto="grande"] .inicio .baldosa-nombre { font-size: 1.5625rem; }   /* 30 px con Grande */
+  html[data-texto="grande"] .inicio .baldosa-sub { font-size: 1rem; }           /* 19,2 px con Grande */
   html[data-texto="grande"] .inicio-nav .boton { min-height: 4.25rem; }
   html[data-texto="grande"] .inicio-izquierda { gap: 16px; }
 }
@@ -189,7 +203,7 @@
 html[data-texto="grande"] .inicio { gap: 12px; }
 html[data-texto="grande"] .continuar { padding: 16px 24px; gap: 10px 16px; }
 html[data-texto="grande"] .juegos { gap: 12px; }
-html[data-texto="grande"] .baldosa { min-height: 0; padding: 12px 20px; gap: 16px; }
+html[data-texto="grande"] .baldosa { min-height: 0; padding: 10px 20px; gap: 16px; }   /* v1.9: 10 px (antes 12) para que quepan seis */
 html[data-texto="grande"] .icono-juego { --icono: 64px; }
 @media (orientation: landscape) {
   html[data-texto="grande"] .inicio { padding-top: max(36px, env(safe-area-inset-top)); padding-bottom: max(36px, env(safe-area-inset-bottom)); }
@@ -238,6 +252,10 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
 /* ---------- Estadísticas ---------- */
 .estadisticas { gap: 32px; }
 .selector-juego { width: 100%; }
+/* v1.9: con seis juegos, en vertical y con texto Grande no caben en una fila (780 px de 724): dos filas de tres */
+@media (orientation: portrait) {
+  html[data-texto="grande"] .selector-juego { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .selector-juego > button { min-height: 3.5rem; font-size: 1.25rem; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 /* Muestra pequeña del color de cada juego junto a su nombre (v1.6) */
 .selector-juego > button::before {

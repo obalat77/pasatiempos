@@ -1,0 +1,18 @@
+// Ayuda del Sudoku de sumas (ESPECIFICACION.md §5.6)
+export const AYUDA = {
+  titulo: 'Cómo se juega al Sudoku de sumas',
+  secciones: [
+    { titulo: 'Objetivo', texto: 'Rellenar todas las casillas con números del 1 al 9 sin que se repita ninguno en la misma fila, en la misma columna ni en el mismo cuadrado de 3 × 3. Además, los números de cada grupo (las casillas rodeadas con una línea de puntos) tienen que sumar el número pequeño de su esquina, y dentro de un grupo no se repite ningún número.' },
+    { titulo: 'Cómo se juega', pasos: [
+      'Toca una casilla vacía.',
+      'Toca un número de abajo.',
+      'Si te equivocas, toca «Borrar» o «Deshacer».',
+    ] },
+    { titulo: 'Los botones', puntos: [
+      '«Notas»: si está en «sí», los números se apuntan pequeños, como recordatorio.',
+      '«Pista»: pone el número correcto en la casilla elegida.',
+      '«Pausa»: para el reloj.',
+    ] },
+    { titulo: 'Consejo', texto: 'Empieza por los grupos de dos casillas con sumas muy pequeñas o muy grandes: un 3 solo puede ser 1 y 2, y un 17, 8 y 9. Y recuerda que cada fila, cada columna y cada cuadrado suman 45.' },
+  ],
+};

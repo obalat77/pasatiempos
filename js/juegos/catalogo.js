@@ -25,6 +25,8 @@ const CUATRO = ['facil', 'medio', 'dificil', 'experto'];
 export const JUEGOS = [
   { id: 'sudoku', nombre: 'Sudoku', nombreCorto: 'Sudoku', subtitulo: 'Fácil · Medio · Difícil · Experto',
     subtituloCorto: '4 dificultades', dificultades: CUATRO, exito: 'terminadas', disponible: true },
+  { id: 'sumas', nombre: 'Sudoku de sumas', nombreCorto: 'Sumas', subtitulo: 'Fácil · Medio · Difícil · Experto',
+    subtituloCorto: '4 dificultades', dificultades: CUATRO, exito: 'terminadas', disponible: true },
   { id: 'palabras', nombre: 'Palabras', nombreCorto: 'Palabras', subtitulo: 'Forma palabras con las letras',
     dificultades: [], exito: 'terminadas', disponible: true, sinEleccion: true, porNiveles: true,
     resultados: { terminada: 'Completado' },

@@ -1,0 +1,185 @@
+/* Sudoku de sumas (ESPECIFICACION.md §5.7): la disposición del Sudoku (sudoku.css) con los grupos
+   (línea discontinua y suma en la esquina). Clases propias (sumas-, sc-) para no chocar con las del
+   Sudoku, cuya hoja sigue cargada si se ha jugado antes. Solo tokens de color. */
+
+.sumas {
+  /* Tamaño de casilla: 76 px en la pantalla de referencia; menor si no cabe (nunca se recorta). */
+  --casilla: min(76px, calc((100vw - 102px) / 9), calc((100dvh - 456px) / 9));   /* v1.8: la barra ocupa 44 px menos */
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding:
+    max(24px, env(safe-area-inset-top))   /* v1.8: barra sin bloque, más cerca del borde */
+    max(48px, env(safe-area-inset-right))
+    max(48px, env(safe-area-inset-bottom))
+    max(48px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ---------- Barra (común: .barra-juego) ---------- */
+/* El título no se parte: si no cabe, index.js lo hace más pequeño (hasta 22 px) */
+.sumas-cabecera h1 { white-space: nowrap; overflow: hidden; }
+.sumas .boton-pausa {
+  min-height: 3.5rem;
+  padding: 0 1.125rem 0 0.75rem;
+  border-radius: 1.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 7.5rem;
+}
+.sumas .boton-pausa svg { flex: none; width: 1.5rem; height: 1.5rem; }
+
+/* ---------- Tablero ---------- */
+.sumas-tablero {
+  align-self: center;
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(9, var(--casilla));
+  border: 3px solid var(--linea-fuerte);
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--superficie);
+  touch-action: manipulation;
+}
+.sc {
+  position: relative;
+  width: var(--casilla);
+  height: var(--casilla);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-right: 1px solid var(--linea);
+  border-bottom: 1px solid var(--linea);
+  background: var(--superficie);
+  color: var(--acento-texto);                 /* números de la jugadora */
+  font-size: calc(var(--casilla) * 0.58);     /* 44 px con casillas de 76 */
+  font-weight: 800;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sc-valor { display: contents; }
+.sc.borde-bloque-d { border-right: 3px solid var(--linea-fuerte); }
+.sc.borde-bloque-a { border-bottom: 3px solid var(--linea-fuerte); }
+.sc.ultima-columna { border-right: 0; }
+.sc.ultima-fila { border-bottom: 0; }
+.sc.dada { color: var(--texto); }
+.sc.relacionada { background: var(--resaltado); }
+.sc.mismo-numero { background: var(--j-suave); }
+.sc.seleccionada { background: var(--j-fuerte); }
+.sc.error { color: var(--error); }
+/* Seleccionada con un número equivocado: sobre --j-fuerte el rojo no se leía en oscuro (2,1:1), así que
+   la casilla va en --superficie con un anillo --j-texto (rojo ≥ 4,6:1 en los dos temas) */
+.sc.seleccionada.error { background: var(--superficie); box-shadow: inset 0 0 0 5px var(--j-texto); }
+.sc:focus-visible { outline-offset: -4px; }
+
+.sc-notas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  width: 100%;
+  height: 100%;
+  padding: 7px;                               /* la línea del grupo va a 6 px del borde: que no pise las notas */
+}
+.sc-notas > span {
+  font-size: max(18px, calc(var(--casilla) * 0.24));
+  line-height: 1;
+  font-weight: 700;
+  color: var(--texto-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* En la casilla seleccionada (--j-fuerte), --texto-2 se quedaba en 3,5:1 en oscuro */
+.sc.seleccionada .sc-notas > span { color: var(--texto); }
+/* En la casilla con la suma, las notas empiezan debajo de ella (caben las nueve, justas) */
+.sc.con-suma .sc-notas { padding: 19px 7px 4px; }
+.sc.con-suma .sc-notas > span { font-size: 18px; }
+
+/* ---------- Grupos ---------- */
+/* Línea discontinua a 6 px del borde por los lados que dan a otro grupo; llega al borde por los
+   que siguen en el mismo grupo (index.js: lineaDelGrupo). */
+.sc-linea, .sc-rincon { position: absolute; pointer-events: none; border: 0 dashed var(--texto-2); }
+.sc-linea { inset: 0; }
+.sc-linea.l-a { top: 6px; border-top-width: 2.5px; }
+.sc-linea.l-d { right: 6px; border-right-width: 2.5px; }
+.sc-linea.l-b { bottom: 6px; border-bottom-width: 2.5px; }
+.sc-linea.l-i { left: 6px; border-left-width: 2.5px; }
+.sc-rincon { width: 6px; height: 6px; }
+.sc-rincon.r-ai { top: 0; left: 0; border-right-width: 2.5px; border-bottom-width: 2.5px; }
+.sc-rincon.r-ad { top: 0; right: 0; border-left-width: 2.5px; border-bottom-width: 2.5px; }
+.sc-rincon.r-bi { bottom: 0; left: 0; border-right-width: 2.5px; border-top-width: 2.5px; }
+.sc-rincon.r-bd { bottom: 0; right: 0; border-left-width: 2.5px; border-top-width: 2.5px; }
+/* Suma del grupo: 18 px, en px como las notas (no cambia con texto Grande); tapa la línea */
+.sc-suma {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  z-index: 1;
+  padding: 0 2px;
+  border-radius: 4px;
+  background: inherit;
+  color: var(--texto);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.05;
+  pointer-events: none;
+}
+.sc.seleccionada.error .sc-suma { background: var(--superficie); }
+
+/* ---------- Controles ---------- */
+.sumas-controles { display: flex; flex-direction: column; gap: 16px; }
+.sumas-herramientas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sumas-teclado { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
+.sumas-tecla {
+  min-height: 5.75rem;                        /* 92 px */
+  padding: 0;
+  border: 2px solid var(--borde);
+  border-radius: 18px;
+  background: var(--superficie);
+  color: var(--texto);
+  font-size: 2.75rem;                         /* 44 px */
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sumas-tecla.completa { opacity: 0.35; }
+.sumas.modo-notas .sumas-tecla { font-size: 2rem; color: var(--texto-2); }
+
+/* ---------- Pausa y final ---------- */
+.sumas.en-pausa .sumas-tablero .sc { color: transparent; background: var(--superficie); }
+.sumas.en-pausa .sumas-tablero .sc-notas { visibility: hidden; }
+.sumas-preparando { margin: auto; font-size: 1.5rem; color: var(--texto-2); }
+
+/* ---------- Horizontal: barra arriba a todo el ancho; tablero a la izquierda y controles a la derecha ---------- */
+@media (orientation: landscape) {
+  .sumas {
+    /* alto libre = pantalla − márgenes (24 + 40) − barra (3,5rem) − hueco (20) − borde del tablero (6) */
+    --casilla: min(76px, calc((100dvh - 90px - 3.5rem) / 9), calc((100vw - 490px) / 9));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    justify-content: center;
+    align-items: center;
+    gap: 20px 40px;
+    padding: max(24px, env(safe-area-inset-top)) max(40px, env(safe-area-inset-right))
+             max(40px, env(safe-area-inset-bottom)) max(40px, env(safe-area-inset-left));
+  }
+  .sumas-cabecera { grid-column: 1 / -1; }
+  .sumas-lateral { max-width: 480px; }
+  .sumas-lateral { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+  .sumas-herramientas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sumas .herramienta { min-height: 72px; }
+  .sumas-teclado { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .sumas-tecla { min-height: 88px; font-size: 2.875rem; }   /* px: con texto Grande no cabría */
+}

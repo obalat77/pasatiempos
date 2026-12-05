@@ -122,3 +122,24 @@ test('generador: si se acaba el tiempo, devuelve el mejor que ha encontrado', ()
   assert.ok(esSolucionValida(s.solucion));
   assert.equal(contarSoluciones(s.tablero, s.grupos), 1);
 });
+
+test('partida: guarda los grupos, sabe el grupo de cada casilla y cuándo está completo', async () => {
+  const R = await import('../js/juegos/sumas/reglas.js');
+  const s = generarSumas('facil', { semilla: 21 });
+  const p = R.crearPartida(s);
+  assert.deepEqual(p.grupos, s.grupos);
+  assert.notEqual(p.grupos, s.grupos, 'copia, no el mismo objeto');
+  // La partida se puede guardar como JSON
+  assert.deepEqual(JSON.parse(JSON.stringify(p)), p);
+  const g = s.grupos.find((x) => x.celdas.some((c) => !s.tablero[c]));
+  const i = g.celdas.find((c) => !s.tablero[c]);
+  assert.equal(R.grupoDe(p, i), p.grupos[s.grupos.indexOf(g)]);
+  for (const c of g.celdas) if (!p.valores[c]) R.ponerNumero(p, c, s.solucion[c]);
+  assert.ok(R.grupoCompleto(p, i));
+  R.deshacer(p);
+  assert.ok(!R.grupoCompleto(p, i));
+  // A base de pistas se termina
+  while (R.darPista(p) >= 0);
+  assert.ok(R.resuelto(p));
+  assert.equal(p.errores, 0);
+});

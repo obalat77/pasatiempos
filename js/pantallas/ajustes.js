@@ -41,6 +41,11 @@ export function montar(contenedor, { ajustes, navegar }) {
     siNoDe('sudoku.cronometro', 'Mostrar cronómetro', 'Sudoku'),
     siNoDe('sudoku.resaltarIguales', 'Resaltar números iguales', 'Sudoku'));
 
+  const sumas = disponible('sumas') && seccion('Sudoku de sumas', 2, '',
+    siNoDe('sumas.marcarErrores', 'Marcar errores en rojo', 'Sudoku de sumas'),
+    siNoDe('sumas.cronometro', 'Mostrar cronómetro', 'Sudoku de sumas'),
+    siNoDe('sumas.resaltarIguales', 'Resaltar números iguales', 'Sudoku de sumas'));
+
   const palabras = disponible('palabras') && seccion('Palabras', 3, '',
     grupo('Modo de juego', opcion('palabras.modo', 'Palabras: modo de juego', [
       { valor: 'crucigrama', texto: 'Crucigrama' },
@@ -75,7 +80,7 @@ export function montar(contenedor, { ajustes, navegar }) {
     // columnas (en horizontal; en vertical, una sola columna)
     h('div', { class: 'ajustes-generales' }, generales),
     h('div', { class: 'ajustes-columnas' },
-      h('div', { class: 'ajustes-columna' }, sudoku, palabras, calculos),
+      h('div', { class: 'ajustes-columna' }, sudoku, sumas, palabras, calculos),
       h('div', { class: 'ajustes-columna' }, rummy)),
     h('p', { class: 'pie' }, `Pasatiempos · versión ${VERSION}`)));
 }

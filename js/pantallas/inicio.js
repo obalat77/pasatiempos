@@ -12,6 +12,10 @@ function iconoJuego(id) {
     case 'sudoku':
       return h('div', base, ['5', '', '3', '', '8', '', '1', '', '9'].map((n, i) =>
         h('span', { class: i % 4 === 0 ? 'lleno' : null }, n)));
+    case 'sumas':
+      // Un grupo de dos casillas con su suma en la esquina
+      return h('div', base, h('span', { class: 'icono-sumas-grupo' },
+        h('b', {}, '12'), h('span', {}, '5'), h('span', { class: 'lleno' }, '7')));
     case 'palabras':
       return h('div', base,
         h('span', { style: { left: '50%', top: '22%' } }, 'A'),
