@@ -1,6 +1,6 @@
 # Pasatiempos — Especificación
 
-Versión 1.9 · 5 de diciembre de 2026 (v1.6: rediseño visual «Cada juego, su color»; v1.7 y v1.8: ajustes a petición del usuario; v1.9: sexto juego, el Sudoku de sumas, §5.7)
+Versión 2.0 · 5 de diciembre de 2026 (v1.6: rediseño visual «Cada juego, su color»; v1.7 y v1.8: ajustes a petición del usuario; v1.9: sexto juego, el Sudoku de sumas, §5.7; v2.0: la hucha, pesetas que se ganan y se pierden, §4.5)
 
 Aplicación web instalable (PWA) para iPad con seis juegos de mesa y lógica (el sexto, el Sudoku de sumas, desde la v1.9: fase 7), pensada para **una persona mayor**. Uso personal: sin anuncios, sin servidores, sin cuentas, sin internet después de instalarla.
 
@@ -75,7 +75,8 @@ Base `pasatiempos`, almacenes:
 - `ajustes` — clave/valor (ver §5).
 - `partidas_en_curso` — una por juego; se guarda **automáticamente tras cada jugada** y al pasar la app a segundo plano (`visibilitychange`).
 - `resultados` — una fila por partida terminada o abandonada: `{ id, juego, dificultad, inicio, fin, duracionSeg, resultado: 'terminada'|'abandonada'|'ganada'|'perdida', detalles }`. `detalles` es específico del juego (pistas usadas, errores, puntos, nivel…).
-- `progreso` — p. ej. nivel actual de Palabras.
+- `progreso` — p. ej. nivel actual de Palabras y (v2.0) la hucha `{ saldo, desde }`.
+- `movimientos` (v2.0, §4.5) — cada entrada, premio, pista pagada o resultado del Rummy en pesetas.
 
 Las estadísticas se **calculan** a partir de `resultados` (no se guardan duplicadas).
 
@@ -186,6 +187,7 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Para no repetir 
 - Cabecera: título «Pasatiempos» (50 px, 800) y fecha de hoy debajo. (v1.6: sin el icono «P».)
 - Tarjeta **«Continuar partida»** (solo si hay una en curso; la más reciente): arriba «Continuar partida»; título con el juego y su dificultad o nivel («Sudoku · Fácil», «Palabras · Nivel 12», «Rummy · Intermedio»), detalle (p. ej. «37 de 81 casillas · 04:12», con el tiempo solo si se muestra el cronómetro, o «Te quedan 16 fichas») y botón «Reanudar» (píldora `--superficie`). Fondo: el tapete del Rummy si es una partida de Rummy, con las primeras fichas del atril; en los demás juegos, `--j-fondo` de ese juego con su barra de progreso.
 - **Juegos**, en este orden: Sudoku, Sudoku de sumas (v1.9), Palabras, Parejas de números, Cálculos cruzados, Rummy, como **baldosas de juego** (§3.3) en una **lista de cinco filas iguales** (v1.8, a petición del usuario: antes dos columnas y el Rummy, más bajo, a lo ancho, y las baldosas no medían lo mismo): en cada fila, el dibujo del juego (en un hueco del mismo ancho para todos), el nombre y el subtítulo, y «Jugar» a la derecha. Las filas reparten el alto disponible. (v1.9) Con el Sudoku de sumas son seis. Medido: con texto Grande en horizontal no cabían (955 px de alto en 820: «Parejas de números» y «Cuentas en forma de crucigrama» se partían en dos líneas), así que ahí el nombre baja a 30 px y el subtítulo a 19,2 px y caben en una línea; con texto Grande, el relleno de las baldosas pasa de 12 a 10 px (en vertical, con la partida a medias del Sudoku de sumas, sobraban 9 px). Con texto normal caben sin cambios. Se descartó 3 + 2 (tres arriba, dos abajo): con tres columnas, «Parejas de números» no cabe con texto Grande.
+- (v2.0) Debajo de la fecha, «En la hucha: 1.250 pesetas», que abre la Hucha de Estadísticas (§4.5).
 - Botones grandes **Estadísticas** y **Ajustes** (botones secundarios), abajo.
 - Horizontal: columna izquierda de 340 px con cabecera, «Continuar» y Estadísticas/Ajustes; a la derecha las baldosas, con la misma disposición.
 - (v1.9) **Medidas para el iPad de 8.ª generación** (810 × 1080), medido con texto normal y Grande, con y sin partida a medias (la más alta, la del Rummy con sus fichas): antes, en vertical, la pantalla se desplazaba (132 px de más) y en horizontal no cabía (204 px de más: con la columna izquierda de 420 px, «Sudoku de sumas», «Parejas de números» y «Cálculos cruzados» se partían en dos líneas). Ahora: en horizontal, columna izquierda de 340 px (antes 420), hueco del dibujo de 116 px (antes 140) y dibujos algo más pequeños (fichas del Rummy de 34 px, cartas de Parejas de 42); con texto Grande, el título «Pasatiempos» baja a 48 px para caber en la columna. En vertical, baldosas de 84 px (81 con Grande; antes 100): dibujos de 60 px (56 con Grande), relleno de 10 px, 12 px entre baldosas y Estadísticas/Ajustes de 72 px; con texto Grande, nombre de 30 px y subtítulo de 19,2 px, como en horizontal. Con más alto (sin partida a medias, o en un iPad mayor), las baldosas crecen para llenarlo. En horizontal, la tarjeta «Continuar partida» lleva el título a 26 px (también con texto Grande) para que quepa en una línea, y del Rummy enseña solo una fila con las 5 primeras fichas (antes 8 en dos filas y el título partido: la tarjeta resultaba demasiado cargada, a petición del usuario). Títulos largos como «Sudoku de sumas · Experto» siguen ocupando dos líneas.
@@ -200,6 +202,7 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Para no repetir 
 - **Mejor tiempo** por dificultad («Sin partidas» si no hay).
 - **Últimas partidas** (5 como máximo): fecha relativa («Hoy», «Ayer», «7 nov»), dificultad, duración, resultado.
 - Específicas: Palabras → nivel alcanzado y palabras extra; Rummy → partidas ganadas por jugador y puntos.
+- (v2.0, §4.5) **Hucha**, una opción más del selector, al final («Sudoku · Sumas · … · Rummy · Hucha»; medir cómo se reparten las siete en vertical con texto Grande). Muestra: lo que hay («1.250 pesetas», en grande) y desde cuándo («Desde el lunes, 9 de noviembre»); una tabla **por juego** con lo ganado, lo perdido (entradas, pistas y lo pagado en el Rummy) y el total de cada uno; los **últimos movimientos** (10 como máximo: fecha relativa, juego, qué ha sido —«Premio», «Entrada», «Pista», «Añadir números», «Rummy»— e importe con signo: «+40», «−20»); y el botón **«Empezar de cero»**, que pregunta antes («¿Empezar la hucha de cero? Se borra lo ganado y perdido y vuelve a tener 100 pesetas.» con «Empezar de cero» y «Cancelar»).
 
 ### 4.3 Ajustes
 Estilo (v1.6): pantalla sobria, con `--acento`, sin colores de juego.
@@ -215,7 +218,7 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - **Sudoku:** Mostrar cronómetro (sí), Resaltar números iguales (no), Límite de errores (Ninguno | 3 | 5; por defecto Ninguno; v1.9, a petición del usuario). Sin «Marcar errores en rojo» desde la v1.9 (decisión del usuario: los errores se marcan siempre).
 - **Sudoku de sumas** (v1.9): los mismos que el Sudoku, con sus propios valores: Mostrar cronómetro (sí), Resaltar números iguales (no), Límite de errores (Ninguno). Sin «Ayuda de sumas» (decisión del usuario, v1.9).
 - **Palabras: modo de juego:** Crucigrama / Lista (más difícil).
-- **Cálculos cruzados:** Marcar errores en rojo (sí).
+- **Cálculos cruzados:** Marcar errores en rojo (sí), Límite de errores (Ninguno | 3 | 5; por defecto Ninguno; v2.0, §4.5 y §5.4).
 - **Rummy: nivel de los rivales:** Principiante / Intermedio / Experto (común a los tres; se aplica desde la próxima partida; v1.8: sin nota debajo, a petición del usuario).
 - **Rummy: tiempo por turno** (v1.6): Sin límite (por defecto) / 2 min / 1 min / 30 s. (v1.8: sin nota debajo; antes «Si se acaba, robas una ficha. Se aplica desde tu próximo turno.»)
 - **Rummy: velocidad de los rivales** (v1.7): Normal (0,6 s por paso) / Despacio (1,2 s, por defecto) / Muy despacio (2 s). (v1.8: sin nota debajo) Se aplica desde el siguiente turno de un rival.
@@ -227,6 +230,45 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - Al terminar: pantalla de enhorabuena sencilla (sin animaciones bruscas) con tiempo, dato destacado y botones «Otra partida» e «Inicio» (en el Rummy, en vez del tiempo, quién ha ganado y la tabla de puntos; en Parejas sin jugadas, cuántos números quedaban y cuántas parejas has quitado). (v1.8) Es una tarjeta que **flota en el centro, sobre el juego**, con el velo de las ventanas (`--velo`) detrás; el tablero y los controles se quedan como estaban (antes la tarjeta ocupaba el sitio de los controles y todo cambiaba de tamaño). Lo mismo la tarjeta «En pausa» del Sudoku. El foco va a su primer botón.
 - «Inicio» durante una partida guarda y sale sin preguntar.
 - **Deshacer** ilimitado dentro de la partida en Sudoku, Sudoku de sumas, Parejas y Cálculos (Palabras no lo tiene; en el Rummy, «Deshacer jugada» devuelve la mesa y el atril al principio del turno).
+
+### 4.5 La hucha: pesetas que se ganan y se pierden (v2.0, fase 8)
+A petición del usuario: una hucha común a toda la app, en **pesetas** (de juego; nada se compra ni se paga de verdad). Da emoción a las partidas sin cambiar las reglas de ningún juego.
+
+**Principios**
+- **Todos los juegos dan pesetas.** Jugar sin límite de errores nunca hace perder: se gana poco. Con límite, la partida es **una apuesta**: se paga una entrada al empezar y se gana mucho más (decisión del usuario: así el límite decide si se arriesga). Excepciones decididas por el usuario: Parejas siempre es una apuesta y el Rummy siempre se juega «a peseta el punto».
+- **La hucha nunca baja de 0.** Se empieza con **100 pesetas** (también al «Empezar de cero»).
+- **Se escribe con letras:** «1.250 pesetas», «1 peseta»; nunca «Pts», «₧» ni otros símbolos. Números con punto de millar.
+- **Nunca impide jugar:** si no llega para la entrada, la partida se juega igual, sin apuesta (ver «Sin pesetas»). Palabras y las partidas sin límite siempre dan algo, y así la hucha se vuelve a llenar.
+- **Abandonar es perder:** empezar otra partida con una apuesta a medias (la anterior queda `abandonada`) no devuelve la entrada. Salir con «Inicio» no es abandonar: la partida se guarda y sigue.
+- Todas las cifras de esta sección son **provisionales**: antes de cerrarlas se mide con partidas simuladas (como la mesa del Rummy) cuántas veces se gana en Parejas y en el Rummy contra cada nivel, para que, jugando normal, la hucha tienda a crecer.
+
+**Precios** (provisionales)
+
+| Juego | Sin límite de errores | Con límite (apuesta): entrada | Si la terminas, cobras | Pista (y «Añadir números») |
+|---|---|---|---|---|
+| Sudoku, Sudoku de sumas, Cálculos cruzados | Premio: Fácil 2 · Medio 4 · Difícil 8 · Experto 16 | Fácil 10 · Medio 20 · Difícil 40 · Experto 80 | Con límite 3: el doble de la entrada (20 · 40 · 80 · 160). Con límite 5: una vez y media (15 · 30 · 60 · 120) | Fácil 2 · Medio 5 · Difícil 10 · Experto 20 |
+| Parejas de números | — (siempre es apuesta) | 20 | 60 | Pista 5 · «Añadir números» 5 |
+| Palabras | Premio por nivel: 4 letras 1 · 5 letras 2 · 6 letras 3 · 7 letras 4; en modo Lista, 1 más | — (no se puede perder) | — | 1 |
+| Rummy | — | — | «A peseta el punto» (abajo) | — |
+
+- **«Cobras»** es lo que entra en la hucha al terminar (la entrada ya se pagó): con límite 3, ganas tanto como apostaste.
+- **Las pistas, sin apuesta** (sin límite y Palabras): se restan del premio de esa partida, que no baja de 0; la hucha no se toca. **Con apuesta** (con límite y Parejas): se pagan de la hucha al usarlas; si no llega, la pista se da igual y la hucha queda a 0.
+- **Al llegar al límite de errores** o en Parejas «No quedan jugadas»: no se cobra nada (se pierde la entrada).
+- **Rummy, a peseta el punto:** se usa la puntuación de la partida (§5.5). Si ganas, cobras de cada rival los puntos de sus fichas. Si pierdes, pagas los puntos de las tuyas, **50 como máximo** (para no perder media hucha de golpe si no has podido hacer la primera bajada). Al abandonar, pagas los puntos que tienes en ese momento, con el mismo máximo. Si la hucha no llega, paga lo que hay. Sin entrada: siempre se puede jugar.
+- Las partidas que ya estaban a medias al llegar la v2.0 se terminan **sin pesetas** (no pagaron entrada; el Rummy tampoco paga ni cobra).
+
+**Sin pesetas:** si al empezar una partida con límite (o una de Parejas) la hucha no llega para la entrada, se avisa «No tienes pesetas para la entrada (20 pesetas). Esta partida es sin apuesta.» y se juega como sin límite: sin límite de errores y con el premio pequeño (en Parejas, sin premio y con pistas gratis).
+
+**Dónde se ve**
+- **Inicio:** debajo de la fecha, «En la hucha: 1.250 pesetas». Es un botón (al menos 56 px de alto) que abre Estadísticas en «Hucha». Medir en las dos orientaciones, con texto normal y Grande y con la partida a medias más alta, que hoy cabe muy justa (§4.1).
+- **Ventana de elegir dificultad:** con límite activo, una línea arriba («Juegas con límite de 3 errores: pagas la entrada y, si terminas, cobras el doble.») y en cada botón la entrada debajo de la dificultad («20 pesetas»). Sin límite, el premio («Premio: 4 pesetas»). Parejas, que no tiene dificultades, avisa en «Otra partida» y en la ventana de seguir o empezar: «Entrada: 20 pesetas».
+- **Durante la partida:** encima de los botones, junto a «Errores: 1 de 3», «Apuesta: 20 pesetas»; sin apuesta, «Premio: 4 pesetas» (baja al usar pistas). Al usar una pista o «Añadir números» que cuesta, aviso breve «Pista: 5 pesetas». La barra de juego no cambia.
+- **Al terminar:** la tarjeta de enhorabuena añade «Has ganado 40 pesetas» y «En la hucha: 1.250 pesetas»; la de partida perdida, «Has perdido la entrada: 20 pesetas»; en el Rummy, «Has ganado 87 pesetas» / «Has pagado 34 pesetas» junto a la tabla de puntos.
+- **Estadísticas → Hucha** (§4.2).
+
+**Datos (§2.5):** el saldo y la fecha de inicio se guardan en `progreso` (`hucha: { saldo, desde }`) y cada movimiento en un almacén nuevo `movimientos`: `{ id, fecha, juego, concepto: 'entrada'|'premio'|'pista'|'añadir'|'rummy', importe }` (positivo o negativo); saldo y movimiento se escriben en la misma transacción. La partida en curso guarda si es una apuesta, su entrada, su límite y lo que va restando de premio, para que reanudarla no cambie nada. «Empezar de cero» deja el saldo en 100, `desde` en hoy y borra los movimientos (no toca partidas ni estadísticas).
+
+**Lógica separada y probada (`node --test`):** precios, entrada, premio, pistas, mínimo 0, máximo del Rummy, «sin pesetas» y abandonar.
 
 ---
 
@@ -296,6 +338,7 @@ Crucigrama de cuentas.
 - La **bandeja** contiene exactamente los números que faltan (con repeticiones si las hay).
 - Interacción: tocar casilla vacía → tocar número de la bandeja. Borrar devuelve el número a la bandeja. Deshacer, Pista (coloca un número correcto).
 - «Marcar errores en rojo» (ajuste): número distinto de la solución en `--error`.
+- **Límite de errores** (v2.0, ajuste; por defecto ninguno): como en el Sudoku (§5.1): cuenta cada número distinto de la solución que se pone; «Errores: 1 de 3» encima de la bandeja; al llegar, tarjeta «Partida terminada» y resultado `perdida`. Con límite, los errores se marcan en rojo aunque «Marcar errores en rojo» esté en «no» (si no, se perdería sin ver el error). Con él la partida es una apuesta (§4.5).
 - Fin: todas las cuentas correctas → enhorabuena.
 - Concreción (v1.3): huecos por dificultad 5 / 6 (7×7) y 8 / 11 (9×9); resultados de 0 a 30 en Fácil y de 0 a 100 en el resto; en Medio y superiores hay al menos una × o ÷, y en Difícil y Experto al menos una ÷. La solución es única contando con los números exactos de la bandeja. (v1.8) Ningún 1 junto a × o ÷ (nada de «× 1» ni «÷ 1»: antes eran más de la mitad de las divisiones) y como mucho 1 de cada 10 números es un 1, redondeando hacia arriba: 1 en los tableros de 7×7 y 2 en los de 9×9 (antes, un 20–30 %); si en un aparato lento a mitad del tiempo de preparación aún no hay tablero, se vuelven a permitir, y si se acaba el tiempo sin ninguno, se sigue probando en vez de fallar. Si se tocan números sin haber elegido casilla y solo queda un hueco vacío, el número va ahí.
 - Diseños: `Calculos-Light`, `Calculos-H-Light` y oscuros (el diseño vertical ya funciona de forma interactiva y sirve de ejemplo de tablero correcto).
@@ -362,7 +405,7 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 ### 5.6 Ayuda de cada juego (v1.7)
 **Botón:** en la barra de cada juego, a la derecha del todo y siempre en el mismo sitio: un círculo de 56 px con un «?» grande, sin texto (excepción pedida por el usuario a «botones con texto»; para el lector de pantalla se llama «Ayuda»). Medido en los seis juegos, en las dos orientaciones y con texto Grande: cabe a la derecha en todos. En el Rummy, «Deshacer jugada» va también solo con su icono (v1.8). Los textos están en `js/juegos/<juego>/ayuda.js`.
 **Ventana:** la misma de elegir partida (§3), pero un 50 % más ancha (900 px como máximo): barra con el color del juego, título «Cómo se juega al Sudoku» (al Rummy; a Palabras, a Parejas de números, a Cálculos cruzados) y la «✕» de cerrar; se cierra también al tocar fuera o con Escape. El texto se desplaza hacia abajo. Mientras está abierta, la partida queda en pausa (cronómetro y tiempo por turno parados; en el Rummy, los rivales terminan el paso que estaban enseñando y esperan a que se cierre —v1.8; antes seguían jugando detrás de la ventana—). No se abre sola.
-**Textos** (frases cortas; mismos apartados en todos los juegos):
+**Textos** (frases cortas; mismos apartados en todos los juegos). (v2.0) Cada juego añade al final un apartado *Pesetas* con sus precios en una o dos frases (p. ej., Sudoku: «Sin límite de errores ganas unas pocas pesetas. Con límite, pagas una entrada y, si lo terminas, cobras el doble (con 3 errores) o una vez y media (con 5). Las pistas cuestan pesetas.»).
 
 **Sudoku**
 - *Objetivo.* Rellenar todas las casillas con números del 1 al 9 sin que se repita ninguno en la misma fila, en la misma columna ni en el mismo cuadrado de 3 × 3.
@@ -453,6 +496,7 @@ Cada fase termina con la app publicada en GitHub Pages y probada en el iPad.
 | 5 | **Rummy** | Reglas cubiertas por pruebas; partidas completas contra 3 rivales en los 3 niveles; el iPad no se bloquea mientras piensan. |
 | 6 | **Rediseño visual** «Cada juego, su color» (v1.6, §3) | Letra nueva en `/fonts/`; tokens nuevos en `css/base.css`; Inicio, los cinco juegos (Palabras en sus dos modos), Estadísticas, Ajustes y las ventanas (elegir dificultad, pausa, enhorabuena) con el estilo nuevo, en vertical y horizontal, tema claro y oscuro, texto normal y grande; sin cambios en reglas ni datos guardados. |
 | 7 | **Sudoku de sumas** (v1.9, §5.7) | El generador produce tableros con solución única en las 4 dificultades, comprobada en las pruebas con un resolutor por búsqueda que conoce los grupos; cada dificultad necesita su técnica; el tiempo de preparación medido en el iPad; partida jugable en vertical y horizontal, temas claro y oscuro, texto normal y Grande; Inicio, Estadísticas y Ajustes con el sexto juego; el Sudoku sigue funcionando igual tras mover su base común. |
+| 8 | **La hucha** (v2.0, §4.5) | Precios ajustados con partidas simuladas (cuántas se ganan en Parejas y en el Rummy por nivel); reglas de pesetas cubiertas por pruebas; límite de errores en Cálculos; la hucha en Inicio, en la elección de dificultad, durante la partida, al terminar y en Estadísticas, en las dos orientaciones, temas claro y oscuro, texto normal y Grande; «Empezar de cero» funciona; las partidas a medias de antes siguen sin pesetas. |
 
 ---
 
