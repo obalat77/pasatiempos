@@ -279,13 +279,12 @@ export function avisoSinPesetas(pes) {
  * cobra al ganar, o que esta vez va sin apuesta. `ganar`: cómo se gana en ese juego.
  * Devuelve { titulo, texto } o null (partidas sin apuesta normales: no hay nada que avisar).
  */
-export function avisoEntrada(pes, saldoTras, ganar = 'Si la terminas') {
+export function avisoEntrada(pes, ganar = 'Si la terminas') {
   if (pes?.sinPesetas) return { titulo: 'Sin apuesta', texto: avisoSinPesetas(pes) };
   if (!pes?.apuesta) return null;
-  const quedan = saldoTras === null || saldoTras === undefined ? '' : ` En la hucha quedan ${pesetas(saldoTras)}.`;
   return {
     titulo: `Entrada: ${pesetas(pes.entrada)}`,
-    texto: `Has pagado ${pesetas(pes.entrada)} por entrar. ${ganar}, cobras ${pesetas(pes.cobro)}.${quedan}`,
+    texto: [`Has pagado ${pesetas(pes.entrada)} por entrar.`, `${ganar}, cobras ${pesetas(pes.cobro)}.`],
   };
 }
 

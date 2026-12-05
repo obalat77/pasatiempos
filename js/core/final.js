@@ -55,7 +55,8 @@ export function avisoFlotante(raiz, { titulo, texto, boton = 'Empezar' }) {
     const cerrar = () => { capa?.remove(); resolver(); };
     capa = mostrarFlotante(raiz, h('section', { class: 'tarjeta-final' },
       h('h2', {}, titulo),
-      h('p', {}, texto),
+      // `texto` puede ser una lista de frases: cada una en su línea
+      h('p', {}, ...[].concat(texto).flatMap((t, i) => (i ? [h('br'), t] : [t]))),
       h('button', { type: 'button', class: 'boton boton-principal boton-grande boton-ancho', on: { click: cerrar } }, boton)));
   });
 }

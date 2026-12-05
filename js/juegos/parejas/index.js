@@ -57,9 +57,9 @@ class PartidaParejas {
       // v2.0 (§4.5): Parejas siempre es una apuesta (si hay pesetas para la entrada)
       this.p.pesetas = pesetasParejas(await ctx.hucha.saldo());
       this.inicio = Date.now();
-      const saldoTras = await pagarEntrada(ctx.hucha, ID, this.p.pesetas);
+      await pagarEntrada(ctx.hucha, ID, this.p.pesetas);
       await this.guardar();
-      this.aviso = avisoEntrada(this.p.pesetas, saldoTras, 'Si dejas el tablero vacío');
+      this.aviso = avisoEntrada(this.p.pesetas, 'Si dejas el tablero vacío');
     }
     if (actual !== this) return;
 

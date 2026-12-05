@@ -90,9 +90,9 @@ class PartidaSumas {
       this.p = R.crearPartida({ ...tablero, limiteErrores: pes.limite });
       this.p.pesetas = pes;
       this.inicio = Date.now();
-      const saldoTras = await pagarEntrada(ctx.hucha, ID, pes);
+      await pagarEntrada(ctx.hucha, ID, pes);
       await this.guardar();
-      this.aviso = avisoEntrada(pes, saldoTras);
+      this.aviso = avisoEntrada(pes);
     }
     if (actual !== this) return; // se salió mientras se preparaba
 

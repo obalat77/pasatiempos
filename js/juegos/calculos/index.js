@@ -56,9 +56,9 @@ class PartidaCalculos {
       this.p = R.crearPartida(R.generarCalculos(dificultad), { limiteErrores: pes.limite });
       this.p.pesetas = pes;
       this.inicio = Date.now();
-      const saldoTras = await pagarEntrada(ctx.hucha, ID, pes);
+      await pagarEntrada(ctx.hucha, ID, pes);
       await this.guardar();
-      this.aviso = avisoEntrada(pes, saldoTras);
+      this.aviso = avisoEntrada(pes);
     }
     if (actual !== this) return;
 

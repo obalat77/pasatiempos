@@ -177,12 +177,12 @@ test('aviso al dejar una partida a medias', () => {
 });
 
 test('aviso al empezar: entrada pagada o sin apuesta', () => {
-  assert.deepEqual(avisoEntrada(pesetasDificultad('medio', 3, 100), 80), {
+  assert.deepEqual(avisoEntrada(pesetasDificultad('medio', 3, 100)), {
     titulo: 'Entrada: 20 pesetas',
-    texto: 'Has pagado 20 pesetas por entrar. Si la terminas, cobras 40 pesetas. En la hucha quedan 80 pesetas.',
+    texto: ['Has pagado 20 pesetas por entrar.', 'Si la terminas, cobras 40 pesetas.'],
   });
-  assert.equal(avisoEntrada(pesetasParejas(100), 80, 'Si dejas el tablero vacío').texto,
-    'Has pagado 20 pesetas por entrar. Si dejas el tablero vacío, cobras 50 pesetas. En la hucha quedan 80 pesetas.');
-  assert.equal(avisoEntrada(pesetasDificultad('dificil', 3, 5), null).titulo, 'Sin apuesta');
-  assert.equal(avisoEntrada(pesetasDificultad('facil', 0, 0), null), null);
+  assert.deepEqual(avisoEntrada(pesetasParejas(100), 'Si dejas el tablero vacío').texto,
+    ['Has pagado 20 pesetas por entrar.', 'Si dejas el tablero vacío, cobras 50 pesetas.']);
+  assert.equal(avisoEntrada(pesetasDificultad('dificil', 3, 5)).titulo, 'Sin apuesta');
+  assert.equal(avisoEntrada(pesetasDificultad('facil', 0, 0)), null);
 });
