@@ -144,7 +144,7 @@ class PartidaParejas {
     this.quedanEl.textContent = texto;
     // v2.0: y lo que cuesta («Quedan 4 · 2 pesetas»)
     const precio = textoPrecio(p.pesetas, 'añadir');
-    this.quedanAñadirV.textContent = `Quedan ${p.añadidosRestantes}${precio ? ` · ${precio}` : ''}`;
+    lineaPartes(this.quedanAñadirV, [`Quedan ${p.añadidosRestantes}`, precio]);
     this.quedanAñadirH.textContent = `(quedan ${p.añadidosRestantes})`;
     this.añadirBtn.classList.toggle('con-precio', !!precio);   // en horizontal, en dos líneas como en vertical
     lineaPartes(this.pesetasEl, [lineaPesetas(p.pesetas)]);
@@ -210,8 +210,10 @@ class PartidaParejas {
 
   pista() {
     if (this.terminada) return;
+    const yaMarcada = this.pistaMarcada;
     const pista = R.darPista(this.p);
-    if (pista) { sonar('pista'); this.pagar('pista'); }
+    // v2.0: volver a tocar «Pista» con la pareja ya marcada no cobra otra vez
+    if (pista) { sonar('pista'); if (!yaMarcada) this.pagar('pista'); }
     this.pistaMarcada = pista;
     this.sel = -1;
     if (pista === 'añadir') this.avisar('No quedan parejas a la vista. Toca «Añadir números».');
