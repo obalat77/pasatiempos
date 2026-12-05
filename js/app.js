@@ -7,6 +7,7 @@
 import { abrirBD } from './core/db.js';
 import { crearAjustes } from './core/ajustes.js';
 import { crearPartidas } from './core/partidas.js';
+import { crearHucha } from './core/hucha.js';
 import { iniciarTema } from './core/tema.js';
 import { iniciarSonido } from './core/sonido.js';
 import { iniciarActualizaciones } from './core/actualizacion.js';
@@ -72,11 +73,11 @@ function jugar(id, eleccion = { continuar: true }) {
 
 /**
  * Contexto que reciben las pantallas y los juegos (ESPECIFICACION.md §2.4):
- *   db, ajustes, partidas, navegar(ruta), jugar(id, eleccion)
+ *   db, ajustes, partidas, hucha (v2.0, §4.5), navegar(ruta), jugar(id, eleccion)
  * Los juegos reciben además `nueva`: { dificultad } si hay que empezar partida nueva,
  * o null para reanudar la guardada (si no hay, el juego decide).
  */
-const ctx = { db: null, ajustes: crearAjustes(), partidas: null, navegar, jugar };
+const ctx = { db: null, ajustes: crearAjustes(), partidas: null, hucha: null, navegar, jugar };
 
 async function mostrar() {
   const miTurno = ++turno;
@@ -119,6 +120,7 @@ async function mostrar() {
 async function arrancar() {
   ctx.db = await abrirBD();
   ctx.partidas = crearPartidas(ctx.db);
+  ctx.hucha = crearHucha(ctx.db);
   try {
     await ctx.ajustes.cargar(ctx.db);
   } catch (error) {

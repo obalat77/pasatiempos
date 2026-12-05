@@ -266,6 +266,11 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
   gap: 8px;
 }
 .herramienta svg { flex: none; width: 26px; height: 26px; }
+/* v2.0: precio de la ayuda debajo del nombre («Pista» / «2 pesetas») */
+.herramienta-columna { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.herramienta-precio { font-size: 1.125rem; font-weight: 400; white-space: nowrap; }
+.herramienta-columna.sin-precio .herramienta-precio { display: none; }
+.contador-errores .parte { white-space: nowrap; }
 .herramienta:disabled { opacity: 0.45; cursor: default; }
 .herramienta[aria-pressed="true"] {
   border-color: var(--acento);
@@ -288,6 +293,9 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
 .tarjeta-final p { font-size: 1.25rem; color: var(--texto-2); }
 .tarjeta-final .tiempo-final { font-size: 2.75rem; line-height: 1.1; font-weight: 700; color: var(--texto); font-variant-numeric: tabular-nums; }
 .tarjeta-final .destacado { font-weight: 700; color: var(--acento-texto); }
+.tarjeta-final .pesetas-final { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.tarjeta-final .pesetas-final p { color: var(--texto); }
+.tarjeta-final .pesetas-final p:first-child { font-weight: 700; }
 .tarjeta-final .botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
 /* Flotando sobre el juego (v1.8): centrada, con el velo de las ventanas detrás; lo de debajo no se mueve */
 .capa-final {

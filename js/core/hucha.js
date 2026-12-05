@@ -23,7 +23,11 @@ export const PRECIOS_DIFICULTAD = {
 /** Lo que se cobra al terminar, en veces la entrada, según el límite de errores. */
 export const VECES_COBRO = { 3: 2, 5: 1.5 };
 
-export const PRECIOS_PAREJAS = { entrada: 20, cobro: 60, pista: 5, añadir: 5 };
+// Parejas, medido con 2.000 partidas simuladas (fase 8): gana el 50 % quien no ve 1 de cada 3
+// parejas, el 66 % quien elige al azar y el 91 % quien mira un paso adelante; se añaden números
+// de 2,2 a 3,5 veces por partida. Con «Añadir números» a 2 pesetas, el despistado queda casi
+// igual (−2 por partida) y quien juega bien gana de 7 a 21.
+export const PRECIOS_PAREJAS = { entrada: 20, cobro: 50, pista: 5, añadir: 2 };
 export const PRECIO_PISTA_PALABRAS = 1;
 
 /** «1 peseta», «20 pesetas», «1.250 pesetas» */
@@ -133,6 +137,73 @@ export function resumenHucha(movimientos, juegos) {
   return { saldo, porJuego, ultimos };
 }
 
+// ---------- En la partida ----------
+// Lo usan los juegos con `ctx.hucha`. Si algo falla al guardar, la partida sigue.
+
+/** Línea de la partida: «Apuesta: 20 pesetas» o «Premio: 4 pesetas» (vacía si no hay pesetas). */
+export function lineaPesetas(pes) {
+  if (!pes || pes.sinPesetas && !pes.premio) return '';
+  return pes.apuesta ? `Apuesta: ${pesetas(pes.entrada)}` : `Premio: ${pesetas(pes.premio)}`;
+}
+
+/** Precio para el botón de la ayuda («2 pesetas»), o '' si es gratis. */
+export function textoPrecio(pes, que = 'pista') {
+  const precio = que === 'añadir' ? pes?.precioAñadir : pes?.precioPista;
+  return precio ? pesetas(precio) : '';
+}
+
+/** Al empezar: paga la entrada si es una apuesta. */
+export async function pagarEntrada(hucha, juego, pes) {
+  if (!hucha || !pes?.apuesta) return;
+  await hucha.mover(juego, 'entrada', -pes.entrada).catch((e) => console.error('No se pudo pagar la entrada', e));
+}
+
+/** Al usar una pista (`que` = 'pista') o «Añadir números» ('añadir'). Devuelve lo pagado. */
+export async function pagarAyudaEnPartida(hucha, juego, pes, que = 'pista') {
+  if (!hucha || !pes) return 0;
+  try {
+    const pago = pagarAyuda(pes, pes.apuesta ? await hucha.saldo() : 0, que);
+    if (pago) await hucha.mover(juego, que, -pago);
+    return pago;
+  } catch (e) {
+    console.error('No se pudo pagar la ayuda', e);
+    return 0;
+  }
+}
+
+/** Al terminar con éxito: cobra. Devuelve las líneas para la tarjeta del final. */
+export async function cobrarPartida(hucha, juego, pes) {
+  if (!hucha || !pes) return [];
+  try {
+    const cobro = cobroAlGanar(pes);
+    const { saldo } = await hucha.mover(juego, 'premio', cobro);
+    return [cobro ? `Has ganado ${pesetas(cobro)}` : 'Esta vez, sin premio', `En la hucha: ${pesetas(saldo)}`];
+  } catch (e) {
+    console.error('No se pudo cobrar', e);
+    return [];
+  }
+}
+
+/** Al perder: la entrada ya se pagó. Devuelve las líneas para la tarjeta del final. */
+export async function lineasPerdida(hucha, pes) {
+  if (!hucha || !pes) return [];
+  try {
+    const saldo = await hucha.saldo();
+    return [pes.apuesta ? `Has perdido la entrada: ${pesetas(pes.entrada)}` : 'Esta vez, sin premio',
+      `En la hucha: ${pesetas(saldo)}`];
+  } catch (e) {
+    console.error('No se pudo leer la hucha', e);
+    return [];
+  }
+}
+
+/** Aviso al empezar si no había pesetas para la entrada. */
+export function avisoSinPesetas(pes) {
+  return pes?.sinPesetas
+    ? `No tienes pesetas para la entrada (${pesetas(pes.entradaQueFalta)}). Esta partida es sin apuesta.`
+    : '';
+}
+
 // ---------- Guardado ----------
 
 /**
@@ -147,6 +218,8 @@ export function crearHucha(db, ahora = () => Date.now()) {
   async function saldo() {
     return (await movimientos()).reduce((s, m) => s + m.importe, SALDO_INICIAL);
   }
+
+  let cola = Promise.resolve();
 
   return {
     saldo,
@@ -166,12 +239,17 @@ export function crearHucha(db, ahora = () => Date.now()) {
      * Apunta un movimiento. Un pago (importe negativo) nunca deja la hucha por debajo de 0:
      * se paga lo que haya. Devuelve { importe, saldo } con lo que de verdad se ha apuntado.
      */
-    async mover(juego, concepto, importe) {
-      importe = Math.round(importe);
-      const antes = await saldo();
-      if (importe < 0) importe = -Math.min(-importe, Math.max(0, antes)) || 0;
-      if (importe !== 0) await db.poner('movimientos', { fecha: ahora(), juego, concepto, importe });
-      return { importe, saldo: antes + importe };
+    mover(juego, concepto, importe) {
+      // En fila: dos pagos seguidos (p. ej. dos pistas rápidas) no leen el mismo saldo.
+      const hecho = cola.then(async () => {
+        importe = Math.round(importe);
+        const antes = await saldo();
+        if (importe < 0) importe = -Math.min(-importe, Math.max(0, antes)) || 0;
+        if (importe !== 0) await db.poner('movimientos', { fecha: ahora(), juego, concepto, importe });
+        return { importe, saldo: antes + importe };
+      });
+      cola = hecho.catch(() => {});
+      return hecho;
     },
 
     /** «Empezar de cero»: borra los movimientos y vuelve a SALDO_INICIAL desde hoy. */

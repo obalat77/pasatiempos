@@ -4,15 +4,17 @@ import { h } from './ui.js';
 import { tiempo } from './formato.js';
 
 /**
- * @param {{ titulo: string, texto: string, segundos?: number, destacado?: string,
+ * @param {{ titulo: string, texto: string, segundos?: number, destacado?: string, pesetas?: string[],
  *           alOtraPartida: () => void, alInicio: () => void, textoOtra?: string }} opciones
+ *   pesetas (v2.0, §4.5): líneas de la hucha («Has ganado 40 pesetas», «En la hucha: …»).
  */
-export function tarjetaFinal({ titulo, texto, segundos, destacado, alOtraPartida, alInicio, textoOtra = 'Otra partida' }) {
+export function tarjetaFinal({ titulo, texto, segundos, destacado, pesetas = [], alOtraPartida, alInicio, textoOtra = 'Otra partida' }) {
   return h('section', { class: 'tarjeta-final', role: 'status' },
     h('h2', {}, titulo),
     h('p', {}, texto),
     segundos !== undefined ? h('p', { class: 'tiempo-final' }, tiempo(segundos)) : null,
     destacado ? h('p', { class: 'destacado' }, destacado) : null,
+    pesetas.length ? h('div', { class: 'pesetas-final' }, pesetas.map((t) => h('p', {}, t))) : null,
     h('div', { class: 'botones' },
       h('button', { type: 'button', class: 'boton boton-principal', on: { click: alOtraPartida } }, textoOtra),
       h('button', { type: 'button', class: 'boton boton-secundario', on: { click: alInicio } }, 'Inicio')));
@@ -41,4 +43,19 @@ export function datoDestacado({ record, pistas }) {
 /** ¿Es `segundos` mejor que todos los tiempos anteriores con éxito? (falso si no había ninguno) */
 export function esRecord(segundos, anteriores) {
   return anteriores.length > 0 && anteriores.every((r) => segundos < r.duracionSeg);
+}
+
+/**
+ * Aviso que flota sobre el juego hasta que se toca su botón (v2.0: p. ej. «Sin apuesta», si no
+ * hay pesetas para la entrada). Devuelve una promesa que se resuelve al cerrarlo.
+ */
+export function avisoFlotante(raiz, { titulo, texto, boton = 'Empezar' }) {
+  return new Promise((resolver) => {
+    let capa = null;
+    const cerrar = () => { capa?.remove(); resolver(); };
+    capa = mostrarFlotante(raiz, h('section', { class: 'tarjeta-final' },
+      h('h2', {}, titulo),
+      h('p', {}, texto),
+      h('button', { type: 'button', class: 'boton boton-principal boton-grande boton-ancho', on: { click: cerrar } }, boton)));
+  });
 }

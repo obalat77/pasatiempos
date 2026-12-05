@@ -70,8 +70,8 @@ test('pistas: con apuesta se pagan de la hucha (lo que haya); sin apuesta bajan 
 
 test('Parejas: «Añadir números» cuesta con apuesta', () => {
   const p = pesetasParejas(100);
-  assert.equal(pagarAyuda(p, 100, 'añadir'), 5);
-  assert.equal(cobroAlGanar(p), 60);
+  assert.equal(pagarAyuda(p, 100, 'añadir'), 2);
+  assert.equal(cobroAlGanar(p), 50);
 });
 
 test('Rummy: a peseta el punto, pagando 50 como mucho', () => {

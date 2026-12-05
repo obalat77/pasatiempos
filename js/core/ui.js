@@ -133,3 +133,28 @@ export function siNo(etiqueta, activo, alCambiar) {
   control.classList.add('segmentado-si-no');
   return control;
 }
+
+/**
+ * v2.0 (§4.5): precio de una ayuda debajo del texto de su botón («Pista» / «2 pesetas»).
+ * Sin texto, se quita. El nombre del botón para el lector de pantalla lo incluye.
+ */
+export function ponerPrecio(boton, texto) {
+  let columna = boton.querySelector('.herramienta-columna');
+  if (!columna) {
+    if (!texto) return;
+    const nombre = [...boton.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && n.tagName !== 'svg'));
+    columna = h('span', { class: 'herramienta-columna' }, h('span', { class: 'herramienta-nombre' }, nombre),
+      h('span', { class: 'herramienta-precio' }));
+    boton.append(columna);
+  }
+  columna.querySelector('.herramienta-precio').textContent = texto || '';
+  columna.classList.toggle('sin-precio', !texto);
+}
+
+/** v2.0: rellena una línea con partes («Apuesta: 20 pesetas», «Errores: 1 de 3») que no se parten por dentro. */
+export function lineaPartes(el, partes) {
+  const visibles = partes.filter(Boolean);
+  el.replaceChildren(...visibles.flatMap((t, i) => [i ? h('span', { class: 'separador', 'aria-hidden': 'true' }, ' · ') : null,
+    h('span', { class: 'parte' }, t)].filter(Boolean)));
+  el.hidden = !visibles.length;
+}
