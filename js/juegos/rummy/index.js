@@ -9,7 +9,7 @@ import { crearAzar } from '../../core/azar.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import { mostrarFlotante } from '../../core/final.js';
-import { pesetas as textoPesetas, pesetasRummy } from '../../core/hucha.js';
+import { pesetasRummy, lineasRummy } from '../../core/hucha.js';
 import { sonar } from '../../core/sonido.js';
 import * as R from './reglas.js';
 import { volar, centrada, seMueve, sinMovimiento } from './vuelo.js';
@@ -1186,10 +1186,9 @@ class PartidaRummy {
   async cobrarPesetas() {
     if (!this.p.pesetas || !this.ctx.hucha) return [];
     try {
-      const { importe, saldo } = await this.ctx.hucha.mover(ID, 'rummy', pesetasRummy(this.p.puntos[0]));
-      const linea = importe > 0 ? `Has ganado ${textoPesetas(importe)}`
-        : importe < 0 ? `Has pagado ${textoPesetas(-importe)}` : 'Esta vez, sin pesetas';
-      return [linea, `En la hucha: ${textoPesetas(saldo)}`];
+      const debido = pesetasRummy(this.p.puntos[0]);
+      const { importe, saldo } = await this.ctx.hucha.mover(ID, 'rummy', debido);
+      return lineasRummy(debido, importe, saldo);
     } catch (e) {
       console.error('No se pudo apuntar en la hucha', e);
       return [];

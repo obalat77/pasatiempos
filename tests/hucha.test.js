@@ -4,7 +4,7 @@ import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
   pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, notaDificultad, textoConcepto,
-  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada,
+  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy,
 } from '../js/core/hucha.js';
 
 test('se escribe con letras y punto de millar', () => {
@@ -177,4 +177,12 @@ test('aviso al empezar: entrada pagada o sin apuesta', () => {
     ['Has pagado 20 pesetas por entrar.', 'Si dejas el tablero vacío, cobras 50 pesetas.']);
   assert.equal(avisoEntrada(pesetasDificultad('dificil', 3, 5)).titulo, 'Sin apuesta');
   assert.equal(avisoEntrada(pesetasDificultad('facil', 0, 0)), null);
+});
+
+test('Rummy: la tarjeta explica si la hucha no llegaba', () => {
+  assert.deepEqual(lineasRummy(-21, -11, 0), ['Has pagado 11 pesetas', 'Te tocaba pagar 21 pesetas, pero solo tenías 11 pesetas.', 'En la hucha: 0 pesetas']);
+  assert.deepEqual(lineasRummy(-21, -21, 79), ['Has pagado 21 pesetas', 'En la hucha: 79 pesetas']);
+  assert.deepEqual(lineasRummy(-21, 0, 0), ['No has pagado nada', 'Te tocaba pagar 21 pesetas, pero la hucha estaba vacía.', 'En la hucha: 0 pesetas']);
+  assert.deepEqual(lineasRummy(73, 73, 173), ['Has ganado 73 pesetas', 'En la hucha: 173 pesetas']);
+  assert.deepEqual(lineasRummy(0, 0, 100), ['Esta vez, sin pesetas', 'En la hucha: 100 pesetas']);
 });

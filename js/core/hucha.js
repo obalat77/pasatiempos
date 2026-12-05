@@ -341,3 +341,19 @@ export function historicoHucha(movimientos, hoy = new Date()) {
   return filas;
 }
 
+/**
+ * Líneas de la tarjeta final del Rummy. `debido`: lo que tocaba (pesetasRummy); `importe`: lo que
+ * se ha movido de verdad (menos si la hucha no llegaba); `saldo`: lo que queda.
+ */
+export function lineasRummy(debido, importe, saldo) {
+  const lineas = [];
+  if (importe > 0) lineas.push(`Has ganado ${pesetas(importe)}`);
+  else if (debido < 0 && importe === 0) lineas.push('No has pagado nada', `Te tocaba pagar ${pesetas(-debido)}, pero la hucha estaba vacía.`);
+  else if (importe < 0) {
+    lineas.push(`Has pagado ${pesetas(-importe)}`);
+    if (-importe < -debido) lineas.push(`Te tocaba pagar ${pesetas(-debido)}, pero solo tenías ${pesetas(-importe)}.`);
+  } else lineas.push('Esta vez, sin pesetas');
+  lineas.push(`En la hucha: ${pesetas(saldo)}`);
+  return lineas;
+}
+
