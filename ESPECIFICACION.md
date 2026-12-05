@@ -396,7 +396,7 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 - *Objetivo.* Quedarte sin fichas antes que Lola, Paco y Carmen.
 - *Combinaciones.* Serie: 3 o 4 fichas del mismo número y de colores distintos (7 rojo, 7 azul, 7 negro). Escalera: 3 o más números seguidos del mismo color (4, 5 y 6 azules). El comodín (la carita) sirve por cualquier ficha.
 - *Cómo se juega.* 1) En tu turno, toca una ficha de tu atril y después dónde ponerla: una combinación de la mesa o «Nueva combinación». También puedes arrastrarla. 2) Cuando todo esté bien, toca «Terminar turno». Si pones tu última ficha y todo está bien, ganas al momento, sin tocar nada más. 3) Si no puedes o no quieres poner nada, toca «Robar ficha» (es el mismo botón: dice una cosa u otra según hayas puesto fichas o no).
-- *La primera vez.* Tus primeras fichas en la mesa tienen que sumar al menos 30 puntos, solo con fichas tuyas. Después ya puedes cambiar de sitio las fichas de la mesa, siempre que al terminar todo quede bien.
+- *La primera vez.* Tus primeras fichas en la mesa tienen que sumar al menos 30 puntos, en combinaciones nuevas hechas solo con fichas tuyas: esa vez no puedes añadirlas a las combinaciones que ya hay en la mesa. Después ya puedes cambiar de sitio las fichas de la mesa, siempre que al terminar todo quede bien.
 - *Los botones.* Los dos «Ordenar»: el de los tres sietes junta los números iguales y el del 7 8 9, las escaleras; separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas. «Deshacer jugada»: devuelve todo a como estaba al empezar tu turno; tócalo también si has puesto fichas y prefieres robar.
 - *Consejo.* Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.
 
