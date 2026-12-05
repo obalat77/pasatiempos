@@ -106,7 +106,7 @@ async function mostrar() {
       return;
     }
     const pantalla = PANTALLAS[seccion] || inicio;
-    const fin = await pantalla.montar(hueco, ctx);
+    const fin = await pantalla.montar(hueco, { ...ctx, subruta: id });   // p. ej. #/estadisticas/hucha
     if (typeof fin === 'function') {
       if (miTurno === turno) desmontarActual = fin;
       else fin();

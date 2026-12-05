@@ -151,16 +151,48 @@ export const CONCEPTOS = {
  */
 export function resumenHucha(movimientos, juegos) {
   const porJuego = Object.fromEntries(juegos.map((j) => [j, { ganado: 0, perdido: 0, total: 0 }]));
+  const enOrden = [...movimientos].sort((a, b) => a.fecha - b.fecha || (a.id ?? 0) - (b.id ?? 0));
   let saldo = SALDO_INICIAL;
-  for (const m of movimientos) {
+  let maximo = SALDO_INICIAL;
+  let ganado = 0;
+  let perdido = 0;
+  for (const m of enOrden) {
     saldo += m.importe;
+    maximo = Math.max(maximo, saldo);
+    if (m.importe > 0) ganado += m.importe; else perdido -= m.importe;
     const fila = porJuego[m.juego];
     if (!fila) continue;
     if (m.importe > 0) fila.ganado += m.importe; else fila.perdido -= m.importe;
     fila.total += m.importe;
   }
-  const ultimos = [...movimientos].sort((a, b) => b.fecha - a.fecha || (b.id ?? 0) - (a.id ?? 0)).slice(0, 10);
-  return { saldo, porJuego, ultimos };
+  // Últimos movimientos: los seguidos del mismo juego, la misma clase y el mismo día, juntos
+  // («9 pistas», −45), para que unas cuantas pistas no tapen lo demás.
+  const grupos = [];
+  for (const m of enOrden) {
+    const ultimo = grupos[grupos.length - 1];
+    if (ultimo && ultimo.juego === m.juego && ultimo.concepto === m.concepto && mismoDia(ultimo.fecha, m.fecha)) {
+      ultimo.veces++;
+      ultimo.importe += m.importe;
+      ultimo.fecha = m.fecha;
+    } else {
+      grupos.push({ juego: m.juego, concepto: m.concepto, fecha: m.fecha, importe: m.importe, veces: 1 });
+    }
+  }
+  const ultimos = grupos.reverse().slice(0, 10);
+  return { saldo, maximo, ganado, perdido, porJuego, ultimos };
+}
+
+function mismoDia(a, b) {
+  const x = new Date(a), y = new Date(b);
+  return x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate();
+}
+
+/** «Pista», «9 pistas», «Premio (3 veces)» */
+export function textoConcepto(concepto, veces = 1) {
+  const nombre = CONCEPTOS[concepto] || concepto;
+  if (veces === 1) return nombre;
+  if (concepto === 'pista') return `${veces} pistas`;
+  return `${nombre} (${veces} veces)`;
 }
 
 // ---------- En la partida ----------

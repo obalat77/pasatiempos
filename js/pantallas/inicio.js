@@ -2,6 +2,7 @@
 // referencia visual diseno/estilo-a.html).
 import { h, icono } from '../core/ui.js';
 import { fechaLarga } from '../core/formato.js';
+import { pesetas } from '../core/hucha.js';
 import { JUEGOS } from '../juegos/catalogo.js';
 import { elegirPartida } from './elegir-partida.js';
 
@@ -86,9 +87,18 @@ function tarjetaContinuar(partida, jugar) {
 
 export async function montar(contenedor, ctx) {
   const { navegar, partidas } = ctx;
+  // v2.0 (§4.5): lo que hay en la hucha; abre la Hucha de Estadísticas
+  let saldo = null;
+  try { saldo = await ctx.hucha?.saldo(); } catch (e) { console.error('No se pudo leer la hucha', e); }
   const cabecera = h('header', { class: 'inicio-cabecera' },
-    h('h1', {}, 'Pasatiempos'),
-    h('p', {}, fechaLarga(new Date())));
+    h('div', { class: 'inicio-titulo' },
+      h('h1', {}, 'Pasatiempos'),
+      h('p', {}, fechaLarga(new Date()))),
+    saldo === null || saldo === undefined ? null : h('button', {
+      type: 'button', class: 'boton boton-claro inicio-hucha',
+      'aria-label': `En la hucha: ${pesetas(saldo)}. Ver la hucha`,
+      on: { click: () => navegar('estadisticas/hucha') },
+    }, h('span', { class: 'inicio-hucha-etiqueta' }, 'En la hucha'), h('span', { class: 'inicio-hucha-saldo' }, pesetas(saldo))));
 
   // «Continuar partida»: la más reciente de un juego disponible.
   let continuar = null;

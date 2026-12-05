@@ -1,7 +1,8 @@
 // Pantalla de Estadísticas (ESPECIFICACION.md §4.2; diseños Stats-*).
-import { h, barraJuego, segmentado } from '../core/ui.js';
+import { h, barraJuego, segmentado, dialogo } from '../core/ui.js';
+import { resumenHucha, pesetas, conSigno, textoConcepto, SALDO_INICIAL } from '../core/hucha.js';
 import { calcularEstadisticas, esExito } from '../core/estadisticas.js';
-import { fechaRelativa, numero, tiempo, duracionTexto } from '../core/formato.js';
+import { fechaRelativa, fechaLarga, numero, tiempo, duracionTexto } from '../core/formato.js';
 import { DIFICULTADES, juegosDisponibles, buscarJuego } from '../juegos/catalogo.js';
 
 // Juego elegido en el selector; se recuerda mientras la app esté abierta.
@@ -80,6 +81,41 @@ function contenidoRummy(juego, resultados) {
       lista('Últimas partidas', ultimas, 'Aún no has jugado ninguna partida.')));
 }
 
+/**
+ * v2.0 (§4.5): la Hucha. Lo que hay, desde cuándo, lo ganado y perdido en cada juego, los
+ * últimos movimientos y «Empezar de cero».
+ */
+function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
+  const juegos = juegosDisponibles();
+  const { saldo, maximo, ganado, perdido, porJuego, ultimos } = resumenHucha(movimientos, juegos.map((j) => j.id));
+  const cifras = h('section', { class: 'cifras-grid', 'aria-label': 'Resumen' },
+    cifra(numero(saldo), saldo === 1 ? 'Peseta en la hucha' : 'Pesetas en la hucha'),
+    cifra(numero(maximo), 'Lo más que ha tenido'),
+    cifra(conSigno(ganado), 'Ganado'),
+    cifra(conSigno(-perdido), 'Perdido'));
+  const fila = (juego) => {
+    const r = porJuego[juego.id];
+    return h('div', { class: 'lista-fila' },
+      h('span', {}, juego.nombreCorto),
+      h('span', { class: 'lista-derecha' },
+        r.ganado || r.perdido
+          ? h('span', { class: 'texto-2 cifras' }, `${conSigno(r.ganado)} y ${conSigno(-r.perdido)}`)
+          : h('span', { class: 'texto-2' }, 'Sin pesetas'),
+        h('span', { class: 'negrita cifras' }, conSigno(r.total))));
+  };
+  const movs = ultimos.map((m) => h('div', { class: 'lista-fila' },
+    h('span', {}, [fechaRelativa(new Date(m.fecha)), buscarJuego(m.juego)?.nombreCorto, textoConcepto(m.concepto, m.veces)].filter(Boolean).join(' · ')),
+    h('span', { class: `negrita cifras${m.importe > 0 ? ' resultado-exito' : ''}` }, conSigno(m.importe))));
+  return h('div', { class: 'estadisticas-cuerpo hucha' },
+    h('div', { class: 'hucha-resumen' },
+      cifras,
+      h('p', { class: 'hucha-desde' }, `Desde el ${fechaLarga(new Date(desde))}. Al empezar había ${pesetas(SALDO_INICIAL)}.`),
+      h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, 'Empezar de cero')),
+    h('div', { class: 'estadisticas-listas' },
+      lista('Por juego', juegos.map(fila), ''),
+      lista('Últimos movimientos', movs, 'Aún no se ha ganado ni perdido nada.')));
+}
+
 function contenido(juego, resultados) {
   if (juego.porNiveles) return contenidoNiveles(juego, resultados);
   if (juego.estadisticasRummy) return contenidoRummy(juego, resultados);
@@ -117,24 +153,50 @@ function contenido(juego, resultados) {
       lista('Últimas partidas', ultimas, 'Aún no has jugado ninguna partida.')));
 }
 
-export async function montar(contenedor, { navegar, partidas }) {
+export async function montar(contenedor, { navegar, partidas, hucha, subruta }) {
   const disponibles = juegosDisponibles();
-  if (!juegoElegido || !disponibles.some((j) => j.id === juegoElegido)) juegoElegido = disponibles[0].id;
+  if (subruta === 'hucha' && hucha) juegoElegido = 'hucha';   // v2.0: desde Inicio
+  if (!juegoElegido || !(disponibles.some((j) => j.id === juegoElegido) || (juegoElegido === 'hucha' && hucha))) {
+    juegoElegido = disponibles[0].id;
+  }
 
   const resultados = await partidas.resultados();
   const titulo = h('h1', {});
   const zona = h('div', { class: 'estadisticas-zona' });
+  const datosHucha = async () => ({ movimientos: await hucha.movimientos(), desde: await hucha.desde() });
+  let datos = hucha ? await datosHucha().catch((e) => { console.error(e); return { movimientos: [], desde: Date.now() }; }) : null;
+
+  const empezarDeCero = async () => {
+    const si = await dialogo({
+      titulo: 'Empezar de cero',
+      contenido: (cerrar) => h('div', { class: 'dialogo-cuerpo' },
+        h('p', { class: 'dialogo-pesetas' }, `¿Empezar la hucha de cero? Se borra lo ganado y perdido y vuelve a tener ${pesetas(SALDO_INICIAL)}.`),
+        h('div', { class: 'dialogo-botones' },
+          h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => cerrar(true) } }, 'Empezar de cero'),
+          h('button', { type: 'button', class: 'boton boton-secundario', on: { click: () => cerrar(false) } }, 'Cancelar'))),
+    });
+    if (!si) return;
+    await hucha.empezarDeCero();
+    datos = await datosHucha();
+    pintar();
+  };
 
   const pintar = () => {
+    if (juegoElegido === 'hucha') {
+      titulo.textContent = 'Estadísticas';
+      zona.replaceChildren(contenidoHucha(datos, empezarDeCero));
+      return;
+    }
     const juego = buscarJuego(juegoElegido);
     // Con un solo juego no hay selector: el nombre va en el título.
     titulo.textContent = disponibles.length > 1 ? 'Estadísticas' : `Estadísticas · ${juego.nombre}`;
     zona.replaceChildren(contenido(juego, resultados));
   };
 
-  const selector = disponibles.length > 1
-    ? segmentado('Juego', disponibles.map((j) => ({ valor: j.id, texto: j.nombreCorto, clase: `juego-${j.id}` })), juegoElegido,
-        (id) => { juegoElegido = id; pintar(); })
+  const opciones = disponibles.map((j) => ({ valor: j.id, texto: j.nombreCorto, clase: `juego-${j.id}` }));
+  if (hucha) opciones.push({ valor: 'hucha', texto: 'Hucha', clase: 'opcion-hucha' });   // v2.0
+  const selector = opciones.length > 1
+    ? segmentado('Juego', opciones, juegoElegido, (id) => { juegoElegido = id; pintar(); })
     : null;
   selector?.classList.add('selector-juego');
 

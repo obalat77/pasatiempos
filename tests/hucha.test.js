@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
-  pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, fraseEleccion, notaDificultad,
+  pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, fraseEleccion, notaDificultad, textoConcepto,
 } from '../js/core/hucha.js';
 
 test('se escribe con letras y punto de millar', () => {
@@ -89,9 +89,29 @@ test('resumen por juego y últimos movimientos', () => {
   ];
   const r = resumenHucha(movs, ['sudoku', 'rummy', 'parejas']);
   assert.equal(r.saldo, SALDO_INICIAL - 20 + 40 - 34);
+  assert.equal(r.maximo, SALDO_INICIAL + 20);
+  assert.equal(r.ganado, 40);
+  assert.equal(r.perdido, 54);
   assert.deepEqual(r.porJuego.sudoku, { ganado: 40, perdido: 20, total: 20 });
   assert.deepEqual(r.porJuego.parejas, { ganado: 0, perdido: 0, total: 0 });
-  assert.deepEqual(r.ultimos.map((m) => m.id), [3, 2, 1]);
+  assert.deepEqual(r.ultimos.map((m) => m.concepto), ['rummy', 'premio', 'entrada']);
+});
+
+test('los movimientos seguidos iguales se juntan', () => {
+  const dia = new Date(2026, 11, 5, 10).getTime();
+  const movs = [
+    { id: 1, fecha: dia, juego: 'parejas', concepto: 'entrada', importe: -20 },
+    { id: 2, fecha: dia + 1, juego: 'parejas', concepto: 'pista', importe: -5 },
+    { id: 3, fecha: dia + 2, juego: 'parejas', concepto: 'pista', importe: -5 },
+    { id: 4, fecha: dia + 3, juego: 'parejas', concepto: 'añadir', importe: -2 },
+    { id: 5, fecha: dia + 4, juego: 'parejas', concepto: 'pista', importe: -3 },
+  ];
+  const { ultimos } = resumenHucha(movs, ['parejas']);
+  assert.deepEqual(ultimos.map((m) => [m.concepto, m.veces, m.importe]),
+    [['pista', 1, -3], ['añadir', 1, -2], ['pista', 2, -10], ['entrada', 1, -20]]);
+  assert.equal(textoConcepto('pista', 2), '2 pistas');
+  assert.equal(textoConcepto('premio', 3), 'Premio (3 veces)');
+  assert.equal(textoConcepto('añadir'), 'Añadir números');
 });
 
 test('hucha guardada: nunca baja de 0, y empezar de cero', async () => {

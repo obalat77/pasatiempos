@@ -184,6 +184,7 @@ html:has(.dialogo[open]), html:has(.dialogo[open]) body { overflow: hidden; }
 }
 .dialogo-cerrar svg { width: 1.75rem; height: 1.75rem; }
 .dialogo-cuerpo { display: flex; flex-direction: column; gap: 14px; }
+.dialogo-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* v2.0: sí / no */
 /* Ventana de ayuda (v1.7): un 50 % más ancha que las demás (900 px) y texto que se desplaza */
 .dialogo.dialogo-ayuda { width: min(900px, calc(100vw - 48px)); }
 .ayuda { gap: 22px; padding: 0 8px; }
