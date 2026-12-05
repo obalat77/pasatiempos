@@ -30,8 +30,8 @@ export async function elegirPartida(juego, { db, partidas, hucha, ajustes }) {
           h('button', { type: 'button', class: 'dialogo-seguir', on: { click: () => cerrar({ continuar: true }) } },
             h('span', { class: 'dialogo-seguir-titulo' }, 'Seguir con la partida empezada'),
             detalle ? h('span', { class: 'dialogo-seguir-detalle' }, detalle) : null),
-          h('p', { class: 'dialogo-subtitulo' },
-            juego.dificultades.length ? 'O empieza una nueva:' : 'O empieza otra:'));
+          // Sin dificultades (Parejas, Rummy) basta el botón «Nueva partida», sin el «O empieza otra:»
+          juego.dificultades.length ? h('p', { class: 'dialogo-subtitulo' }, 'O empieza una nueva:') : null);
       } else {
         partes.push(h('p', { class: 'dialogo-subtitulo' }, 'Elige la dificultad'));
       }
@@ -47,8 +47,11 @@ export async function elegirPartida(juego, { db, partidas, hucha, ajustes }) {
             hucha && notaDificultad(juego.id, dif, limite) ? h('span', { class: 'dialogo-nivel-precio' }, notaDificultad(juego.id, dif, limite)) : null,
             dif === ultima ? h('span', { class: 'dialogo-nivel-nota', 'aria-hidden': 'true' }, 'la última vez') : null))));
       } else {
+        const nota = hucha ? notaDificultad(juego.id, null, 0) : '';
         partes.push(h('button', { type: 'button', class: 'dialogo-nivel dialogo-nivel-ancho',
-          on: { click: () => cerrar({ dificultad: null }) } }, 'Nueva partida'));
+          'aria-label': ['Nueva partida', nota].filter(Boolean).join(', '),
+          on: { click: () => cerrar({ dificultad: null }) } }, 'Nueva partida',
+          nota ? h('span', { class: 'dialogo-nivel-precio' }, nota) : null));
       }
       return h('div', { class: 'dialogo-cuerpo' }, partes);
     },

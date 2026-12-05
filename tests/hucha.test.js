@@ -135,7 +135,9 @@ test('hucha guardada: nunca baja de 0, y empezar de cero', async () => {
 test('textos de la ventana de elegir partida', () => {
   assert.equal(notaDificultad('sudoku', 'medio', 3), 'Entrada: 20 pesetas');
   assert.equal(notaDificultad('calculos', 'experto', 0), 'Premio: 16 pesetas');
-  assert.equal(notaDificultad('parejas', null, 0), '');
+  assert.equal(notaDificultad('parejas', null, 0), 'Entrada: 20 pesetas');
+  assert.equal(notaDificultad('rummy', null, 0), 'A peseta el punto');
+  assert.equal(notaDificultad('palabras', null, 0), '');
 });
 
 test('dos pagos a la vez no leen el mismo saldo', async () => {

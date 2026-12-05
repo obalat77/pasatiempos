@@ -118,6 +118,9 @@ export const CON_LIMITE = ['sudoku', 'sumas', 'calculos'];
 
 /** Nota de cada botón de dificultad: «Entrada: 20 pesetas» o «Premio: 4 pesetas». */
 export function notaDificultad(juego, dificultad, limite) {
+  // Sin dificultades: la nota va en el botón «Nueva partida»
+  if (juego === 'parejas') return `Entrada: ${pesetas(PRECIOS_PAREJAS.entrada)}`;
+  if (juego === 'rummy') return 'A peseta el punto';
   if (!CON_LIMITE.includes(juego)) return '';
   const precios = PRECIOS_DIFICULTAD[dificultad];
   if (!precios) return '';
