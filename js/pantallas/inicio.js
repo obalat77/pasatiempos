@@ -1,7 +1,6 @@
 // Pantalla de Inicio (ESPECIFICACION.md §4.1 y §3.3, v1.6: baldosas de colores por juego;
 // referencia visual diseno/estilo-a.html).
 import { h, icono } from '../core/ui.js';
-import { fechaLarga } from '../core/formato.js';
 import { pesetas } from '../core/hucha.js';
 import { JUEGOS } from '../juegos/catalogo.js';
 import { elegirPartida } from './elegir-partida.js';
@@ -92,8 +91,7 @@ export async function montar(contenedor, ctx) {
   try { saldo = await ctx.hucha?.saldo(); } catch (e) { console.error('No se pudo leer la hucha', e); }
   const cabecera = h('header', { class: 'inicio-cabecera' },
     h('div', { class: 'inicio-titulo' },
-      h('h1', {}, 'Pasatiempos'),
-      h('p', {}, fechaLarga(new Date()))),
+      h('h1', {}, 'Pasatiempos')),
     saldo === null || saldo === undefined ? null : h('button', {
       type: 'button', class: 'boton boton-claro inicio-hucha',
       'aria-label': `En la hucha: ${pesetas(saldo)}. Ver la hucha`,
