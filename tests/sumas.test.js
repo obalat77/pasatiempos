@@ -85,9 +85,9 @@ test('regla del 45: si en una fila todos los grupos caben enteros menos uno, sab
   const azar = crearAzar(15);
   const solucion = solucionAleatoria(azar);
   const { grupos, grupoDe } = hacerGrupos(solucion, { min: 2, max: 4 }, azar);
-  const { r45, r45varias } = prepararReglas(grupos, grupoDe);
+  const { r45 } = prepararReglas(grupos, grupoDe);
   // Toda suma deducida tiene que cuadrar con la solución
-  for (const r of [...r45, ...r45varias]) {
+  for (const r of r45) {
     assert.equal(r.suma, r.celdas.reduce((s, c) => s + solucion[c], 0));
     assert.ok(r.celdas.length >= 1 && r.celdas.length <= 4);
   }

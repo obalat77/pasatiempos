@@ -1,8 +1,8 @@
 # Pasatiempos — Especificación
 
-Versión 1.9 · 5 de diciembre de 2026 (v1.6: rediseño visual «Cada juego, su color»; v1.7 y v1.8: ajustes a petición del usuario; v1.9: sexto juego, el Sudoku de sumas, §5.7, en preparación)
+Versión 1.9 · 5 de diciembre de 2026 (v1.6: rediseño visual «Cada juego, su color»; v1.7 y v1.8: ajustes a petición del usuario; v1.9: sexto juego, el Sudoku de sumas, §5.7)
 
-Aplicación web instalable (PWA) para iPad con seis juegos de mesa y lógica (el sexto, el Sudoku de sumas, en preparación: fase 7), pensada para **una persona mayor**. Uso personal: sin anuncios, sin servidores, sin cuentas, sin internet después de instalarla.
+Aplicación web instalable (PWA) para iPad con seis juegos de mesa y lógica (el sexto, el Sudoku de sumas, desde la v1.9: fase 7), pensada para **una persona mayor**. Uso personal: sin anuncios, sin servidores, sin cuentas, sin internet después de instalarla.
 
 Referencia visual: carpeta `diseno/` del repositorio (ver `diseno/README.md`). Si este documento y los diseños no coinciden, **manda este documento**; si este documento no dice nada, mandan los diseños.
 
@@ -398,7 +398,7 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 - *Los botones.* Los dos «Ordenar»: el de los tres sietes junta los números iguales y el del 7 8 9, las escaleras; separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas. «Deshacer jugada»: devuelve todo a como estaba al empezar tu turno; tócalo también si has puesto fichas y prefieres robar.
 - *Consejo.* Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.
 
-### 5.7 Sudoku de sumas (v1.9, en preparación: fase 7)
+### 5.7 Sudoku de sumas (v1.9, fase 7)
 Juego aparte, no un modo del Sudoku (decisión del usuario). Es un Sudoku «killer»: las reglas del Sudoku y, además, las casillas están repartidas en **grupos** (en los textos técnicos, «jaulas»), cada uno con la **suma** de sus números en la esquina; dentro de un grupo no se repite ningún número. Lleva **cifras de partida** que dependen de la dificultad, como el Sudoku.
 
 **Barra:** título «Sudoku de sumas»; si no cabe en una línea (vertical con texto Grande), se reduce hasta que quepa, sin bajar de 22 px, para que la barra no crezca.
@@ -415,22 +415,22 @@ Juego aparte, no un modo del Sudoku (decisión del usuario). Es un Sudoku «kill
 3. **Cifras de partida:** se empieza con el tablero lleno y se quitan números en orden aleatorio; cada hueco se mantiene solo si el tablero se sigue pudiendo resolver **por deducción** con las técnicas permitidas en esa dificultad. Eso garantiza también que la solución es única, y además se comprueba en las pruebas con un resolutor por búsqueda que conoce los grupos.
 4. Se comprueba que necesita la técnica mínima de su dificultad; si no, otra solución. Con un tiempo máximo y, si se acaba, el mejor tablero encontrado (como el Sudoku).
 
-**Técnicas del resolutor «humano»** (por niveles, como en el Sudoku):
-1. Casilla con un solo candidato, número que solo cabe en un sitio, y **combinaciones de cada grupo** (con su suma y su tamaño, qué números pueden ir en cada casilla: un 3 en dos casillas solo puede ser 1 y 2).
-2. Intersecciones de bloque y línea, y **número obligado de un grupo**: si todas las combinaciones de un grupo llevan un número y el grupo está entero en una fila, columna o bloque, ese número no puede ir en el resto.
-3. **Regla del 45** en una fila, columna o bloque: lo que falta para 45 después de restar los grupos que caben enteros dentro es la suma de las casillas que quedan (hasta 4 casillas); y lo que sobresale, al revés.
-4. Regla del 45 con 2 o 3 filas o columnas seguidas (90 y 135), y parejas desnudas.
+**Técnicas del resolutor «humano»** (por niveles, como en el Sudoku). v1.9, revisadas a petición del usuario («en general son demasiado difíciles»): la primera versión clasificaba como «fácil» repasar las combinaciones de cada grupo casilla a casilla, que obliga a apuntar notas y a saberse las combinaciones de memoria. Las guías coinciden en que un Sudoku de sumas fácil tiene **más cifras de partida, grupos pequeños** (de 2 casillas sobre todo) y **grupos a los que les falta una casilla** («un grupo de 10 con un 6 puesto: la otra es un 4»), y que la regla del 45 es ya de nivel medio o alto ([sudoku.com, fácil](https://sudoku.com/killer/easy) y [medio](https://sudoku.com/killer/medium); [SudoCue](https://sudocue.net/killerguide.php); [SudokuWiki](https://www.sudokuwiki.org/Killer_Combinations)). Los dos primeros niveles se hacen **sin notas**:
+1. Casilla con un solo candidato, número que solo cabe en un sitio, y **última casilla vacía de un grupo** (lo que falta para la suma).
+2. **Grupos con una sola combinación posible** (3 en dos casillas = 1 + 2; 17 = 8 + 9; 6 en tres = 1 + 2 + 3; 24 = 7 + 8 + 9).
+3. **Tabla de combinaciones**: qué números caben en un grupo según la suma que le queda, aunque haya varias combinaciones; e intersecciones de bloque y línea.
+4. Combinaciones casilla a casilla (con las notas), número obligado de un grupo que está entero en una fila, columna o bloque, y **regla del 45** en una fila, columna o bloque: lo que falta para 45 después de restar los grupos que caben enteros dentro es la suma de las casillas que quedan (hasta 4 casillas); y lo que sobresale, al revés.
 
-**Dificultades** (medidas con el prototipo, 30 tableros por nivel, en un PC; en el iPad se medirán otra vez):
+**Dificultades** (v1.9, revisadas; medidas en un PC con 30 tableros por nivel):
 
-| Dificultad | Cifras de partida | Tamaño de los grupos | Técnicas | Tiempo de preparación (mediana / máximo) |
+| Dificultad | Cifras de partida | Tamaño de los grupos | Técnica que necesita | Tiempo de preparación (mediana / máximo) |
 |---|---|---|---|---|
-| Fácil | 30 | 2 a 3 | nivel 1 | 1 ms / 17 ms |
-| Medio | 15 | 2 a 4 | hasta nivel 2 | 4 ms / 6 ms |
-| Difícil | 8 como máximo | 2 a 5 | necesita el 3 | 76 ms / 0,4 s |
-| Experto | 4 como máximo | 2 a 6 | necesita el 3 o el 4 | 0,4 s / 2,2 s |
+| Fácil | 36 | 2 a 3 | nivel 1 (sin notas ni combinaciones) | 1 ms / 12 ms |
+| Medio | 26 | 2 a 3 | nivel 2 (combinaciones únicas) | 39 ms / 0,4 s |
+| Difícil | 16 | 2 a 4 | nivel 3 (tabla de combinaciones) | 3 ms / 9 ms |
+| Experto | 8 | 2 a 5 | nivel 4 (notas y regla del 45) | 25 ms / 0,15 s |
 
-Notas de la medición: con estas cifras el Medio nunca necesita el nivel 2 (con 20 cifras de partida, ni probando 10.000 tableros), así que, como el Sudoku, se distingue del Fácil por las cifras y el tamaño de los grupos. El Experto **sin ninguna cifra de partida** (el «killer» clásico) se probó y se descartó: tardaba 18 s de mediana y hasta 73 s en el PC; con 2 cifras como máximo y grupos de 2 a 5, 0,1 s / 0,6 s (se prefirió 4 cifras con grupos de hasta 6: más cercano al «killer» de grupos grandes). Tras unir las casillas solas, apenas quedan grupos de 1 (2 en 120 tableros, solo en Experto). Los 60 tableros comprobados con el resolutor por búsqueda tenían solución única.
+Cada dificultad **necesita** su técnica (con la anterior no se resuelve) y no usa ninguna más difícil. La primera versión (fácil: 30 cifras y grupos de 2 a 3, pero con combinaciones casilla a casilla; medio 15; difícil 8 y grupos hasta 5; experto 4 y grupos hasta 6 con la regla del 45 en varias filas) queda más o menos como el nuevo Experto y por encima. Medido: con solo las técnicas sin notas (nivel 1) se puede bajar a unas 14 cifras con grupos de 2 a 3, así que 36 deja muchos pasos evidentes. Los tableros comprobados con el resolutor por búsqueda tenían solución única.
 
 **Datos:** partida en curso y resultados con `juego: 'sumas'`, como el Sudoku (pistas usadas y errores en `detalles`). Estadísticas: las del Sudoku (mejor tiempo por dificultad).
 
@@ -470,7 +470,7 @@ Para confirmar con el usuario cuando llegue cada fase:
    - ~~Ayuda de sumas~~ **Decidido:** no.
    - ~~Color del juego~~ **Decidido:** «arena» (§3.2). Falta su dibujo para Inicio.
    - ~~Resaltar el grupo de la casilla seleccionada~~ **Decidido:** no.
-   - ~~Experto: 4 o 2 cifras de partida~~ **Decidido:** 4 cifras como máximo y grupos de 2 a 6.
+   - ~~Experto: 4 o 2 cifras de partida~~ Decidido primero 4 cifras y grupos de 2 a 6; **después (v1.9) todos los niveles se revisaron por ser demasiado difíciles**: Experto con 8 cifras y grupos de 2 a 5 (§5.7).
    - ~~Título en la barra~~ **Decidido:** «Sudoku de sumas» completo. Si no cabe en una línea (en vertical con texto Grande), el título se hace más pequeño hasta que quepa (como mínimo 22 px); el subtítulo pasa debajo como en los demás juegos y la barra no crece.
    - ~~Notas en la casilla con la suma~~ **Decidido:** 15 px y línea de 2 px a 3 px del borde en `--borde` (§5.7).
    Boceto: `diseno/sumas-boceto.html` (con el servidor local), con todas estas opciones, en las dos orientaciones, los dos temas y los dos tamaños de texto. Visto en el boceto: con «Colores» solo, el gris de la fila, columna y bloque de la casilla elegida tapa los colores de los grupos y en esa cruz no se distinguen.

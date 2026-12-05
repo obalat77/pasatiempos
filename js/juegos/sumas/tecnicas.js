@@ -2,13 +2,15 @@
 // de menor a mayor dificultad y anota la más difícil que ha necesitado. Sirve para generar
 // (cada hueco se mantiene solo si el tablero se sigue resolviendo así) y para clasificar.
 //
-// Niveles:
-//   1  Casilla con un solo candidato, número que solo cabe en un sitio, y combinaciones de cada
-//      grupo (qué números pueden ir en cada casilla según la suma y el tamaño)
-//   2  Intersecciones de bloque y línea, y número obligado de un grupo que está entero en una
-//      fila, columna o bloque
-//   3  Regla del 45 en una fila, columna o bloque
-//   4  Regla del 45 con 2 o 3 filas o columnas seguidas, y parejas desnudas
+// Niveles (v1.9, revisados con el usuario: antes eran demasiado difíciles). Los dos primeros se
+// pueden hacer sin apuntar notas:
+//   1  Casilla con un solo candidato, número que solo cabe en un sitio, y última casilla vacía de
+//      un grupo (lo que falta para la suma)
+//   2  Grupos con una sola combinación posible (3 en dos casillas = 1 + 2; 17 = 8 + 9; 6 en tres = 1 + 2 + 3)
+//   3  Tabla de combinaciones (qué números caben en un grupo según la suma que queda, aunque haya
+//      varias combinaciones) e intersecciones de bloque y línea
+//   4  Combinaciones casilla a casilla, número obligado de un grupo que está entero en una fila,
+//      columna o bloque, y regla del 45 en una fila, columna o bloque
 // Todas las deducciones son correctas, así que si se llega al final la solución es única.
 import { UNIDADES, VECINAS, TODOS, contarBits, unicoNumero, bloque } from '../../core/sudoku-base.js';
 
@@ -21,17 +23,6 @@ const ES_VECINA = VECINAS.map((v) => {
 });
 const UNIDADES_DE = Array.from({ length: 81 }, (_, i) => UNIDADES.filter((u) => u.includes(i)));
 
-// Regiones para la regla del 45: cada unidad (nivel 3) y 2 o 3 filas o columnas seguidas (nivel 4).
-const REGIONES = (() => {
-  const r = UNIDADES.map((celdas) => ({ celdas, veces: 1, nivel: 3 }));
-  for (const g of [0, 9]) {
-    for (let a = 0; a < 8; a++) r.push({ celdas: [...UNIDADES[g + a], ...UNIDADES[g + a + 1]], veces: 2, nivel: 4 });
-    for (let a = 0; a < 7; a++) {
-      r.push({ celdas: [...UNIDADES[g + a], ...UNIDADES[g + a + 1], ...UNIDADES[g + a + 2]], veces: 3, nivel: 4 });
-    }
-  }
-  return r;
-})();
 const MAX_CASILLAS_45 = 4;
 
 /**
@@ -43,13 +34,13 @@ const MAX_CASILLAS_45 = 4;
  */
 export function prepararReglas(grupos, grupoDe) {
   const deGrupos = grupos.map((g) => ({ celdas: g.celdas, suma: g.suma, distintas: true }));
-  const r45 = { 3: [], 4: [] };
-  for (const region of REGIONES) {
+  const r45 = [];
+  for (const celdas of UNIDADES) {
     const dentro = new Uint8Array(81);
-    for (const i of region.celdas) dentro[i] = 1;
+    for (const i of celdas) dentro[i] = 1;
     let sumaEnteros = 0, sumaParciales = 0;
     const faltan = [], sobran = [], vistos = new Set();
-    for (const i of region.celdas) {
+    for (const i of celdas) {
       const k = grupoDe[i];
       if (vistos.has(k)) continue;
       vistos.add(k);
@@ -60,15 +51,15 @@ export function prepararReglas(grupos, grupoDe) {
         for (const c of g.celdas) (dentro[c] ? faltan : sobran).push(c);
       }
     }
-    const sumaFaltan = 45 * region.veces - sumaEnteros;
+    const sumaFaltan = 45 - sumaEnteros;
     if (faltan.length && faltan.length <= MAX_CASILLAS_45) {
-      r45[region.nivel].push({ celdas: faltan, suma: sumaFaltan, distintas: region.veces === 1 });
+      r45.push({ celdas: faltan, suma: sumaFaltan, distintas: true });
     }
     if (sobran.length && sobran.length <= MAX_CASILLAS_45) {
-      r45[region.nivel].push({ celdas: sobran, suma: sumaParciales - sumaFaltan, distintas: false });
+      r45.push({ celdas: sobran, suma: sumaParciales - sumaFaltan, distintas: false });
     }
   }
-  return { grupos: deGrupos, r45: r45[3], r45varias: r45[4] };
+  return { grupos: deGrupos, r45 };
 }
 
 class Estado {
@@ -186,7 +177,56 @@ function soloUnSitio(e) {
   return false;
 }
 
-// ---------- Nivel 2 ----------
+function ultimaDelGrupo(e, grupos) {
+  for (const g of grupos) {
+    let vacia = -1, vacias = 0, resto = g.suma;
+    for (const c of g.celdas) {
+      if (e.t[c]) resto -= e.t[c];
+      else { vacia = c; vacias++; }
+    }
+    if (vacias !== 1) continue;
+    if (resto < 1 || resto > 9 || !(e.cand[vacia] & (1 << resto))) { e.valido = false; return true; }
+    e.colocar(vacia, resto);
+    return true;
+  }
+  return false;
+}
+
+// ---------- Niveles 2 y 3: tabla de combinaciones (sin mirar las notas de cada casilla) ----------
+
+/** Máscaras de las combinaciones de `n` números distintos que suman `suma`, sin los de `fuera`. */
+function combinaciones(suma, n, fuera, desde = 1) {
+  if (n === 0) return suma === 0 ? [0] : [];
+  const r = [];
+  for (let d = desde; d <= 9 && d <= suma; d++) {
+    if (fuera & (1 << d)) continue;
+    for (const m of combinaciones(suma - d, n - 1, fuera, d + 1)) r.push(m | (1 << d));
+  }
+  return r;
+}
+
+/**
+ * Con la suma que le queda a cada grupo y sus casillas vacías, qué números pueden ir.
+ * `soloUnica`: solo los grupos con una única combinación (nivel 2); si no, todos (nivel 3).
+ */
+function tablaDeCombinaciones(e, grupos, soloUnica) {
+  for (const g of grupos) {
+    const vacias = g.celdas.filter((c) => !e.t[c]);
+    if (vacias.length < 2) continue;
+    let usados = 0, resto = g.suma;
+    for (const c of g.celdas) if (e.t[c]) { usados |= 1 << e.t[c]; resto -= e.t[c]; }
+    const cs = combinaciones(resto, vacias.length, usados);
+    if (!cs.length) { e.valido = false; return true; }
+    if (soloUnica && cs.length !== 1) continue;
+    const caben = cs.reduce((a, m) => a | m, 0);
+    let cambio = false;
+    for (const c of vacias) if (e.limitar(c, caben)) cambio = true;
+    if (cambio) return true;
+  }
+  return false;
+}
+
+// ---------- Nivel 3 ----------
 
 function intersecciones(e) {
   // Bloque → línea: si en un bloque un número solo puede ir en una fila (o columna), sale del resto de esa línea.
@@ -219,6 +259,8 @@ function intersecciones(e) {
   return false;
 }
 
+// ---------- Nivel 4 (además de las combinaciones casilla a casilla y la regla del 45: analizar) ----------
+
 function obligados(e, grupos) {
   // Número que va seguro en un grupo que está entero en una unidad: no puede ir en el resto de la unidad.
   for (const r of grupos) {
@@ -229,25 +271,6 @@ function obligados(e, grupos) {
       let cambio = false;
       for (const i of u) if (!r.celdas.includes(i) && e.limitar(i, ~siempre)) cambio = true;
       if (cambio) return true;
-    }
-  }
-  return false;
-}
-
-// ---------- Nivel 4 ----------
-
-function parejasDesnudas(e) {
-  for (const u of UNIDADES) {
-    const vacias = u.filter((i) => !e.t[i]);
-    for (let a = 0; a < vacias.length; a++) {
-      const m = e.cand[vacias[a]];
-      if (contarBits(m) !== 2) continue;
-      for (let b = a + 1; b < vacias.length; b++) {
-        if (e.cand[vacias[b]] !== m) continue;
-        let cambio = false;
-        for (const i of vacias) if (i !== vacias[a] && i !== vacias[b] && e.limitar(i, ~m)) cambio = true;
-        if (cambio) return true;
-      }
     }
   }
   return false;
@@ -264,12 +287,13 @@ export function resolverConTecnicas(tablero, reglas, nivelMaximo = NIVEL_MAXIMO)
   const tecnicas = [
     [1, soloUnCandidato],
     [1, soloUnSitio],
-    [1, (e) => aplicarSumas(e, reglas.grupos)],
-    [2, intersecciones],
-    [2, (e) => obligados(e, reglas.grupos)],
-    [3, (e) => aplicarSumas(e, reglas.r45)],
-    [4, parejasDesnudas],
-    [4, (e) => aplicarSumas(e, reglas.r45varias)],
+    [1, (e) => ultimaDelGrupo(e, reglas.grupos)],
+    [2, (e) => tablaDeCombinaciones(e, reglas.grupos, true)],
+    [3, (e) => tablaDeCombinaciones(e, reglas.grupos, false)],
+    [3, intersecciones],
+    [4, (e) => aplicarSumas(e, reglas.grupos)],
+    [4, (e) => obligados(e, reglas.grupos)],
+    [4, (e) => aplicarSumas(e, reglas.r45)],
   ];
   const e = new Estado(tablero);
   let nivel = 0;

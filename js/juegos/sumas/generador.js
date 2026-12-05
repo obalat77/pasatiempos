@@ -8,18 +8,19 @@
 // 4. Se comprueba que el tablero necesita la técnica mínima de su dificultad y no tiene más
 //    cifras de partida de las previstas. Si no, otra solución (hasta agotar el tiempo;
 //    entonces se usa el mejor).
-// Va en un Web Worker (worker.js): en Experto puede tardar más de un segundo.
+// Va en un Web Worker (worker.js), para que la pantalla no se quede parada mientras tanto.
 import { crearAzar } from '../../core/azar.js';
 import { solucionAleatoria } from '../../core/sudoku-base.js';
 import { hacerGrupos } from './grupos.js';
 import { prepararReglas, resolverConTecnicas } from './tecnicas.js';
 
 export const NIVELES = {
+  // v1.9, revisados con el usuario (antes eran demasiado difíciles; ver ESPECIFICACION.md §5.7).
   //        tamaño de los grupos   cifras de partida   técnica mínima y máxima (ver tecnicas.js)
-  facil:   { tam: { min: 2, max: 3 }, dados: 30, nivelMin: 1, nivelMax: 1 },
-  medio:   { tam: { min: 2, max: 4 }, dados: 15, nivelMin: 1, nivelMax: 2 },
-  dificil: { tam: { min: 2, max: 5 }, dados: 8, nivelMin: 3, nivelMax: 3 },
-  experto: { tam: { min: 2, max: 6 }, dados: 4, nivelMin: 3, nivelMax: 4 },
+  facil:   { tam: { min: 2, max: 3 }, dados: 36, nivelMin: 1, nivelMax: 1 },
+  medio:   { tam: { min: 2, max: 3 }, dados: 26, nivelMin: 2, nivelMax: 2 },
+  dificil: { tam: { min: 2, max: 4 }, dados: 16, nivelMin: 3, nivelMax: 3 },
+  experto: { tam: { min: 2, max: 5 }, dados: 8, nivelMin: 4, nivelMax: 4 },
 };
 
 const contarDados = (t) => t.reduce((n, v) => n + (v ? 1 : 0), 0);
