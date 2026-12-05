@@ -275,6 +275,11 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
 .herramienta-precio { font-size: 1.125rem; font-weight: 400; white-space: nowrap; }
 .herramienta-columna.sin-precio .herramienta-precio { display: none; }
 .contador-errores .parte { white-space: nowrap; }
+/* En horizontal la columna de los botones es estrecha: una parte en cada línea, sin el «·» */
+@media (orientation: landscape) {
+  .contador-errores .separador { display: none; }
+  .contador-errores .parte { display: block; }
+}
 .herramienta:disabled { opacity: 0.45; cursor: default; }
 .herramienta[aria-pressed="true"] {
   border-color: var(--acento);
