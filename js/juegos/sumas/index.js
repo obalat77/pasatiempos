@@ -406,7 +406,7 @@ class PartidaSumas {
 const r3 = (f) => f % 3 === 2;
 
 /**
- * Línea discontinua del grupo dentro de la casilla i: va a 6 px del borde por los lados que
+ * Línea discontinua del grupo dentro de la casilla i: va a 3 px del borde por los lados que
  * dan a otro grupo y llega al borde por los que siguen en el mismo; en los rincones interiores,
  * un trocito para que la línea no se corte.
  */

@@ -88,7 +88,7 @@
   grid-template-rows: repeat(3, 1fr);
   width: 100%;
   height: 100%;
-  padding: 7px;                               /* la línea del grupo va a 6 px del borde: que no pise las notas */
+  padding: 4px;                               /* como en el Sudoku: la línea del grupo va a 3 px del borde */
 }
 .sc-notas > span {
   font-size: max(18px, calc(var(--casilla) * 0.24));
@@ -101,29 +101,32 @@
 }
 /* En la casilla seleccionada (--j-fuerte), --texto-2 se quedaba en 3,5:1 en oscuro */
 .sc.seleccionada .sc-notas > span { color: var(--texto); }
-/* En la casilla con la suma, las notas empiezan debajo de ella (caben las nueve, justas) */
-.sc.con-suma .sc-notas { padding: 19px 7px 4px; }
-.sc.con-suma .sc-notas > span { font-size: 18px; }
+/* En la casilla con la suma, las notas empiezan debajo de ella y son de 15 px (excepción a los 18 px
+   decidida por el usuario, v1.9: a 18 px no cabían las nueve); abajo dejan libre la línea del grupo */
+.sc.con-suma .sc-notas { padding: 18px 4px 5px; }
+.sc.con-suma .sc-notas > span { font-size: 15px; }
 
 /* ---------- Grupos ---------- */
-/* Línea discontinua a 6 px del borde por los lados que dan a otro grupo; llega al borde por los
-   que siguen en el mismo grupo (index.js: lineaDelGrupo). */
-.sc-linea, .sc-rincon { position: absolute; pointer-events: none; border: 0 dashed var(--texto-2); }
+/* Línea discontinua de 2 px en --borde, a 3 px del borde por los lados que dan a otro grupo; llega
+   al borde por los que siguen en el mismo grupo (index.js: lineaDelGrupo). En la casilla elegida
+   (--j-fuerte), en --texto-2: la clara casi no se veía (2,0:1 y 1,5:1). */
+.sc-linea, .sc-rincon { position: absolute; pointer-events: none; border: 0 dashed var(--borde); }
+.sc.seleccionada .sc-linea, .sc.seleccionada .sc-rincon { border-color: var(--texto-2); }
 .sc-linea { inset: 0; }
-.sc-linea.l-a { top: 6px; border-top-width: 2.5px; }
-.sc-linea.l-d { right: 6px; border-right-width: 2.5px; }
-.sc-linea.l-b { bottom: 6px; border-bottom-width: 2.5px; }
-.sc-linea.l-i { left: 6px; border-left-width: 2.5px; }
-.sc-rincon { width: 6px; height: 6px; }
-.sc-rincon.r-ai { top: 0; left: 0; border-right-width: 2.5px; border-bottom-width: 2.5px; }
-.sc-rincon.r-ad { top: 0; right: 0; border-left-width: 2.5px; border-bottom-width: 2.5px; }
-.sc-rincon.r-bi { bottom: 0; left: 0; border-right-width: 2.5px; border-top-width: 2.5px; }
-.sc-rincon.r-bd { bottom: 0; right: 0; border-left-width: 2.5px; border-top-width: 2.5px; }
+.sc-linea.l-a { top: 3px; border-top-width: 2px; }
+.sc-linea.l-d { right: 3px; border-right-width: 2px; }
+.sc-linea.l-b { bottom: 3px; border-bottom-width: 2px; }
+.sc-linea.l-i { left: 3px; border-left-width: 2px; }
+.sc-rincon { width: 3px; height: 3px; }
+.sc-rincon.r-ai { top: 0; left: 0; border-right-width: 2px; border-bottom-width: 2px; }
+.sc-rincon.r-ad { top: 0; right: 0; border-left-width: 2px; border-bottom-width: 2px; }
+.sc-rincon.r-bi { bottom: 0; left: 0; border-right-width: 2px; border-top-width: 2px; }
+.sc-rincon.r-bd { bottom: 0; right: 0; border-left-width: 2px; border-top-width: 2px; }
 /* Suma del grupo: 18 px, en px como las notas (no cambia con texto Grande); tapa la línea */
 .sc-suma {
   position: absolute;
-  top: 2px;
-  left: 3px;
+  top: 1px;
+  left: 2px;
   z-index: 1;
   padding: 0 2px;
   border-radius: 4px;
