@@ -15,7 +15,10 @@ export async function elegirPartida(juego, { db, partidas, hucha, ajustes }) {
   const enCurso = await partidas.obtener(juego.id);
   if (!juego.dificultades.length && !enCurso) return { dificultad: null };
 
-  const ultima = (await db.obtener('progreso', claveUltima(juego.id))) ?? juego.dificultades[0];
+  // «La última vez»: la de la partida a medias si la hay (es la última que se empezó), y si no,
+  // la última elegida en esta ventana
+  const ultima = (enCurso?.dificultad && juego.dificultades.includes(enCurso.dificultad) ? enCurso.dificultad : null)
+    ?? (await db.obtener('progreso', claveUltima(juego.id))) ?? juego.dificultades[0];
   // v2.0 (§4.5): lo que cuesta o lo que se gana
   const limite = CON_LIMITE.includes(juego.id) ? Number(ajustes?.obtener(`${juego.id}.limiteErrores`)) || 0 : 0;
 
