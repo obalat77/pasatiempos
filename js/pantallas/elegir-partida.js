@@ -3,7 +3,7 @@
 // ofrece seguir con ella.
 import { h, dialogo } from '../core/ui.js';
 import { DIFICULTADES } from '../juegos/catalogo.js';
-import { fraseEleccion, notaDificultad, CON_LIMITE } from '../core/hucha.js';
+import { fraseEleccion, notaDificultad, avisoAbandono, CON_LIMITE } from '../core/hucha.js';
 
 const claveUltima = (id) => `${id}.ultimaDificultad`;
 
@@ -33,6 +33,8 @@ export async function elegirPartida(juego, { db, partidas, hucha, ajustes }) {
             detalle ? h('span', { class: 'dialogo-seguir-detalle' }, detalle) : null),
           h('p', { class: 'dialogo-subtitulo' },
             juego.dificultades.length ? 'O empieza una nueva:' : 'O empieza otra:'));
+        // v2.0: lo que cuesta dejarla a medias
+        if (hucha && avisoAbandono(enCurso)) partes.push(h('p', { class: 'dialogo-pesetas' }, avisoAbandono(enCurso)));
       } else {
         partes.push(h('p', { class: 'dialogo-subtitulo' }, 'Elige la dificultad'));
       }

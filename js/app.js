@@ -121,6 +121,7 @@ async function arrancar() {
   ctx.db = await abrirBD();
   ctx.partidas = crearPartidas(ctx.db);
   ctx.hucha = crearHucha(ctx.db);
+  ctx.hucha.desde().catch(() => {});   // v2.0: la hucha cuenta desde la primera vez que se abre la app
   try {
     await ctx.ajustes.cargar(ctx.db);
   } catch (error) {

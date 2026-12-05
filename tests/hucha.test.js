@@ -4,6 +4,7 @@ import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
   pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, fraseEleccion, notaDificultad, textoConcepto,
+  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoAbandono,
 } from '../js/core/hucha.js';
 
 test('se escribe con letras y punto de millar', () => {
@@ -139,4 +140,38 @@ test('textos de la ventana de elegir partida', () => {
   assert.match(fraseEleccion('sudoku', 0), /no pagas nada/);
   assert.match(fraseEleccion('parejas', 0), /Entrada: 20 pesetas/);
   assert.equal(fraseEleccion('palabras', 0), '');
+});
+
+test('dos pagos a la vez no leen el mismo saldo', async () => {
+  const hucha = crearHucha(crearBDMemoria());
+  const [a, b] = await Promise.all([hucha.mover('sudoku', 'entrada', -80), hucha.mover('sumas', 'entrada', -80)]);
+  assert.deepEqual([a.importe, b.importe], [-80, -20]);
+  assert.equal(await hucha.saldo(), 0);
+});
+
+test('una partida con apuesta de principio a fin', async () => {
+  const hucha = crearHucha(crearBDMemoria());
+  const pes = pesetasDificultad('medio', 3, await hucha.saldo());
+  await pagarEntrada(hucha, 'sudoku', pes);
+  assert.equal(await hucha.saldo(), 80);
+  assert.equal(await pagarAyudaEnPartida(hucha, 'sudoku', pes), 5);
+  assert.equal(await hucha.saldo(), 75);
+  assert.deepEqual(await cobrarPartida(hucha, 'sudoku', pes), ['Has ganado 40 pesetas', 'En la hucha: 115 pesetas']);
+  assert.deepEqual(await lineasPerdida(hucha, pes), ['Has perdido la entrada: 20 pesetas', 'En la hucha: 115 pesetas']);
+});
+
+test('sin apuesta, la pista baja el premio y la hucha no se toca', async () => {
+  const hucha = crearHucha(crearBDMemoria());
+  const pes = pesetasDificultad('dificil', 0, 0);
+  assert.equal(await pagarAyudaEnPartida(hucha, 'calculos', pes), 0);
+  assert.equal(pes.premio, 0, '8 − 10 → 0');
+  assert.deepEqual(await cobrarPartida(hucha, 'calculos', pes), ['Esta vez, sin premio', 'En la hucha: 100 pesetas']);
+  assert.equal((await hucha.movimientos()).length, 0);
+});
+
+test('aviso al dejar una partida a medias', () => {
+  assert.equal(avisoAbandono({ abandono: -34 }), 'Si empiezas otra, pagas 34 pesetas (los puntos de tu atril).');
+  assert.equal(avisoAbandono({ estado: { pesetas: { apuesta: true, entrada: 20 } } }), 'Si empiezas otra, pierdes la entrada de esta (20 pesetas).');
+  assert.equal(avisoAbandono({ estado: { pesetas: { apuesta: false, premio: 4 } } }), '');
+  assert.equal(avisoAbandono(null), '');
 });
