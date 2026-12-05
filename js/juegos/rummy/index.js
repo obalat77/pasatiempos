@@ -111,7 +111,7 @@ class PartidaRummy {
     const necesarias = R.casillasNecesarias(atrilInicial);
     this.casillas = Array.isArray(this.p.casillas)
       ? R.ajustarCasillas(this.p.casillas, atrilInicial, Math.min(this.p.casillas.length, necesarias))
-      : R.colocarEnCasillas(R.agruparPorNumero(atrilInicial), necesarias);
+      : R.colocarEnCasillas(atrilInicial, necesarias);   // partida nueva: como salen, sin agrupar
     this.tamOrdenado = { fichas: claveAtril(atrilInicial), casillas: this.casillas.length };
     // Se guarda antes de construir la pantalla: así no se puede tocar «Inicio» a mitad del arranque.
     if (actual !== this) return;
