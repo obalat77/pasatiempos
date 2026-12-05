@@ -26,6 +26,8 @@ const MOTIVOS = {
   invalida: 'Hay una combinación no válida en la mesa.',
   'sin-fichas': 'Pon alguna ficha tuya en la mesa. Si prefieres robar, toca «Deshacer jugada».',
   fichas: 'Las fichas de la mesa no pueden volver a tu atril.',
+  // v1.9: antes salía el aviso de los 30 puntos («llevas 39») aunque los tuvieras
+  'primera-mesa': 'En tu primera bajada no puedes usar las combinaciones de la mesa, solo tus fichas.',
 };
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 // Movimientos de las fichas (v1.8), en milisegundos
@@ -846,7 +848,7 @@ class PartidaRummy {
     });
     if (motivo) {
       const texto = motivo === 'primera'
-        ? `La primera bajada debe sumar 30 puntos, solo con tus fichas (llevas ${R.puntosBajada(this.mesaAntes, this.mesaT)}).`
+        ? `La primera bajada debe sumar 30 puntos (llevas ${R.puntosBajada(this.mesaAntes, this.mesaT)}).`
         : MOTIVOS[motivo];
       this.mensaje = { texto, aviso: true };
       sonar('error');

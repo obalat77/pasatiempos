@@ -13,7 +13,7 @@ export const AYUDA = {
       'Cuando todo esté bien, toca «Terminar turno». Si pones tu última ficha y todo está bien, ganas al momento, sin tocar nada más.',
       'Si no puedes o no quieres poner nada, toca «Robar ficha» (es el mismo botón: dice una cosa u otra según hayas puesto fichas o no).',
     ] },
-    { titulo: 'La primera vez', texto: 'Tus primeras fichas en la mesa tienen que sumar al menos 30 puntos, solo con fichas tuyas. Después ya puedes cambiar de sitio las fichas de la mesa, siempre que al terminar todo quede bien.' },
+    { titulo: 'La primera vez', texto: 'Tus primeras fichas en la mesa tienen que sumar al menos 30 puntos, en combinaciones nuevas hechas solo con fichas tuyas: esa vez no puedes añadirlas a las combinaciones que ya hay en la mesa. Después ya puedes cambiar de sitio las fichas de la mesa, siempre que al terminar todo quede bien.' },
     { titulo: 'Los botones', puntos: [
       'Los dos «Ordenar»: el de los tres sietes junta los números iguales y el del 7 8 9, las escaleras; separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas.',
       '«Deshacer jugada»: devuelve todo a como estaba al empezar tu turno; tócalo también si has puesto fichas y prefieres robar.',

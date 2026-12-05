@@ -158,7 +158,8 @@ export function ordenReparto(jugadores = NOMBRES.length, fichas = FICHAS_INICIAL
  *  'invalida'     hay una combinación no válida en la mesa
  *  'sin-fichas'   no se ha puesto ninguna ficha propia
  *  'fichas'       la mesa ha perdido fichas o han aparecido fichas que no eran del atril
- *  'primera'      la primera bajada no llega a 30 puntos (o toca la mesa)
+ *  'primera-mesa' en la primera bajada se han tocado las combinaciones de la mesa
+ *  'primera'      la primera bajada no llega a 30 puntos
  */
 export function motivoTurnoNoValido({ mesaAntes, atrilAntes, mesa, atril, bajado }) {
   const antes = new Set(mesaAntes.flat());
@@ -174,9 +175,9 @@ export function motivoTurnoNoValido({ mesaAntes, atrilAntes, mesa, atril, bajado
   if (!bajado) {
     // Primera bajada: combinaciones nuevas solo con fichas propias, sin tocar las de la mesa.
     const originales = mesa.filter((c) => c.every((id) => antes.has(id)));
-    if (claveMesa(originales) !== claveMesa(mesaAntes)) return 'primera';
+    if (claveMesa(originales) !== claveMesa(mesaAntes)) return 'primera-mesa';
     const nuevas = mesa.filter((c) => c.some((id) => !antes.has(id)));
-    if (nuevas.some((c) => c.some((id) => antes.has(id)))) return 'primera';
+    if (nuevas.some((c) => c.some((id) => antes.has(id)))) return 'primera-mesa';
     if (nuevas.reduce((s, c) => s + puntosDe(c), 0) < PRIMERA_BAJADA) return 'primera';
   }
   return null;

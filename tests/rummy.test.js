@@ -85,7 +85,10 @@ test('primera bajada: 30 puntos o más, solo con fichas propias y sin tocar la m
   const poco = { mesaAntes, atrilAntes: F('r2', 'b2', 'k2', 'o9'), bajado: false };
   assert.equal(motivoTurnoNoValido({ ...poco, mesa: [...mesaAntes, F('r2', 'b2', 'k2')], atril: F('o9') }), 'primera');
   // usar la mesa en la primera bajada no vale
-  assert.equal(motivoTurnoNoValido({ ...base, mesa: [F('o1', 'o2', 'o3', 'o4'), F('r10', 'b10', 'k10')], atril: F('r2') }), 'primera');
+  assert.equal(motivoTurnoNoValido({ ...base, mesa: [F('o1', 'o2', 'o3', 'o4'), F('r10', 'b10', 'k10')], atril: F('r2') }), 'primera-mesa');
+  // aunque llegue a 30 con sus fichas (el aviso no debe hablar de puntos)
+  const mucho = { mesaAntes, atrilAntes: F('r10', 'b10', 'k10', 'r11', 'b11', 'k11', 'o4'), bajado: false };
+  assert.equal(motivoTurnoNoValido({ ...mucho, mesa: [F('o1', 'o2', 'o3', 'o4'), F('r10', 'b10', 'k10'), F('r11', 'b11', 'k11')], atril: [] }), 'primera-mesa');
 });
 
 test('después de bajar se puede reorganizar la mesa, pero todo debe quedar válido', () => {
