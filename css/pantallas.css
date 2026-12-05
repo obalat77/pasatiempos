@@ -245,39 +245,42 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
   .inicio .inicio-nav { order: 3; }
 }
 
-/* ---------- Ajustes ---------- */
-.ajustes-columnas { display: flex; flex-direction: column; gap: 24px; }
-.ajustes-columna { display: contents; }              /* vertical: una sola columna ordenada */
-.seccion-ajustes { display: flex; flex-direction: column; gap: 24px; }
-/* v1.8: cada tarjeta empieza con una cabecera con su título, todas del mismo color (el acento
-   suave de la app). Dentro, el nombre de cada ajuste */
-.seccion-ajustes { padding-top: 0; overflow: hidden; }
+/* ---------- Ajustes ----------
+   v1.9 (a petición del usuario): una sola columna en las dos orientaciones (como mucho 860 px,
+   centrada) y cada ajuste en una fila: el nombre a la izquierda y los botones a la derecha,
+   separados por una línea. Antes, el nombre arriba y los botones a todo el ancho (64 px), y en
+   horizontal dos columnas: resultaba aparatoso. Cabecera de cada tarjeta en --seleccion (antes
+   --acento-suave, que apenas se distinguía del blanco) */
+.ajustes-generales, .ajustes-columnas { width: 100%; max-width: 860px; margin: 0 auto; }
+.ajustes-columnas { display: flex; flex-direction: column; gap: 20px; }
+.ajustes-columna { display: contents; }              /* las tarjetas se ordenan con `order` */
+.seccion-ajustes { width: 100%; padding-top: 0; padding-bottom: 6px; gap: 0; overflow: hidden; }
 .titulo-seccion {
-  margin: 0 -28px;
-  padding: 16px 28px;
-  font-size: 1.75rem;
+  margin: 0 -28px 4px;
+  padding: 12px 28px;
+  font-size: 1.5rem;           /* 24 px */
   font-weight: 800;
-  background: var(--acento-suave);
+  background: var(--seleccion);
   color: var(--texto);
 }
-.grupo-ajuste { display: flex; flex-direction: column; gap: 12px; }
-.grupo-ajuste h3 { font-size: 1.375rem; font-weight: 700; }
-.generales-grupos { display: flex; flex-direction: column; gap: 24px; }
-.segmentado .texto-grande { font-size: 1.5625rem; } /* 25 px: muestra el tamaño «Grande» */
-.pie { margin-top: auto; padding-top: 8px; text-align: center; font-size: 1.125rem; color: var(--texto-2); }
-@media (orientation: landscape) {
-  /* v1.8: los generales en una fila a todo el ancho (Tema, Tamaño del texto y Sonido, uno al
-     lado del otro) y los de los juegos en dos columnas: Sudoku, Palabras y Cálculos | Rummy */
-  /* Ancho según el número de botones (3, 2 y 2): los siete miden lo mismo. Con texto Grande,
-     «Automático» y «Grande» no cabrían, así que Tema y Tamaño se llevan más y Sonido cede */
-  .generales-grupos { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 2fr); gap: 28px; }
-  html[data-texto="grande"] .generales-grupos { grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 2fr); }
-  .ajustes-columnas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
-  .ajustes-columna { display: flex; flex-direction: column; gap: 20px; }
-  /* Con texto Grande, «Sin límite» y «Muy despacio» no caben en un cuarto o un tercio de la columna
-     y se partían en dos líneas: esos botones se llevan lo que necesitan y los demás, partes iguales */
-  .ajustes-columnas .segmentado { grid-auto-columns: minmax(max-content, 1fr); }
+.grupo-ajuste {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--linea);
+  flex-wrap: wrap;             /* si los botones no caben junto al nombre, pasan debajo, a la derecha */
+  row-gap: 8px;
 }
+.titulo-seccion + .grupo-ajuste, .generales-grupos > .grupo-ajuste:first-child { border-top: 0; }
+.grupo-ajuste h3 { flex: 1 1 10em; font-size: 1.25rem; font-weight: 700; }   /* 20 px; 10em: no se parte en dos líneas */
+.generales-grupos { display: flex; flex-direction: column; }
+/* Botones a la medida de su texto (como poco 72 px de ancho), 56 px de alto */
+.grupo-ajuste .segmentado { flex: none; margin-left: auto; padding: 4px; gap: 4px; border-radius: 16px; grid-auto-columns: minmax(max-content, 1fr); }
+.grupo-ajuste .segmentado > button { min-height: 3.5rem; min-width: 4.5rem; padding: 0 16px; font-size: 1.1875rem; border-radius: 12px; }   /* 19 px */
+.segmentado .texto-grande { font-size: 1.375rem; }  /* 22 px: muestra el tamaño «Grande» */
+.pie { margin-top: auto; padding-top: 8px; text-align: center; font-size: 1.125rem; color: var(--texto-2); }
 
 /* ---------- Estadísticas ---------- */
 .estadisticas { gap: 32px; }
