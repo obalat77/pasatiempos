@@ -115,17 +115,6 @@ export function pesetasRummy(puntos) {
 /** Juegos con límite de errores (y por tanto con apuesta si está activado). */
 export const CON_LIMITE = ['sudoku', 'sumas', 'calculos'];
 
-/**
- * Aviso en la ventana de elegir partida si hay una a medias que cuesta dejar: la entrada ya
- * pagada (apuesta) o los puntos del atril (Rummy). `enCurso`: la partida guardada.
- */
-export function avisoAbandono(enCurso) {
-  if (enCurso?.abandono < 0) return `Si empiezas otra, pagas ${pesetas(-enCurso.abandono)} (los puntos de tu atril).`;
-  const pes = enCurso?.estado?.pesetas;
-  if (pes?.apuesta) return `Si empiezas otra, pierdes la entrada de esta (${pesetas(pes.entrada)}).`;
-  return '';
-}
-
 /** Nota de cada botón de dificultad: «Entrada: 20 pesetas» o «Premio: 4 pesetas». */
 export function notaDificultad(juego, dificultad, limite) {
   if (!CON_LIMITE.includes(juego)) return '';
