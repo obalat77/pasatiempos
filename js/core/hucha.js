@@ -115,17 +115,6 @@ export function pesetasRummy(puntos) {
 /** Juegos con límite de errores (y por tanto con apuesta si está activado). */
 export const CON_LIMITE = ['sudoku', 'sumas', 'calculos'];
 
-/** Frase de arriba de la ventana de elegir partida, o '' si el juego no la lleva. */
-export function fraseEleccion(juego, limite) {
-  if (CON_LIMITE.includes(juego)) {
-    if (!limite) return 'Sin límite de errores: no pagas nada y, si terminas, ganas unas pesetas.';
-    return `Con límite de ${limite} errores: pagas la entrada y, si terminas, cobras ${limite === 3 ? 'el doble' : 'una vez y media'}.`;
-  }
-  if (juego === 'parejas') return `Entrada: ${pesetas(PRECIOS_PAREJAS.entrada)}. Si dejas el tablero vacío, cobras ${pesetas(PRECIOS_PAREJAS.cobro)}.`;
-  if (juego === 'rummy') return `A peseta el punto. Si pierdes, pagas ${pesetas(MAXIMO_RUMMY)} como mucho.`;
-  return '';
-}
-
 /**
  * Aviso en la ventana de elegir partida si hay una a medias que cuesta dejar: la entrada ya
  * pagada (apuesta) o los puntos del atril (Rummy). `enCurso`: la partida guardada.

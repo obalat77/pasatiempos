@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
-  pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, fraseEleccion, notaDificultad, textoConcepto,
+  pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, notaDificultad, textoConcepto,
   pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoAbandono, avisoEntrada,
 } from '../js/core/hucha.js';
 
@@ -136,10 +136,6 @@ test('textos de la ventana de elegir partida', () => {
   assert.equal(notaDificultad('sudoku', 'medio', 3), 'Entrada: 20 pesetas');
   assert.equal(notaDificultad('calculos', 'experto', 0), 'Premio: 16 pesetas');
   assert.equal(notaDificultad('parejas', null, 0), '');
-  assert.match(fraseEleccion('sumas', 5), /una vez y media/);
-  assert.match(fraseEleccion('sudoku', 0), /no pagas nada/);
-  assert.match(fraseEleccion('parejas', 0), /Entrada: 20 pesetas/);
-  assert.equal(fraseEleccion('palabras', 0), '');
 });
 
 test('dos pagos a la vez no leen el mismo saldo', async () => {

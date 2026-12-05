@@ -3,7 +3,7 @@
 // ofrece seguir con ella.
 import { h, dialogo } from '../core/ui.js';
 import { DIFICULTADES } from '../juegos/catalogo.js';
-import { fraseEleccion, notaDificultad, avisoAbandono, CON_LIMITE } from '../core/hucha.js';
+import { notaDificultad, avisoAbandono, CON_LIMITE } from '../core/hucha.js';
 
 const claveUltima = (id) => `${id}.ultimaDificultad`;
 
@@ -18,7 +18,6 @@ export async function elegirPartida(juego, { db, partidas, hucha, ajustes }) {
   const ultima = (await db.obtener('progreso', claveUltima(juego.id))) ?? juego.dificultades[0];
   // v2.0 (§4.5): lo que cuesta o lo que se gana
   const limite = CON_LIMITE.includes(juego.id) ? Number(ajustes?.obtener(`${juego.id}.limiteErrores`)) || 0 : 0;
-  const frase = hucha ? fraseEleccion(juego.id, limite) : '';
 
   const eleccion = await dialogo({
     titulo: juego.nombre,
@@ -38,7 +37,6 @@ export async function elegirPartida(juego, { db, partidas, hucha, ajustes }) {
       } else {
         partes.push(h('p', { class: 'dialogo-subtitulo' }, 'Elige la dificultad'));
       }
-      if (frase) partes.push(h('p', { class: 'dialogo-pesetas' }, frase));
       if (juego.dificultades.length) {
         partes.push(h('div', { class: 'dialogo-niveles' }, juego.dificultades.map((dif) =>
           h('button', {
