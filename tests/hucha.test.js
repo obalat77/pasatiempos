@@ -4,7 +4,7 @@ import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
   pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, notaDificultad, textoConcepto,
-  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy, lineaSaldo,
+  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy, lineaSaldo, costeAbandono,
 } from '../js/core/hucha.js';
 
 test('se escribe con letras y punto de millar', () => {
@@ -192,4 +192,12 @@ test('lo que queda en la hucha, solo en partidas con apuesta', () => {
   assert.equal(lineaSaldo(pesetasDificultad('medio', 0, 100), 75), '');
   assert.equal(lineaSaldo(pesetasParejas(100), 0), 'En la hucha: 0 pesetas');
   assert.equal(lineaSaldo(pesetasParejas(100), null), '');
+});
+
+test('lo que cuesta dejar una partida a medias (se pregunta antes)', () => {
+  assert.equal(costeAbandono({ abandono: -34 }), 'Si empiezas otra, pagas 34 pesetas: los puntos de tu atril.');
+  assert.equal(costeAbandono({ estado: { pesetas: { apuesta: true, entrada: 20 } } }), 'Si empiezas otra, pierdes la entrada que pagaste por esta (20 pesetas).');
+  assert.equal(costeAbandono({ estado: { pesetas: { apuesta: false, premio: 4 } } }), '');
+  assert.equal(costeAbandono({ estado: {} }), '');
+  assert.equal(costeAbandono(null), '');
 });

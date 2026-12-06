@@ -3,7 +3,7 @@
 // ofrece seguir con ella.
 import { h, dialogo } from '../core/ui.js';
 import { DIFICULTADES } from '../juegos/catalogo.js';
-import { notaDificultad, CON_LIMITE } from '../core/hucha.js';
+import { notaDificultad, costeAbandono, CON_LIMITE } from '../core/hucha.js';
 
 const claveUltima = (id) => `${id}.ultimaDificultad`;
 
@@ -62,6 +62,21 @@ export async function elegirPartida(juego, { db, partidas, hucha, ajustes }) {
 
   if (!eleccion) return undefined;
   if (eleccion.continuar) return eleccion;
+  // v2.0 (§4.5): si dejar la partida a medias cuesta pesetas, se pregunta antes
+  const coste = hucha ? costeAbandono(enCurso) : '';
+  if (coste) {
+    const otra = await dialogo({
+      titulo: 'Empezar otra partida',
+      clase: `juego-${juego.id}`,
+      contenido: (cerrar) => h('div', { class: 'dialogo-cuerpo' },
+        h('p', { class: 'dialogo-pesetas' }, coste),
+        h('div', { class: 'dialogo-botones' },
+          h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => cerrar('otra') } }, 'Empezar otra'),
+          h('button', { type: 'button', class: 'boton boton-secundario', on: { click: () => cerrar('seguir') } }, 'Seguir con esta'))),
+    });
+    if (otra === 'seguir') return { continuar: true };
+    if (otra !== 'otra') return undefined;   // cerrada con la «X» o tocando fuera: no se hace nada
+  }
   if (eleccion.dificultad) await db.poner('progreso', eleccion.dificultad, claveUltima(juego.id));
   // Empezar una nueva deja la anterior como abandonada. v2.0 (§4.5): la entrada ya pagada no se
   // devuelve, y en el Rummy se pagan los puntos del atril (la partida guarda cuánto en `abandono`).
