@@ -122,9 +122,10 @@ export const CON_LIMITE = ['sudoku', 'sumas', 'calculos'];
  * la entrada ya pagada, o en el Rummy los puntos del atril. '' si no cuesta nada.
  */
 export function costeAbandono(enCurso) {
-  if (enCurso?.abandono < 0) return `Si empiezas otra, pagas ${pesetas(-enCurso.abandono)}: los puntos de tu atril.`;
+  // Dos frases cortas, cada una en su línea (así la cifra no se parte)
+  if (enCurso?.abandono < 0) return ['Si empiezas otra, pagas los puntos de tu atril.', `Son ${pesetas(-enCurso.abandono)}.`];
   const pes = enCurso?.estado?.pesetas;
-  if (pes?.apuesta) return `Si empiezas otra, pierdes la entrada que pagaste por esta (${pesetas(pes.entrada)}).`;
+  if (pes?.apuesta) return ['Si empiezas otra, pierdes la entrada de esta partida.', `Son ${pesetas(pes.entrada)}.`];
   return '';
 }
 

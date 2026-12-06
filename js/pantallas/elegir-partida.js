@@ -69,7 +69,7 @@ export async function elegirPartida(juego, { db, partidas, hucha, ajustes }) {
       titulo: 'Empezar otra partida',
       clase: `juego-${juego.id}`,
       contenido: (cerrar) => h('div', { class: 'dialogo-cuerpo' },
-        h('p', { class: 'dialogo-pesetas' }, coste),
+        h('p', { class: 'dialogo-pesetas' }, coste[0], h('br'), coste[1]),
         h('div', { class: 'dialogo-botones' },
           h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => cerrar('otra') } }, 'Empezar otra'),
           h('button', { type: 'button', class: 'boton boton-secundario', on: { click: () => cerrar('seguir') } }, 'Seguir con esta'))),

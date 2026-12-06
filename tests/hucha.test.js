@@ -195,8 +195,8 @@ test('lo que queda en la hucha, solo en partidas con apuesta', () => {
 });
 
 test('lo que cuesta dejar una partida a medias (se pregunta antes)', () => {
-  assert.equal(costeAbandono({ abandono: -34 }), 'Si empiezas otra, pagas 34 pesetas: los puntos de tu atril.');
-  assert.equal(costeAbandono({ estado: { pesetas: { apuesta: true, entrada: 20 } } }), 'Si empiezas otra, pierdes la entrada que pagaste por esta (20 pesetas).');
+  assert.deepEqual(costeAbandono({ abandono: -34 }), ['Si empiezas otra, pagas los puntos de tu atril.', 'Son 34 pesetas.']);
+  assert.deepEqual(costeAbandono({ estado: { pesetas: { apuesta: true, entrada: 20 } } }), ['Si empiezas otra, pierdes la entrada de esta partida.', 'Son 20 pesetas.']);
   assert.equal(costeAbandono({ estado: { pesetas: { apuesta: false, premio: 4 } } }), '');
   assert.equal(costeAbandono({ estado: {} }), '');
   assert.equal(costeAbandono(null), '');

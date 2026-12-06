@@ -184,7 +184,7 @@ html:has(.dialogo[open]), html:has(.dialogo[open]) body { overflow: hidden; }
 }
 .dialogo-cerrar svg { width: 1.75rem; height: 1.75rem; }
 .dialogo-cuerpo { display: flex; flex-direction: column; gap: 14px; }
-.dialogo-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* v2.0: sí / no */
+.dialogo-botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }   /* v2.0: sí / no; 28 px bajo el texto, como en los avisos flotantes */
 /* Ventana de ayuda (v1.7): un 50 % más ancha que las demás (900 px) y texto que se desplaza */
 .dialogo.dialogo-ayuda { width: min(900px, calc(100vw - 48px)); }
 .ayuda { gap: 22px; padding: 0 8px; }
@@ -227,7 +227,7 @@ html:has(.dialogo[open]), html:has(.dialogo[open]) body { overflow: hidden; }
 .dialogo-nivel-nota { font-size: 1.125rem; font-weight: 700; }
 /* v2.0: lo que cuesta o se gana en cada dificultad, y la frase de arriba */
 .dialogo-nivel-precio { font-size: 1.125rem; font-weight: 400; }
-.dialogo-pesetas { font-size: 1.1875rem; color: var(--texto); }
+.dialogo-pesetas { font-size: 1.1875rem; color: var(--texto); text-align: center; }   /* la pregunta, centrada */
 .dialogo-nivel-ancho { width: 100%; }
 
 /* ---------- Avisos de abajo: versión nueva y «no se puede guardar» ---------- */
