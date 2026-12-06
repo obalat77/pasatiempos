@@ -13,7 +13,7 @@ export const AJUSTES_POR_DEFECTO = Object.freeze({
   'sumas.resaltarIguales': false,
   'sumas.limiteErrores': 'no',
   'palabras.modo': 'crucigrama',   // 'crucigrama' | 'lista'
-  'calculos.marcarErrores': true,
+  // v2.0: sin «Marcar errores en rojo» en Cálculos: los errores siempre se marcan, como en los sudokus
   'calculos.limiteErrores': 'no',  // v2.0: 'no' | '3' | '5' (con límite, la partida es una apuesta)
   'rummy.nivel': 'intermedio',     // 'principiante' | 'intermedio' | 'experto'
   'rummy.cronometro': true,

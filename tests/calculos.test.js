@@ -106,12 +106,12 @@ test('colocar, borrar (vuelve a la bandeja) y deshacer', () => {
   const p = crearPartida(DISEÑO);
   assert.equal(colocar(p, 0, 3), false, 'casilla dada');
   assert.equal(colocar(p, 1, 9), false, 'número que no está en la bandeja');
-  assert.ok(colocar(p, 1, 4));
-  assert.deepEqual(bandeja(p), [3, 5, 6, 7]);
-  assert.ok(colocar(p, 1, 7), 'cambiar el número: el 4 vuelve');
+  assert.ok(colocar(p, 1, 5));            // en el hueco 1 va el 4: los dos son errores
+  assert.deepEqual(bandeja(p), [3, 4, 6, 7]);
+  assert.ok(colocar(p, 1, 7), 'cambiar el número: el 5 vuelve');
   assert.deepEqual(bandeja(p), [3, 4, 5, 6]);
   assert.ok(esError(p, 1));
-  assert.equal(p.errores, 1);
+  assert.equal(p.errores, 2);
   assert.ok(borrar(p, 1));
   assert.deepEqual(bandeja(p), [3, 4, 5, 6, 7]);
   assert.equal(deshacer(p), 1);
@@ -217,15 +217,12 @@ test('límite de errores (v2.0): cada número equivocado que se pone cuenta; des
   assert.equal(R.perdida(R.crearPartida(t)), false, 'sin límite nunca se pierde');
 });
 
-test('con errores a la vista, un número correcto ya no se cambia ni se deshace (v2.0)', () => {
+test('un número correcto ya no se cambia, ni se borra, ni se deshace (v2.0)', () => {
   const t = R.generarCalculos('facil', { semilla: 3 });
-  const p = R.crearPartida(t, { limiteErrores: 3 });
+  const p = R.crearPartida(t);
   const [k] = p.huecos;
   R.colocar(p, k, p.solucion[k]);
   const otro = R.bandeja(p).find((n) => n !== p.solucion[k]);
-  assert.equal(R.borrar(p, k), true, 'sin bloquear (errores ocultos) se puede borrar');
-  R.colocar(p, k, p.solucion[k]);
-  p.bloquearCorrectos = true;
   if (otro !== undefined) assert.equal(R.colocar(p, k, otro), false, 'no se cambia');
   assert.equal(R.borrar(p, k), false, 'no se borra');
   assert.equal(R.deshacer(p), -1, 'ni se deshace');

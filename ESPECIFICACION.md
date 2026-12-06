@@ -179,7 +179,7 @@ Ajuste **Sonido** (en «Generales»), **activado por defecto**. Para no repetir 
 - **Palabras:** una nota por letra al ir formando la palabra, cada una más aguda (escala pentatónica); palabra del nivel, campanita; extra, campanita más suave; repetida o no válida, «toc» (con menos de 3 letras, nada: suele ser sin querer); Mezclar, soplido; pista; nivel completado, ganar.
 - **Parejas:** quitar una pareja, «pop» doble; si se va una fila entera, barrido; «Añadir números», cascada de clics; pareja que no vale, «toc»; pista; tablero vacío, ganar; sin jugadas, perder (con la jugada que termina la partida, sea ganando o perdiendo, suena solo el final).
 - **Sudoku de sumas** (v1.9): los mismos que el Sudoku; completar un grupo con la suma correcta, también las dos notas subiendo.
-- **Cálculos:** colocar, clic; número equivocado con «Marcar errores en rojo», «toc»; una cuenta completa y correcta, dos notas subiendo; pista; resolverlo, ganar.
+- **Cálculos:** colocar, clic; número equivocado, «toc»; una cuenta completa y correcta, dos notas subiendo; pista; resolverlo, ganar.
 
 ---
 
@@ -221,7 +221,7 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - **Sudoku:** Mostrar cronómetro (sí), Resaltar números iguales (no), Límite de errores (Ninguno | 3 | 5; por defecto Ninguno; v1.9, a petición del usuario). Sin «Marcar errores en rojo» desde la v1.9 (decisión del usuario: los errores se marcan siempre).
 - **Sudoku de sumas** (v1.9): los mismos que el Sudoku, con sus propios valores: Mostrar cronómetro (sí), Resaltar números iguales (no), Límite de errores (Ninguno). Sin «Ayuda de sumas» (decisión del usuario, v1.9).
 - **Palabras: modo de juego:** Crucigrama / Lista (más difícil).
-- **Cálculos cruzados:** Marcar errores en rojo (sí), Límite de errores (Ninguno | 3 | 5; por defecto Ninguno; v2.0, §4.5 y §5.4).
+- **Cálculos cruzados:** Límite de errores (Ninguno | 3 | 5; por defecto Ninguno; v2.0, §4.5 y §5.4). Sin «Marcar errores en rojo» desde la v2.0 (decisión del usuario, como en los sudokus: los errores se marcan siempre).
 - **Rummy: nivel de los rivales:** Principiante / Intermedio / Experto (común a los tres; se aplica desde la próxima partida; v1.8: sin nota debajo, a petición del usuario).
 - **Rummy: tiempo por turno** (v1.6): Sin límite (por defecto) / 2 min / 1 min / 30 s. (v1.8: sin nota debajo; antes «Si se acaba, robas una ficha. Se aplica desde tu próximo turno.»)
 - **Rummy: velocidad de los rivales** (v1.7): Normal (0,6 s por paso) / Despacio (1,2 s, por defecto) / Muy despacio (2 s). (v1.8: sin nota debajo) Se aplica desde el siguiente turno de un rival.
@@ -345,8 +345,8 @@ Crucigrama de cuentas.
 - **Generación en el dispositivo:** crear valores válidos → elegir huecos → comprobar con un resolutor que la solución sea **única**.
 - La **bandeja** contiene exactamente los números que faltan (con repeticiones si las hay).
 - Interacción: tocar casilla vacía → tocar número de la bandeja. Borrar devuelve el número a la bandeja. Deshacer, Pista (coloca un número correcto).
-- «Marcar errores en rojo» (ajuste): número distinto de la solución en `--error`. (v2.0) Cuando los errores se ven (este ajuste o el límite de errores), un número correcto queda fijo como en el Sudoku; con los errores ocultos no, porque quedarse fijo delataría que es correcto.
-- **Límite de errores** (v2.0, ajuste; por defecto ninguno): como en el Sudoku (§5.1): cuenta cada número distinto de la solución que se pone; «Errores: 1 de 3» encima de la bandeja; al llegar, tarjeta «Partida terminada» y resultado `perdida`. Con límite, los errores se marcan en rojo aunque «Marcar errores en rojo» esté en «no» (si no, se perdería sin ver el error). Con él la partida es una apuesta (§4.5).
+- Errores: un número distinto de la solución se ve siempre en rojo (v2.0: antes era el ajuste «Marcar errores en rojo»; el usuario pidió que fuera así en todos los juegos). Un número correcto queda fijo, como en el Sudoku: no se cambia, ni se borra, ni se deshace.
+- **Límite de errores** (v2.0, ajuste; por defecto ninguno): como en el Sudoku (§5.1): cuenta cada número distinto de la solución que se pone; «Errores: 1 de 3» encima de la bandeja; al llegar, tarjeta «Partida terminada» y resultado `perdida`. Con él la partida es una apuesta (§4.5).
 - Fin: todas las cuentas correctas → enhorabuena.
 - Concreción (v1.3): huecos por dificultad 5 / 6 (7×7) y 8 / 11 (9×9); resultados de 0 a 30 en Fácil y de 0 a 100 en el resto; en Medio y superiores hay al menos una × o ÷, y en Difícil y Experto al menos una ÷. La solución es única contando con los números exactos de la bandeja. (v1.8) Ningún 1 junto a × o ÷ (nada de «× 1» ni «÷ 1»: antes eran más de la mitad de las divisiones) y como mucho 1 de cada 10 números es un 1, redondeando hacia arriba: 1 en los tableros de 7×7 y 2 en los de 9×9 (antes, un 20–30 %); si en un aparato lento a mitad del tiempo de preparación aún no hay tablero, se vuelven a permitir, y si se acaba el tiempo sin ninguno, se sigue probando en vez de fallar. Si se tocan números sin haber elegido casilla y solo queda un hueco vacío, el número va ahí.
 - Diseños: `Calculos-Light`, `Calculos-H-Light` y oscuros (el diseño vertical ya funciona de forma interactiva y sirve de ejemplo de tablero correcto).

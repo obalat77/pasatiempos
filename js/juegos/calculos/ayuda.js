@@ -7,13 +7,14 @@ export const AYUDA = {
       'Toca una casilla vacía.',
       'Toca un número de abajo: solo están los que faltan.',
       'Las multiplicaciones y divisiones se hacen antes que las sumas y restas.',
+      'Si te equivocas, el número sale en rojo. Los números correctos ya no se pueden cambiar.',
     ] },
     { titulo: 'Los botones', puntos: [
       '«Borrar»: devuelve el número a su sitio.',
       '«Deshacer»: vuelve atrás.',
       '«Pista»: pone un número correcto.',
     ] },
-    { titulo: 'Límite de errores', texto: 'En Ajustes puedes poner un límite de 3 o 5 errores (de entrada no hay ninguno). Con límite, los errores se marcan siempre en rojo (y los números correctos ya no se pueden cambiar), encima de los números se ve cuántos llevas y, al llegar al límite, la partida termina. Deshacer o borrar un error no lo descuenta.' },
+    { titulo: 'Límite de errores', texto: 'En Ajustes puedes poner un límite de 3 o 5 errores (de entrada no hay ninguno). Con límite, encima de los números se ve cuántos llevas y, al llegar al límite, la partida termina. Deshacer o borrar un error no lo descuenta.' },
     { titulo: 'Pesetas', puntos: [
       'Sin límite de errores, si terminas ganas unas pesetas (2, 4, 8 o 16, según la dificultad). Cada pista baja ese premio.',
       'Con límite, la partida es una apuesta: al empezar pagas la entrada (10, 20, 40 u 80 pesetas) y, si terminas, cobras el doble con 3 errores o una vez y media con 5. Cada pista cuesta pesetas de la hucha.',

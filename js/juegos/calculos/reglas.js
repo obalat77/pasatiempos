@@ -266,12 +266,11 @@ export const perdida = (p) => (p.limiteErrores || 0) > 0 && p.errores >= p.limit
 export const esHueco = (p, k) => p.huecos.includes(k);
 export const esError = (p, k) => esHueco(p, k) && p.valores[k] !== 0 && p.valores[k] !== p.solucion[k];
 /**
- * v2.0: un número correcto ya no se puede cambiar ni borrar, si los errores se ven (límite de
- * errores o «Marcar errores en rojo»; si no, bloquearlo diría que es correcto). La vista lo
- * indica con `p.bloquearCorrectos`.
+ * v2.0: un número correcto ya no se puede cambiar ni borrar (los errores se ven siempre en rojo,
+ * así que un número que no está en rojo es correcto), como en los Sudokus.
  */
 export const esCorrecto = (p, k) => esHueco(p, k) && p.valores[k] !== 0 && p.valores[k] === p.solucion[k];
-const bloqueado = (p, k) => !!p.bloquearCorrectos && esCorrecto(p, k);
+const bloqueado = esCorrecto;
 
 /** Números que quedan en la bandeja (los que faltan menos los ya colocados), ordenados. */
 export function bandeja(p) {

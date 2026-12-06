@@ -162,14 +162,12 @@ class PartidaCalculos {
 
   pintar() {
     const { p } = this;
-    const marcarErrores = this.marcaErrores();
-    p.bloquearCorrectos = marcarErrores;   // v2.0: con los errores a la vista, lo correcto no se cambia
     for (const [k, el] of this.huecosEl) {
       const v = p.valores[k];
       el.textContent = v ? String(v) : '';
       el.classList.toggle('lleno', v !== 0);
       el.classList.toggle('seleccionado', k === this.sel);
-      el.classList.toggle('error', marcarErrores && R.esError(p, k));
+      el.classList.toggle('error', R.esError(p, k));   // v2.0: siempre en rojo
       el.setAttribute('aria-label', `Fila ${el.dataset.fila}, columna ${el.dataset.col}, ${v ? v : 'vacía'}`
         + (k === this.sel ? ', seleccionada' : ''));
     }
@@ -180,11 +178,6 @@ class PartidaCalculos {
       : [h('span', { class: 'sin-fichas' }, 'Ya están todos colocados')]));
     lineaPartes(this.erroresEl, this.textoErrores());
     this.pintarReloj();
-  }
-
-  /** v2.0: con límite de errores, los errores se marcan siempre (si no, se perdería sin verlos). */
-  marcaErrores() {
-    return this.ctx.ajustes.obtener('calculos.marcarErrores') || (this.p.limiteErrores || 0) > 0;
   }
 
   textoErrores() {
@@ -233,9 +226,9 @@ class PartidaCalculos {
       this.sel = k;
     }
     this.accion(() => R.colocar(this.p, k, n), () => {
-      // v1.8: clic al colocar; «toc» si está mal (solo con «Marcar errores en rojo»); dos notas si sale una cuenta
+      // v1.8: clic al colocar; «toc» si está mal; dos notas si sale una cuenta
       const mal = this.p.valores[k] !== this.p.solucion[k];
-      if (mal && this.marcaErrores()) sonar('error');
+      if (mal) sonar('error');
       else if (R.cuentasCompletasCon(this.p, k)) sonar('logro');
       else sonar('clic');
     });
