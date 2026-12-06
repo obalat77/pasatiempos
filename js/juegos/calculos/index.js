@@ -146,7 +146,7 @@ class PartidaCalculos {
     // v2.0: «Apuesta: 20 pesetas · Errores: 1 de 3» (o «Premio: 4 pesetas») encima de la bandeja
     this.erroresEl = h('p', { class: 'contador-errores' });
     this.lateral = h('div', { class: 'calculos-lateral' },
-      h('div', { class: 'calculos-arriba' }, this.instruccion, this.erroresEl), this.bandejaEl, this.controles);
+      this.instruccion, this.bandejaEl, h('div', { class: 'calculos-abajo' }, this.erroresEl, this.controles));   // v2.0: la línea de las pesetas, encima de los botones
     this.raiz.replaceChildren(cabecera, this.zona, this.lateral);
     ponerPrecio(this.pistaBtn, textoPrecio(this.p.pesetas));
   }

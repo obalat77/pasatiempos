@@ -100,9 +100,8 @@
     overflow-y: auto;
   }
   .calculos-instruccion { text-align: left; font-size: 1.25rem; }
-  /* v2.0: «Apuesta: … · Errores: …» justo debajo de la instrucción */
-  .calculos-arriba { display: flex; flex-direction: column; gap: 10px; }
-  .calculos .contador-errores { text-align: left; }
+  /* v2.0: «Apuesta · En la hucha · Errores» encima de los botones, centrada, como en los Sudokus */
+  .calculos-abajo { display: flex; flex-direction: column; gap: 16px; }
   .calculos-bandeja { align-items: stretch; }
   .calculos-bandeja .etiqueta { font-size: 1.125rem; }
   .fichas { justify-content: flex-start; gap: 8px; }
@@ -112,11 +111,11 @@
   .calculos .herramienta { min-height: 76px; flex-direction: column; gap: 4px; font-size: 1.125rem; padding: 0 4px; }
 }
 @media (orientation: portrait) {
-  .calculos-lateral, .calculos-arriba { display: contents; }
+  .calculos-lateral, .calculos-abajo { display: contents; }
   .calculos-cabecera { order: 0; }
-  .calculos .contador-errores { order: 3; }   /* v2.0: encima de la bandeja */
   .calculos-instruccion { order: 1; }
   .calculos-zona { order: 2; }
-  .calculos-bandeja { order: 3; }
-  .calculos-controles { order: 4; }
+  .calculos .contador-errores { order: 3; }   /* v2.0: encima de la bandeja */
+  .calculos-bandeja { order: 4; }
+  .calculos-controles { order: 5; }
 }

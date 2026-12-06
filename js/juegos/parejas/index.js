@@ -110,7 +110,7 @@ class PartidaParejas {
     // v2.0: «Apuesta: 20 pesetas»
     this.pesetasEl = h('p', { class: 'contador-errores parejas-pesetas' });
     this.lateral = h('div', { class: 'parejas-lateral' },
-      h('div', { class: 'parejas-arriba' }, this.instruccion, this.pesetasEl), this.controles);
+      this.instruccion, h('div', { class: 'parejas-abajo' }, this.pesetasEl, this.controles));   // v2.0: la línea de las pesetas, encima de los botones
     this.raiz.replaceChildren(cabecera, this.tablero, this.lateral);
     ponerPrecio(this.pistaBtn, textoPrecio(this.p.pesetas));
   }

@@ -148,9 +148,10 @@
   .palabras-cabecera { grid-column: 1 / -1; }
   .palabras-izquierda { min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
   .palabras-derecha { min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; }
-  .palabras-extra, .palabras .contador-errores { text-align: left; }
+  .palabras-extra { text-align: left; }
+  .palabras .contador-errores { order: 3; }   /* v2.0: «Premio», entre la rueda y los botones */
   .palabras-mandos { display: contents; }
-  .palabras-mandos .botones-rueda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-self: stretch; order: 3; }
+  .palabras-mandos .botones-rueda { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-self: stretch; order: 4; }
   .rueda { order: 2; }
   .boton-redondo { width: auto; height: 72px; border-radius: 36px; flex-direction: row; gap: 10px; font-size: 1.25rem; }
 }
@@ -161,7 +162,7 @@
   .palabras-zona { order: 1; }
   .palabra-en-curso { order: 2; }
   .palabras-mandos { order: 3; }
-  .palabras-extra { order: 4; }
+  .palabras-extra { order: 5; }
   .palabras-mandos .botones-rueda { display: contents; }
   .palabras-mandos .boton-mezclar { order: 0; }
   .palabras-mandos .rueda { order: 1; }

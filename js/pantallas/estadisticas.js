@@ -124,7 +124,7 @@ function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
       // Una sola cifra: lo que ha dejado ese juego (lo ganado y lo perdido ya están en las cajas)
       r.ganado || r.perdido
         ? h('span', { class: 'negrita cifras' }, conSigno(r.total))
-        : sinDatos('Sin pesetas'));
+        : sinDatos('Sin movimientos'));
   };
   const movs = ultimos.map((m) => h('div', { class: 'lista-fila' },
     h('span', {}, [fechaRelativa(new Date(m.fecha)), buscarJuego(m.juego)?.nombreCorto, textoConcepto(m.concepto, m.veces)].filter(Boolean).join(' · ')),
@@ -136,7 +136,7 @@ function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
       h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, `Volver a ${pesetas(SALDO_INICIAL)}`)),
     listaHistorico(historicoHucha(movimientos), (f) => (f.ganado || f.perdido
       ? h('span', { class: 'negrita cifras' }, conSigno(f.total))
-      : sinDatos('Sin pesetas'))),
+      : sinDatos('Sin movimientos'))),
     h('div', { class: 'estadisticas-listas' },
       lista('Por juego', juegos.map(fila), ''),
       lista('Últimos movimientos', movs, 'Aún no se ha ganado ni perdido nada.')));

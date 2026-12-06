@@ -146,8 +146,8 @@ class PartidaPalabras {
 
     this.raiz.replaceChildren(
       cabecera,
-      h('div', { class: 'palabras-izquierda' }, this.zona, h('div', { class: 'palabras-pie' }, this.premioEl, this.extraEl)),
-      h('div', { class: 'palabras-derecha' }, this.enCurso, this.mandos));
+      h('div', { class: 'palabras-izquierda' }, this.zona, h('div', { class: 'palabras-pie' }, this.extraEl)),
+      h('div', { class: 'palabras-derecha' }, this.enCurso, this.mandos, this.premioEl));   // v2.0: «Premio», encima de los botones
     this.colocarLetras();
     ponerPrecio(this.pistaBtn, textoPrecio(this.p.pesetas));   // v2.0
   }
