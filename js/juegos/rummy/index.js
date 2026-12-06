@@ -36,8 +36,9 @@ const MIN_POR_BALDA = R.MIN_CASILLAS / 2;   // 10: con esto se calcula el tamañ
 /** Las fichas de un atril, sin importar el orden (para saber si han cambiado). */
 const claveAtril = (atril) => [...atril].sort((a, b) => a - b).join(',');
 // Al tener que hacer más pequeñas las fichas de la mesa, sitio que se deja para combinaciones de 3
-// más (v1.8; antes una fila entera, que dejaba mucho tapete vacío; ESPECIFICACION.md, Rummy)
-const COMBOS_DE_MAS = 2;
+// más. v2.0, a petición del usuario: ninguno (antes 2, y en la v1.8 una fila entera): las fichas
+// solo encogen lo justo para que quepa la mesa, aunque así vuelvan a encoger antes
+const COMBOS_DE_MAS = 0;
 const AVISO_TIEMPO_MS = 8000;   // «Se acabó tu tiempo» se quita solo a los 8 s (o al tocar)
 const VUELO_MIO = 400;          // una ficha que mueves tú
 const VUELO_ORDENAR = 600;      // «Ordenar» y «Deshacer jugada»
