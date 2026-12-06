@@ -1,5 +1,5 @@
 // Parejas de números — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.3).
-import { h, icono, barraJuego, ponerPrecio, lineaPartes } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, lineaPartes, mostrarPago } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
@@ -229,10 +229,12 @@ class PartidaParejas {
 
   /** v2.0: una pista o «Añadir números» con apuesta se paga de la hucha. */
   async pagar(que) {
-    if (await pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas, que)) {
+    const pagado = await pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas, que);
+    if (pagado) {
       this.saldoHucha = await this.ctx.hucha.saldo().catch(() => null);
       // Solo la línea de las pesetas: pintar todo quitaría la pareja marcada por la pista
       lineaPartes(this.pesetasEl, [lineaPesetas(this.p.pesetas), lineaSaldo(this.p.pesetas, this.saldoHucha)]);
+      mostrarPago(this.pesetasEl, pagado, true);   // v2.1: el cerdito triste y el «−2»
       this.guardar();
     }
   }

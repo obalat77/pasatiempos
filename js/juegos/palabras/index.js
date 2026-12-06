@@ -1,5 +1,5 @@
 // Palabras — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.2).
-import { h, icono, barraJuego, ponerPrecio, lineaPartes } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, lineaPartes, mostrarPago } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { numero } from '../../core/formato.js';
@@ -375,9 +375,11 @@ class PartidaPalabras {
     if (this.terminada) return;
     const r = R.darPista(this.p, this.nivel, this.modo);
     if (!r) return;
+    const premioAntes = this.p.pesetas?.premio || 0;
     pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas);   // v2.0: baja el premio del nivel
     if (!R.completo(this.p, this.nivel)) sonar('pista');
     this.pintar();
+    mostrarPago(this.premioEl, premioAntes - (this.p.pesetas?.premio || 0), false);   // v2.1: el «−1» junto al premio
     this.despuesDeJugar();
   }
 

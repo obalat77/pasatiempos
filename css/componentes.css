@@ -275,10 +275,32 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
 .herramienta-precio { font-size: 1.125rem; font-weight: 400; white-space: nowrap; }
 .herramienta-columna.sin-precio .herramienta-precio { display: none; }
 .contador-errores .parte { white-space: nowrap; }
+/* v2.1 (§4.5): la hucha en la línea: el cerdito y «88 pesetas»; al pagar, triste un momento y un «−2» */
+.contador-errores { position: relative; }
+.parte-hucha { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.contador-errores .parte-hucha { display: inline-flex; }
+.linea-cerdito { display: block; flex: none; width: 38px; height: 32px; margin: -5px 0; }   /* sin hacer más alta la línea */
+.cerdito-linea .cer-ojo-triste, .cerdito-linea .cer-lagrima { opacity: 0; }
+.hucha-triste .cerdito-linea .cer-ojo { opacity: 0; }
+.hucha-triste .cerdito-linea .cer-ojo-triste, .hucha-triste .cerdito-linea .cer-lagrima { opacity: 1; }
+.pago-flotante {
+  position: absolute;
+  pointer-events: none;
+  font-weight: 800;
+  color: var(--pierde-texto);
+  white-space: nowrap;
+  animation: pago-flotante 1.2s ease-out both;
+}
+@keyframes pago-flotante {
+  0%   { opacity: 0; transform: translateY(4px); }
+  15%  { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
 /* En horizontal la columna de los botones es estrecha: una parte en cada línea, sin el «·» */
 @media (orientation: landscape) {
   .contador-errores .separador { display: none; }
   .contador-errores .parte { display: block; }
+  .contador-errores .parte-hucha { display: flex; justify-content: center; }   /* v2.1: el cerdito al lado, no encima */
 }
 .herramienta:disabled { opacity: 0.45; cursor: default; }
 .herramienta[aria-pressed="true"] {

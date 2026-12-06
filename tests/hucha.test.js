@@ -206,9 +206,9 @@ test('v2.1: el cerdito de la tarjeta del final', () => {
 });
 
 test('lo que queda en la hucha, solo en partidas con apuesta', () => {
-  assert.equal(lineaSaldo(pesetasDificultad('medio', 3, 100), 75), 'En la hucha: 75 pesetas');
+  assert.deepEqual(lineaSaldo(pesetasDificultad('medio', 3, 100), 75), { hucha: true, texto: 'En la hucha: 75 pesetas', cantidad: '75 pesetas' });
   assert.equal(lineaSaldo(pesetasDificultad('medio', 0, 100), 75), '');
-  assert.equal(lineaSaldo(pesetasParejas(100), 0), 'En la hucha: 0 pesetas');
+  assert.equal(lineaSaldo(pesetasParejas(100), 0).texto, 'En la hucha: 0 pesetas');
   assert.equal(lineaSaldo(pesetasParejas(100), null), '');
 });
 

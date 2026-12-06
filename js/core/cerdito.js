@@ -112,6 +112,14 @@ export function escenaCerdito(tipo) {
   return svg(caja, 'cerdito-escena', cuerpo());
 }
 
+/** v2.1: el cerdito de la línea de la partida, con los ojos tristes y la lágrima escondidos (se
+ *  ven un momento al pagar: clase `hucha-triste` en la línea, componentes.css). */
+export function cerditoLinea() {
+  const triste = `<path class="cer-ojo-triste" d="M79 44 q5 6 10 0" fill="none" stroke="${C.rasgos}" stroke-width="4" stroke-linecap="round"/>`;
+  const lagrima = `<path class="cer-lagrima" d="M89 50 q5 8 0 11 q-5 -3 0 -11 Z" fill="${C.lagrima}"/>`;
+  return svg('0 10 120 86', 'cerdito-linea', cuerpo({ grueso: true, ojos: OJO.normal(true) + triste + lagrima }));
+}
+
 /** La monedita de las pastillas («Has ganado 40 pesetas»). */
 export function monedita() {
   return svg('-12 -12 24 24', 'monedita', moneda(false));

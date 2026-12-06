@@ -1,7 +1,7 @@
 // Sudoku de sumas — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.7).
 // Une la lógica (reglas.js; el generador va en worker.js) con la pantalla y el guardado.
 // La pantalla es la del Sudoku (§5.1) con los grupos: línea discontinua y suma en la esquina.
-import { h, icono, barraJuego, ponerPrecio, lineaPartes } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, lineaPartes, mostrarPago } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
@@ -416,11 +416,16 @@ class PartidaSumas {
 
   /** v2.0: la pista cuesta pesetas (con apuesta, de la hucha; sin apuesta, baja el premio). */
   async pagarPista() {
-    const pago = pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas);
+    const pes = this.p.pesetas;
+    const premioAntes = pes?.premio || 0;
+    const pago = pagarAyudaEnPartida(this.ctx.hucha, ID, pes);
     this.pintar();
-    if (await pago) {
+    if (pes && !pes.apuesta) mostrarPago(this.erroresEl, premioAntes - (pes.premio || 0), false);   // v2.1: baja el premio
+    const pagado = await pago;
+    if (pagado) {
       this.saldoHucha = await this.ctx.hucha.saldo().catch(() => null);
       this.pintar();
+      mostrarPago(this.erroresEl, pagado, true);   // v2.1: el cerdito triste y el «−2»
       this.guardar();
     }
   }

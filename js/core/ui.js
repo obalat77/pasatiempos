@@ -1,4 +1,6 @@
 // Utilidades de interfaz: creación de elementos e iconos SVG en línea.
+import { cerditoLinea } from './cerdito.js';
+import { numero } from './formato.js';
 
 /**
  * Crea un elemento. `attrs` admite: class, style (objeto o texto), dataset (objeto),
@@ -154,9 +156,58 @@ export function ponerPrecio(boton, texto) {
 /** v2.0: rellena una línea con partes («Apuesta: 20 pesetas», «Errores: 1 de 3») que no se parten por dentro. */
 export function lineaPartes(el, partes) {
   const visibles = partes.filter(Boolean);
+  // v2.1: los «−2» que están saliendo se quedan hasta que terminan
+  const flotantes = el.querySelectorAll(':scope > .pago-flotante');
   el.replaceChildren(...visibles.flatMap((t, i) => [i ? h('span', { class: 'separador', 'aria-hidden': 'true' }, ' · ') : null,
-    h('span', { class: 'parte' }, t)].filter(Boolean)));
+    t?.hucha ? parteHucha(t) : h('span', { class: 'parte' }, t)].filter(Boolean)), ...flotantes);
   el.hidden = !visibles.length;
+}
+
+/** v2.1: lo que hay en la hucha: el cerdito y «88 pesetas» (el lector oye «En la hucha: 88 pesetas»). */
+function parteHucha({ texto, cantidad }) {
+  return h('span', { class: 'parte parte-hucha' },
+    dibujo(cerditoLinea(), 'linea-cerdito'),
+    h('span', { class: 'solo-lectores' }, texto),
+    h('span', { 'aria-hidden': 'true' }, cantidad));
+}
+
+/**
+ * v2.1 (§4.5): al pagar una pista o «Añadir números», en la línea de las pesetas `el`: un «−2» que
+ * sube y se desvanece junto a la cantidad y, si se paga de la hucha (`deLaHucha`), el cerdito
+ * triste un momento. Sin apuesta, el «−2» sale junto a «Premio: …» (la primera parte).
+ */
+export function mostrarPago(el, importe, deLaHucha) {
+  if (!el || !(importe > 0)) return;
+  if (deLaHucha) {
+    el.classList.add('hucha-triste');
+    clearTimeout(el.finTriste);
+    el.finTriste = setTimeout(() => el.classList.remove('hucha-triste'), 1500);
+  }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const junto = el.querySelector(deLaHucha ? '.parte-hucha' : '.parte');
+  if (!junto) return;
+  // Lo que ocupa el contenido (en horizontal la parte es una línea entera, más ancha que su texto)
+  // (en la de la hucha, la cifra; el texto para el lector de pantalla no cuenta)
+  const rango = document.createRange();
+  rango.selectNodeContents(deLaHucha ? junto.lastElementChild : junto);
+  const r = rango.getBoundingClientRect();
+  const base = el.getBoundingClientRect();
+  const f = h('span', { class: 'pago-flotante', 'aria-hidden': 'true' }, `−${numero(importe)}`);
+  // A la derecha de la cantidad si allí no hay nada (en horizontal cada parte va en su línea);
+  // si sigue otra parte en la misma línea («· Errores: 1 de 3»), encima, para no taparla.
+  const siguiente = [...el.querySelectorAll('.parte')][[...el.querySelectorAll('.parte')].indexOf(junto) + 1];
+  const ocupado = siguiente && Math.abs(siguiente.getBoundingClientRect().top - r.top) < r.height / 2;
+  el.append(f);
+  if (ocupado) {
+    f.style.left = `${r.right - base.left - f.offsetWidth}px`;
+    f.style.top = `${r.top - base.top - f.offsetHeight + 2}px`;
+  } else {
+    f.style.left = `${r.right - base.left + 8}px`;
+    f.style.top = `${r.top - base.top + (r.height - f.offsetHeight) / 2}px`;
+  }
+  const quitar = () => f.remove();
+  f.addEventListener('animationend', quitar);
+  setTimeout(quitar, 2000);
 }
 
 /** v2.1: un dibujo hecho con una cadena SVG propia (p. ej. el cerdito de cerdito.js), en un span decorativo. */

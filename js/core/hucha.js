@@ -228,9 +228,15 @@ export function lineaPesetas(pes) {
   return pes.apuesta ? `Apuesta: ${pesetas(pes.entrada)}` : `Premio: ${pesetas(pes.premio)}`;
 }
 
-/** v2.0: con apuesta, lo que queda en la hucha para la línea de la partida («En la hucha: 75 pesetas»). */
+/**
+ * v2.0: con apuesta, lo que queda en la hucha para la línea de la partida. v2.1: es un objeto
+ * (lineaPartes lo pinta con el cerdito y «75 pesetas»; `texto`, para el lector de pantalla).
+ * Sin apuesta, ''.
+ */
 export function lineaSaldo(pes, saldo) {
-  return pes?.apuesta && saldo !== null && saldo !== undefined ? `En la hucha: ${pesetas(saldo)}` : '';
+  return pes?.apuesta && saldo !== null && saldo !== undefined
+    ? { hucha: true, texto: `En la hucha: ${pesetas(saldo)}`, cantidad: pesetas(saldo) }
+    : '';
 }
 
 /** Precio para el botón de la ayuda («2 pesetas»), o '' si es gratis. */
