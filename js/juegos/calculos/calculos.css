@@ -106,9 +106,11 @@
   .calculos-bandeja .etiqueta { font-size: 1.125rem; }
   .fichas { justify-content: flex-start; gap: 8px; }
   .ficha { border-radius: 16px; }
-  /* Los tres botones en una fila, icono encima del texto, para que todo quepa sin desplazarse */
-  .calculos-controles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .calculos .herramienta { min-height: 76px; flex-direction: column; gap: 4px; font-size: 1.125rem; padding: 0 4px; }
+  /* «Deshacer» y «Borrar» en una fila y «Pista» (con su precio) debajo, a todo el ancho, como en los
+     Sudokus (v2.0: los tres en una fila, con el icono encima, dejaban «Pista / 2 pesetas» apretado) */
+  .calculos-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .calculos-controles > :last-child { grid-column: 1 / -1; }
+  .calculos .herramienta { min-height: 72px; }
 }
 @media (orientation: portrait) {
   .calculos-lateral, .calculos-abajo { display: contents; }
