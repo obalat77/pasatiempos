@@ -89,6 +89,19 @@
   justify-content: center;
 }
 .boton-ayuda svg { width: 2.5rem; height: 2.5rem; }
+/* v2.1: la pausa, también solo con el icono y redonda (Sudoku, Sumas, Parejas y Cálculos) */
+.boton-pausa {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.boton-pausa svg { flex: none; width: 1.75rem; height: 1.75rem; }
 
 /* ---------- Tarjetas ---------- */
 .tarjeta {

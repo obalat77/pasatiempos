@@ -82,3 +82,11 @@ export function avisoFlotante(raiz, { titulo, texto, boton = 'Empezar', pastilla
       h('button', { type: 'button', class: 'boton boton-principal boton-grande boton-ancho', on: { click: cerrar } }, boton)));
   });
 }
+
+/** La tarjeta «En pausa» (Sudoku, Sudoku de sumas y, desde la v2.1, Parejas y Cálculos). */
+export function tarjetaPausa(alSeguir) {
+  return h('section', { class: 'tarjeta-final' },
+    h('h2', {}, 'En pausa'),
+    h('p', {}, 'El tiempo está parado.'),
+    h('button', { type: 'button', class: 'boton boton-principal boton-grande boton-ancho', on: { click: alSeguir } }, 'Seguir jugando'));
+}

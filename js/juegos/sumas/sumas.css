@@ -30,19 +30,6 @@
 /* ---------- Barra (común: .barra-juego) ---------- */
 /* El título no se parte: si no cabe, index.js lo hace más pequeño (hasta 22 px) */
 .sumas-cabecera h1 { white-space: nowrap; overflow: hidden; }
-.sumas .boton-pausa {
-  min-height: 3.5rem;
-  padding: 0 1.125rem 0 0.75rem;
-  border-radius: 1.75rem;
-  font-size: 1.125rem;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-width: 7.5rem;
-}
-.sumas .boton-pausa svg { flex: none; width: 1.5rem; height: 1.5rem; }
 
 /* ---------- Tablero ---------- */
 .sumas-tablero {

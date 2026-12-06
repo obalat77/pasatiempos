@@ -12,6 +12,7 @@ export const AYUDA = {
       '«Añadir números»: copia al final los números que quedan (4 veces por partida).',
       '«Pista»: señala una pareja.',
       '«Deshacer»: vuelve atrás.',
+      'Arriba, junto al reloj, el de las dos rayitas: pausa. Para el reloj y tapa el tablero.',
     ] },
     { titulo: 'Pesetas', puntos: [
       'Cada partida cuesta 20 pesetas. Si dejas el tablero vacío, cobras 50.',

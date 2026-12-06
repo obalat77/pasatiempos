@@ -240,3 +240,20 @@ export function dibujo(svg, clase) {
   el.innerHTML = svg;
   return el;
 }
+
+/**
+ * v2.1: botón de pausa de la barra: solo el icono, en un círculo de 56 px como el «?» (excepción
+ * pedida por el usuario a «botones con texto»; el lector de pantalla oye «Pausa» o «Seguir»).
+ */
+export function botonPausa(alPulsar) {
+  const boton = h('button', { type: 'button', class: 'boton-pausa', on: { click: alPulsar } });
+  pintarBotonPausa(boton, false);
+  return boton;
+}
+
+export function pintarBotonPausa(boton, pausada) {
+  const texto = pausada ? 'Seguir' : 'Pausa';
+  boton.replaceChildren(pausada ? icono('seguir') : icono('pausa', 2.4));
+  boton.setAttribute('aria-label', texto);
+  boton.title = texto;
+}

@@ -118,3 +118,7 @@
   .calculos-bandeja { order: 4; }
   .calculos-controles { order: 5; }
 }
+
+/* v2.1: en pausa, las cuentas y la bandeja no se ven (como en el Sudoku) */
+.calculos.en-pausa .calculos-tablero,
+.calculos.en-pausa .calculos-bandeja { visibility: hidden; }

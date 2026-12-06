@@ -11,7 +11,7 @@ export const AYUDA = {
     { titulo: 'Los botones', puntos: [
       '«Notas»: si está en «sí», los números se apuntan pequeños, como recordatorio.',
       '«Pista»: pone el número correcto en la casilla elegida.',
-      '«Pausa»: para el reloj.',
+      'Arriba, junto al reloj, el de las dos rayitas: pausa. Para el reloj y tapa el tablero.',
     ] },
     { titulo: 'Límite de errores', texto: 'En Ajustes puedes poner un límite de 3 o 5 errores (de entrada no hay ninguno). Con límite, encima de los botones se ve cuántos llevas y, al llegar al límite, la partida termina. Borrar un error no lo descuenta.' },
     { titulo: 'Pesetas', puntos: [

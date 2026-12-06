@@ -1,11 +1,11 @@
 // Sudoku — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.1).
 // Une la lógica (reglas.js, generador.js) con la pantalla y el guardado.
-import { h, icono, barraJuego, ponerPrecio, pintarMarcador, mostrarPago } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, pintarMarcador, mostrarPago, botonPausa, pintarBotonPausa } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
-import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
+import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante, tarjetaPausa } from '../../core/final.js';
 import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, datosMarcador, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
@@ -97,7 +97,7 @@ class PartidaSudoku {
 
     this.tiempoEl = h('span', { class: 'barra-tiempo', role: 'timer', 'aria-label': 'Tiempo de juego',
       hidden: !this.mostrarReloj });
-    this.pausaBtn = h('button', { type: 'button', class: 'boton-pausa', on: { click: () => this.alternarPausa() } });
+    this.pausaBtn = botonPausa(() => this.alternarPausa());   // v2.1: solo el icono
 
     const cabecera = barraJuego({
       alInicio: () => ctx.navegar(''), titulo: 'Sudoku', subtitulo: DIFICULTADES[this.p.dificultad],
@@ -195,7 +195,7 @@ class PartidaSudoku {
     this.raiz.classList.toggle('modo-notas', this.modoNotas);
     this.raiz.classList.toggle('en-pausa', this.pausada);
     this.raiz.classList.toggle('terminada', this.terminada);
-    this.pausaBtn.replaceChildren(...(this.pausada ? [icono('seguir'), 'Seguir'] : [icono('pausa', 2.4), 'Pausa']));
+    pintarBotonPausa(this.pausaBtn, this.pausada);
     this.pausaBtn.hidden = this.terminada;
     if (this.erroresEl) pintarMarcador(this.erroresEl, this.marcador());
     this.pintarReloj();
@@ -285,11 +285,7 @@ class PartidaSudoku {
 
   mostrarAvisoPausa() {
     // Flotando sobre el tablero (v1.8): nada cambia de sitio
-    this.avisoPausa = mostrarFlotante(this.raiz, h('section', { class: 'tarjeta-final' },
-      h('h2', {}, 'En pausa'),
-      h('p', {}, 'El tiempo está parado.'),
-      h('button', { type: 'button', class: 'boton boton-principal boton-grande boton-ancho',
-        on: { click: () => this.alternarPausa() } }, 'Seguir jugando')));
+    this.avisoPausa = mostrarFlotante(this.raiz, tarjetaPausa(() => this.alternarPausa()));
   }
 
   visibilidad() {

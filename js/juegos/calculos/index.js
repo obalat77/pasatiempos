@@ -1,10 +1,10 @@
 // Cálculos cruzados — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.4).
-import { h, icono, barraJuego, ponerPrecio, pintarMarcador, mostrarPago } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, pintarMarcador, mostrarPago, botonPausa } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
-import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
+import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante, tarjetaPausa } from '../../core/final.js';
 import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, datosMarcador, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
@@ -85,9 +85,10 @@ class PartidaCalculos {
     this.raiz.classList.toggle('grande', p.m === 4);
 
     this.tiempoEl = h('span', { class: 'barra-tiempo', role: 'timer', 'aria-label': 'Tiempo de juego' });
+    this.pausaBtn = botonPausa(() => this.pausar());   // v2.1: con pausa, como el Sudoku
     const cabecera = barraJuego({
       alInicio: () => this.ctx.navegar(''), titulo: 'Cálculos cruzados', subtitulo: dificultad,
-      derecha: [this.tiempoEl,
+      derecha: [this.tiempoEl, this.pausaBtn,
         botonAyuda({ ayuda: AYUDA, clase: 'juego-calculos', alAbrir: () => this.reloj.parar(), alCerrar: () => this.visibilidad() })], clase: 'calculos-cabecera',
     });
 
@@ -156,6 +157,7 @@ class PartidaCalculos {
   }
 
   pintar() {
+    if (this.pausaBtn) this.pausaBtn.hidden = !!this.terminada;
     const { p } = this;
     for (const [k, el] of this.huecosEl) {
       const v = p.valores[k];
@@ -249,7 +251,26 @@ class PartidaCalculos {
   visibilidad() {
     if (this.terminada) return;
     if (document.visibilityState === 'hidden') { this.reloj.parar(); this.guardar(); }
-    else if (!ayudaAbierta()) this.reloj.arrancar();
+    else if (!ayudaAbierta() && !this.pausada) this.reloj.arrancar();
+  }
+
+  // ---------- Pausa (v2.1) ----------
+
+  /** Para el reloj y tapa el tablero con la tarjeta «En pausa» (como en el Sudoku). */
+  pausar() {
+    if (this.terminada || this.pausada) return;
+    this.pausada = true;
+    this.reloj.parar();
+    this.raiz.classList.add('en-pausa');
+    this.guardar();
+    this.avisoPausa = mostrarFlotante(this.raiz, tarjetaPausa(() => this.seguir()));
+  }
+
+  seguir() {
+    this.pausada = false;
+    this.avisoPausa?.remove();
+    this.raiz.classList.remove('en-pausa');
+    if (!ayudaAbierta()) this.reloj.arrancar();
   }
 
   // ---------- Guardar y terminar ----------
