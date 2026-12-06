@@ -1,6 +1,6 @@
 # Pasatiempos — Especificación
 
-Versión 2.0 · 5 de diciembre de 2026 (v1.6: rediseño visual «Cada juego, su color»; v1.7 y v1.8: ajustes a petición del usuario; v1.9: sexto juego, el Sudoku de sumas, §5.7; v2.0: la hucha, pesetas que se ganan y se pierden, §4.5)
+Versión 2.1 · 6 de diciembre de 2026 (v1.6: rediseño visual «Cada juego, su color»; v1.7 y v1.8: ajustes a petición del usuario; v1.9: sexto juego, el Sudoku de sumas, §5.7; v2.0: la hucha, pesetas que se ganan y se pierden, §4.5; v2.1: el cerdito de la hucha y sus animaciones, §4.5)
 
 Aplicación web instalable (PWA) para iPad con seis juegos de mesa y lógica (el sexto, el Sudoku de sumas, desde la v1.9: fase 7), pensada para **una persona mayor**. Uso personal: sin anuncios, sin servidores, sin cuentas, sin internet después de instalarla.
 
@@ -124,6 +124,10 @@ Las estadísticas se **calculan** a partir de `resultados` (no se guardan duplic
 | `--error-fondo` | `--error` al 14 % sobre `--superficie` | ídem | (v2.0) fondo de la casilla con un número incorrecto |
 | `--error-cifra` | `--error` al 75 % con `--texto` | ídem | (v2.0) la cifra incorrecta sobre `--error-fondo` (6,2:1 en claro, 5,3:1 en oscuro; con `--error` puro, en oscuro, solo 4,1:1) |
 | `--eliminado` | `#C7C7CC` | `#5B6B7C` | números ya emparejados (Parejas) |
+| `--gana-fondo` | `#CFEBDD` | `#1E4636` | (v2.1) pastilla «Has ganado …» (§4.5) |
+| `--gana-texto` | `#1F5A45` | `#B8EBD3` | (v2.1) su texto (6,4:1 y 8,0:1) |
+| `--pierde-fondo` | `#FFD6CC` | `#4E2219` | (v2.1) pastilla «Has perdido …», «−20 pesetas» (§4.5) |
+| `--pierde-texto` | `#8A2414` | `#FFC2B5` | (v2.1) su texto (6,7:1 y 8,7:1) |
 
 **Color de cada juego (v1.6).** Cada juego tiene su color: en Inicio rellena su baldosa y, dentro del juego, se usa **solo** en los botones de la barra de juego (v1.8; antes, toda la barra) y en lo que se elige o se destaca. Tableros, teclas y botones siguen en `--superficie` con `--borde`. Los números que pone el jugador van siempre en `--acento-texto`. En la pantalla de cada juego, la raíz lleva su clase (`juego-sudoku`, …) que define `--j-fondo`, `--j-texto`, `--j-fuerte` y `--j-suave`:
 
@@ -274,6 +278,16 @@ A petición del usuario: una hucha común a toda la app, en **pesetas** (de jueg
 - **Al empezar una partida con apuesta:** una tarjeta flotante «Entrada: 20 pesetas» con «Has pagado 20 pesetas por entrar.» y, en otra línea, «Si la terminas, cobras 40 pesetas.» (en Parejas, «Si dejas el tablero vacío, cobras 50 pesetas.») y el botón «Empezar»; el reloj espera. Si no llega para la entrada, la de «Sin apuesta» (abajo). Las partidas sin apuesta no la muestran.
 - **Al terminar:** la tarjeta de enhorabuena añade, entre dos líneas finas, «Has ganado 40 pesetas» (o «Esta vez, sin premio») y «En la hucha: 1.250 pesetas»; la de partida perdida, «Has perdido la entrada: 20 pesetas»; en el Rummy, «Has ganado 87 pesetas» / «Has pagado 34 pesetas» debajo de la tabla de puntos; si la hucha no llegaba, lo dice: «Te tocaba pagar 21 pesetas, pero solo tenías 11 pesetas.» (o «…pero la hucha estaba vacía.» con «No has pagado nada»).
 - **Estadísticas → Hucha** (§4.2).
+
+**El cerdito (v2.1, a petición del usuario).** Dibujo propio de una hucha de cerdito, sacado del lienzo de diseño «Hucha de pesetas» y adaptado (fuente, tamaños y animaciones más suaves). Código en `js/core/cerdito.js`. Dos dibujos: **normal** y **rota** (partida en dos, con trocitos; la hucha «llena» del lienzo no se usa, decisión del usuario). Es decorativo (`aria-hidden`): lo que dice va siempre escrito al lado.
+- **Inicio:** en el botón «En la hucha», a la izquierda de las dos líneas (48 × 40 px; el botón no crece). Con 0 pesetas, la rota.
+- **Estadísticas → Hucha:** a la izquierda de «Desde el …» y «Volver a 100 pesetas» (96 × 80 px); con 0 pesetas, la rota.
+- **Aviso «Sin apuesta»:** la rota, quieta, encima del texto.
+- **Aviso «Entrada: 20 pesetas»:** sin cerdito; encima del texto, la pastilla roja «−20 pesetas».
+- **Tarjeta del final** (todos los juegos y el Rummy): el cerdito encima de las líneas de pesetas (en lugar de la línea fina de arriba). Si has ganado algo, la escena **ganar** y la primera línea va en la **pastilla verde** («Has ganado 40 pesetas»); si has perdido la entrada o has pagado en el Rummy, la escena **perder** y la **pastilla roja** («Has perdido la entrada: 20 pesetas», «Has pagado 34 pesetas»); sin premio, el cerdito normal quieto y sin pastilla («Esta vez, sin premio»); si no has pagado porque la hucha estaba vacía, la rota. «En la hucha: …» sigue debajo, como antes. Si la tarjeta no cabe en la pantalla, el cerdito se hace más pequeño.
+- **Animaciones** (solo en la tarjeta del final; decisión del usuario): se ven **una sola vez**, unos 2 s, y se quedan quietas en la imagen final; nada se repite. *Ganar:* una moneda cae despacio en la ranura, el cerdito da un saltito de 4 px (sin estirarse ni aplastarse), pone los ojos contentos y salen dos destellos dorados que se apagan. *Perder:* sin temblor; el cerdito se inclina un poco una vez y vuelve, una moneda sale de la ranura y se desliza fuera desvaneciéndose, y se queda con los ojos tristes y una lágrima (la lágrima, decisión del usuario). La pastilla aparece con un fundido cuando la moneda ha entrado o salido. Con «Reducir movimiento» se ve directamente la imagen final.
+- **Colores fijos** (iguales en los dos temas): cuerpo `#F7A99A`, patas, oreja y rabo `#E98A7A`, hocico `#FFC9B4`, mejilla `#F08877`, ojos, ranura y boca `#3D2B12`, brillo blanco al 45 %, grieta `#D9705F`, trocitos de polvo `#B9B4C2`; moneda `#F2C14E` con borde `#C98F12` y centro `#FFF6DA`; destellos `#F2C14E`; lágrima `#6FB6F0`.
+- **Pastillas** (tokens, §3.2): ganar `--gana-fondo` con texto `--gana-texto`; perder `--pierde-fondo` con `--pierde-texto`. Texto de 20 px en negrita, con la monedita dibujada delante (22 px), radio de píldora.
 
 **Datos (§2.5):** el saldo no se guarda aparte: es 100 más la suma de los movimientos, y así cada cobro o pago es una sola escritura. Almacén `movimientos`: `{ id, fecha, juego, concepto: 'entrada'|'premio'|'pista'|'añadir'|'rummy'|'abandono', importe }` (positivo o negativo; los pagos van en fila para que dos seguidos no lean el mismo saldo). `progreso.hucha = { desde }`: fecha del último «Volver a 100 pesetas» (o de la primera vez que se abrió la app con la v2.0). La partida en curso guarda sus pesetas en el estado (`pesetas`: si es apuesta, entrada, cobro o premio, precios), para que reanudarla no cambie nada; la del Rummy guarda además `abandono` (lo que se paga si se abandona). «Volver a 100 pesetas» borra los movimientos y pone `desde` en hoy (no toca partidas ni estadísticas).
 
