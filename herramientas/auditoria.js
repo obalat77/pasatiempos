@@ -12,6 +12,12 @@ window.auditar = function auditar() {
   const avisos = [];
 
   const rgba = (texto) => {
+    // color-mix() se calcula como «color(srgb r g b / a)», con valores de 0 a 1
+    const s = texto.match(/color\(srgb ([^)]+)\)/);
+    if (s) {
+      const p = s[1].split(/[ /]+/).filter(Boolean).map(Number);
+      return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] ?? 1];
+    }
     const m = texto.match(/rgba?\(([^)]+)\)/);
     if (!m) return [0, 0, 0, 0];
     const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);

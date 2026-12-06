@@ -17,6 +17,7 @@ export const AYUDA = {
       'Cada partida cuesta 20 pesetas. Si dejas el tablero vacío, cobras 50.',
       'La pista cuesta 5 pesetas y «Añadir números», 2. Deshacer no las devuelve.',
       'Si no quedan jugadas o empiezas otra partida sin acabar esta, pierdes la entrada.',
+      'Si no tienes 20 pesetas, la partida va sin apuesta: no pagas nada, las ayudas son gratis y no hay premio.',
       'Lo que llevas se ve en Inicio y en Estadísticas, en «Hucha».',
     ] },
     { titulo: 'Consejo', texto: 'Antes de añadir números, busca bien: suele quedar alguna pareja.' },
