@@ -45,7 +45,9 @@
   .inicio-hucha { align-self: center; margin-top: 0; }
 }
 @media (orientation: landscape) {
-  .inicio-hucha { align-self: center; }   /* centrada en la columna izquierda */
+  /* centrada en la columna izquierda; v2.0: más separada del título y de «Continuar partida» */
+  .inicio-hucha { align-self: center; margin-top: 16px; }
+  .inicio-izquierda > .continuar { margin-top: 16px; }
 }
 
 /* «Continuar partida»: color del juego con barra de progreso, o tapete con fichas (Rummy) */
@@ -252,7 +254,7 @@ html[data-texto="grande"] .icono-juego { --icono: 64px; }
   html[data-texto="grande"] .inicio .baldosa-sub { font-size: 1rem; }           /* 19,2 px */
   html[data-texto="grande"] .inicio-nav .boton { min-height: 4.25rem; }
   .inicio-izquierda { display: contents; }
-  .inicio .continuar { order: 1; }
+  .inicio .continuar { order: 1; margin-bottom: 12px; }   /* v2.0: más separada de los juegos, que son otra cosa */
   .inicio .juegos { order: 2; flex: 1 0 auto; }   /* v1.8: las cinco filas reparten el alto que sobra */
   .inicio .inicio-nav { order: 3; }
 }
