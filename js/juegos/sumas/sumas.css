@@ -19,9 +19,11 @@
   user-select: none;
   -webkit-user-select: none;
 }
-/* v2.0: con texto Grande, la línea «Apuesta · En la hucha · Errores» ocupa dos líneas en vertical */
+/* v2.1: la zona de las pesetas (cerdito, premio y errores) es más alta que la línea de antes: con
+   texto Grande el tablero cede 16 px; si se parte en dos filas (index.js pone .marcador-alto), 64 */
 @media (orientation: portrait) {
-  html[data-texto="grande"] .sumas.con-saldo { --casilla: min(76px, calc((100vw - 102px) / 9), calc((100dvh - 496px) / 9)); }
+  html[data-texto="grande"] .sumas { --casilla: min(76px, calc((100vw - 102px) / 9), calc((100dvh - 472px) / 9)); }
+  html .sumas.marcador-alto { --casilla: min(76px, calc((100vw - 102px) / 9), calc((100dvh - 520px) / 9)); }
 }
 
 

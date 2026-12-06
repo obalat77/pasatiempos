@@ -222,21 +222,29 @@ export function escenaPesetas(lineas) {
 // ---------- En la partida ----------
 // Lo usan los juegos con `ctx.hucha`. Si algo falla al guardar, la partida sigue.
 
-/** Línea de la partida: «Apuesta: 20 pesetas» o «Premio: 4 pesetas» (vacía si no hay pesetas). */
-export function lineaPesetas(pes) {
-  if (!pes || pes.sinPesetas && !pes.premio) return '';
-  return pes.apuesta ? `Apuesta: ${pesetas(pes.entrada)}` : `Premio: ${pesetas(pes.premio)}`;
-}
-
 /**
- * v2.0: con apuesta, lo que queda en la hucha para la línea de la partida. v2.1: es un objeto
- * (lineaPartes lo pinta con el cerdito y «75 pesetas»; `texto`, para el lector de pantalla).
- * Sin apuesta, ''.
+ * v2.1 (§4.5): lo que se ve durante la partida, debajo del tablero (o encima de los botones):
+ * - `cantidad`: lo que hay en la hucha («84 pesetas»), con el cerdito; null si no se enseña
+ *   (Palabras, partidas de antes de la hucha o si no se pudo leer).
+ * - `premio`: lo que se cobra al terminar, en la pastilla verde («+40 si la terminas»; sin
+ *   apuesta, el premio que queda, que baja con las pistas) o «Sin premio»; null sin pesetas.
+ * - `errores`: { hechos, limite } si hay límite de errores; si no, null.
+ * Sustituye a la línea «Apuesta: 20 pesetas · En la hucha: 75 pesetas · Errores: 1 de 3» (v2.0).
  */
-export function lineaSaldo(pes, saldo) {
-  return pes?.apuesta && saldo !== null && saldo !== undefined
-    ? { hucha: true, texto: `En la hucha: ${pesetas(saldo)}`, cantidad: pesetas(saldo) }
-    : '';
+export function datosMarcador(pes, saldo, { ganar = 'si la terminas', errores = 0, limite = 0, conHucha = true } = {}) {
+  const conSaldo = conHucha && pes && saldo !== null && saldo !== undefined;
+  let premio = null;
+  if (pes) {
+    const importe = pes.apuesta ? pes.cobro : pes.premio;
+    premio = importe > 0
+      ? { texto: `+${numero(importe)} ${ganar}`, aria: `${ganar[0].toUpperCase()}${ganar.slice(1)}, ganas ${pesetas(importe)}`, gana: true }
+      : { texto: 'Sin premio', aria: 'Sin premio', gana: false };
+  }
+  return {
+    cantidad: conSaldo ? pesetas(saldo) : null,
+    premio,
+    errores: limite ? { hechos: Math.min(errores, limite), limite } : null,
+  };
 }
 
 /** Precio para el botón de la ayuda («2 pesetas»), o '' si es gratis. */

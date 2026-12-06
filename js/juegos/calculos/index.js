@@ -1,11 +1,11 @@
 // Cálculos cruzados — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.4).
-import { h, icono, barraJuego, ponerPrecio, lineaPartes, mostrarPago } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, pintarMarcador, mostrarPago } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
-import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, lineaSaldo, avisoEntrada, textoPrecio } from '../../core/hucha.js';
+import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, datosMarcador, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -171,14 +171,13 @@ class PartidaCalculos {
       ? quedan.map((n) => h('button', { type: 'button', class: 'ficha', 'aria-label': `Colocar ${n}`,
           on: { click: () => this.colocar(n) } }, String(n)))
       : [h('span', { class: 'sin-fichas' }, 'Ya están todos colocados')]));
-    lineaPartes(this.erroresEl, this.textoErrores());
+    pintarMarcador(this.erroresEl, this.marcador());
     this.pintarReloj();
   }
 
-  textoErrores() {
-    const limite = this.p.limiteErrores || 0;
-    const errores = limite ? `Errores: ${Math.min(this.p.errores, limite)} de ${limite}` : '';
-    return [lineaPesetas(this.p.pesetas), lineaSaldo(this.p.pesetas, this.saldoHucha), errores];
+  /** v2.1 (§4.5): la zona de las pesetas: la hucha, lo que se gana al terminar y los errores. */
+  marcador() {
+    return datosMarcador(this.p.pesetas, this.saldoHucha, { errores: this.p.errores, limite: this.p.limiteErrores || 0 });
   }
 
   /** v2.0: la pista cuesta pesetas (con apuesta, de la hucha; sin apuesta, baja el premio). */

@@ -1,11 +1,11 @@
 // Parejas de números — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.3).
-import { h, icono, barraJuego, ponerPrecio, lineaPartes, mostrarPago } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, lineaPartes, pintarMarcador, mostrarPago } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
-import { pesetasParejas, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, lineaSaldo, avisoEntrada, textoPrecio } from '../../core/hucha.js';
+import { pesetasParejas, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, datosMarcador, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import * as R from './reglas.js';
@@ -149,7 +149,7 @@ class PartidaParejas {
     lineaPartes(this.quedanAñadirV, [`Quedan ${p.añadidosRestantes}`, precio]);
     this.quedanAñadirH.textContent = `(quedan ${p.añadidosRestantes})`;
     this.añadirBtn.classList.toggle('con-precio', !!precio);   // en horizontal, en dos líneas como en vertical
-    lineaPartes(this.pesetasEl, [lineaPesetas(p.pesetas), lineaSaldo(p.pesetas, this.saldoHucha)]);
+    pintarMarcador(this.pesetasEl, this.marcador());
     this.añadirBtn.disabled = p.añadidosRestantes <= 0 || this.terminada;
     this.añadirBtn.setAttribute('aria-label', `Añadir números, quedan ${p.añadidosRestantes}`);
     this.añadirBtn.classList.toggle('pista', this.pistaMarcada === 'añadir');
@@ -227,13 +227,18 @@ class PartidaParejas {
     this.guardar();
   }
 
+  /** v2.1 (§4.5): la zona de las pesetas: la hucha y lo que se gana si dejas el tablero vacío. */
+  marcador() {
+    return datosMarcador(this.p.pesetas, this.saldoHucha, { ganar: 'si dejas el tablero vacío' });
+  }
+
   /** v2.0: una pista o «Añadir números» con apuesta se paga de la hucha. */
   async pagar(que) {
     const pagado = await pagarAyudaEnPartida(this.ctx.hucha, ID, this.p.pesetas, que);
     if (pagado) {
       this.saldoHucha = await this.ctx.hucha.saldo().catch(() => null);
       // Solo la línea de las pesetas: pintar todo quitaría la pareja marcada por la pista
-      lineaPartes(this.pesetasEl, [lineaPesetas(this.p.pesetas), lineaSaldo(this.p.pesetas, this.saldoHucha)]);
+      pintarMarcador(this.pesetasEl, this.marcador());
       mostrarPago(this.pesetasEl, pagado, true);   // v2.1: el cerdito triste y el «−2»
       this.guardar();
     }

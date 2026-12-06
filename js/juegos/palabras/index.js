@@ -1,11 +1,11 @@
 // Palabras — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.2).
-import { h, icono, barraJuego, ponerPrecio, lineaPartes, mostrarPago } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, pintarMarcador, mostrarPago } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { numero } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, mostrarFlotante } from '../../core/final.js';
-import { pesetasPalabras, pagarAyudaEnPartida, cobrarPartida, lineaPesetas, textoPrecio } from '../../core/hucha.js';
+import { pesetasPalabras, pagarAyudaEnPartida, cobrarPartida, datosMarcador, textoPrecio } from '../../core/hucha.js';
 import * as R from './reglas.js';
 import { sonar } from '../../core/sonido.js';
 
@@ -232,7 +232,7 @@ class PartidaPalabras {
     const total = nivel.palabras.length, hechas = p.encontradas.length;
     const cuenta = `${hechas} de ${total} palabras`;
     this.cuenta.textContent = cuenta;
-    lineaPartes(this.premioEl, [lineaPesetas(p.pesetas)]);
+    pintarMarcador(this.premioEl, datosMarcador(p.pesetas, null, { ganar: 'al acabar el nivel', conHucha: false }));   // v2.1
     this.extraEl.replaceChildren(...(p.extras.length
       ? ['Palabras extra encontradas: ', h('strong', {}, p.extras.join(', '))]
       : ['Palabras extra encontradas: ninguna todavía']));

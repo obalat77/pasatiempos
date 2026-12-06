@@ -156,25 +156,50 @@ export function ponerPrecio(boton, texto) {
 /** v2.0: rellena una línea con partes («Apuesta: 20 pesetas», «Errores: 1 de 3») que no se parten por dentro. */
 export function lineaPartes(el, partes) {
   const visibles = partes.filter(Boolean);
-  // v2.1: los «−2» que están saliendo se quedan hasta que terminan
-  const flotantes = el.querySelectorAll(':scope > .pago-flotante');
   el.replaceChildren(...visibles.flatMap((t, i) => [i ? h('span', { class: 'separador', 'aria-hidden': 'true' }, ' · ') : null,
-    t?.hucha ? parteHucha(t) : h('span', { class: 'parte' }, t)].filter(Boolean)), ...flotantes);
+    h('span', { class: 'parte' }, t)].filter(Boolean)));
   el.hidden = !visibles.length;
 }
 
-/** v2.1: lo que hay en la hucha: el cerdito y «88 pesetas» (el lector oye «En la hucha: 88 pesetas»). */
-function parteHucha({ texto, cantidad }) {
-  return h('span', { class: 'parte parte-hucha' },
-    dibujo(cerditoLinea(), 'linea-cerdito'),
-    h('span', { class: 'solo-lectores' }, texto),
-    h('span', { 'aria-hidden': 'true' }, cantidad));
+/**
+ * v2.1 (§4.5): la zona de las pesetas durante la partida (datos de `datosMarcador`, hucha.js): el
+ * cerdito con lo que hay en la hucha, la pastilla verde con lo que se gana al terminar y los
+ * errores como círculos (uno rojo con ✕ por error). Para el lector de pantalla, frases enteras.
+ */
+export function pintarMarcador(el, { cantidad, premio, errores }) {
+  // Los «−2» que están saliendo se quedan hasta que terminan
+  const flotantes = el.querySelectorAll(':scope > .pago-flotante');
+  const partes = [];
+  if (cantidad) {
+    partes.push(h('span', { class: 'marcador-hucha' },
+      dibujo(cerditoLinea(), 'marcador-cerdito'),
+      h('span', { class: 'solo-lectores' }, `En la hucha: ${cantidad}`),
+      h('span', { class: 'marcador-cantidad', 'aria-hidden': 'true' }, cantidad)));
+  }
+  if (premio) {
+    partes.push(h('span', { class: `marcador-premio${premio.gana ? ' pastilla-gana' : ''}` },
+      h('span', { class: 'solo-lectores' }, premio.aria),
+      h('span', { 'aria-hidden': 'true' }, premio.texto)));
+  }
+  if (errores) {
+    const circulos = Array.from({ length: errores.limite }, (_, i) => h('span', {
+      class: `marcador-circulo${i < errores.hechos ? ' lleno' : ''}`,
+    }, i < errores.hechos ? '✕' : ''));
+    partes.push(h('span', { class: 'marcador-errores' },
+      h('span', { class: 'solo-lectores' }, `Errores: ${errores.hechos} de ${errores.limite}`),
+      h('span', { 'aria-hidden': 'true' }, 'Errores'),
+      h('span', { class: 'marcador-circulos', 'aria-hidden': 'true' }, circulos)));
+  }
+  el.classList.add('marcador');
+  el.classList.toggle('con-hucha', !!cantidad);
+  el.replaceChildren(...partes, ...flotantes);
+  el.hidden = !partes.length;
 }
 
 /**
- * v2.1 (§4.5): al pagar una pista o «Añadir números», en la línea de las pesetas `el`: un «−2» que
- * sube y se desvanece junto a la cantidad y, si se paga de la hucha (`deLaHucha`), el cerdito
- * triste un momento. Sin apuesta, el «−2» sale junto a «Premio: …» (la primera parte).
+ * v2.1 (§4.5): al pagar una pista o «Añadir números», en la zona de las pesetas `el`: un «−2» que
+ * sube y se desvanece junto a lo que baja y, si se paga de la hucha (`deLaHucha`), el cerdito
+ * triste un momento. Sin apuesta, el «−2» sale junto al premio, que es lo que baja.
  */
 export function mostrarPago(el, importe, deLaHucha) {
   if (!el || !(importe > 0)) return;
@@ -184,21 +209,20 @@ export function mostrarPago(el, importe, deLaHucha) {
     el.finTriste = setTimeout(() => el.classList.remove('hucha-triste'), 1500);
   }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const junto = el.querySelector(deLaHucha ? '.parte-hucha' : '.parte');
+  const junto = el.querySelector(deLaHucha ? '.marcador-cantidad' : '.marcador-premio');
   if (!junto) return;
-  // Lo que ocupa el contenido (en horizontal la parte es una línea entera, más ancha que su texto)
-  // (en la de la hucha, la cifra; el texto para el lector de pantalla no cuenta)
-  const rango = document.createRange();
-  rango.selectNodeContents(deLaHucha ? junto.lastElementChild : junto);
-  const r = rango.getBoundingClientRect();
+  const r = junto.getBoundingClientRect();
   const base = el.getBoundingClientRect();
   const f = h('span', { class: 'pago-flotante', 'aria-hidden': 'true' }, `−${numero(importe)}`);
-  // A la derecha de la cantidad si allí no hay nada (en horizontal cada parte va en su línea);
-  // si sigue otra parte en la misma línea («· Errores: 1 de 3»), encima, para no taparla.
-  const siguiente = [...el.querySelectorAll('.parte')][[...el.querySelectorAll('.parte')].indexOf(junto) + 1];
-  const ocupado = siguiente && Math.abs(siguiente.getBoundingClientRect().top - r.top) < r.height / 2;
   el.append(f);
-  if (ocupado) {
+  // A la derecha si allí hay sitio; si lo siguiente está pegado (o no cabe), encima, sin taparlo
+  const pegado = [...el.children].some((o) => {
+    if (o === f || o.contains(junto)) return false;
+    const q = o.getBoundingClientRect();
+    return q.left >= r.right - 1 && q.left < r.right + f.offsetWidth + 16 && q.top < r.bottom && q.bottom > r.top;
+  });
+  const cabe = r.right + f.offsetWidth + 12 <= Math.max(base.right, innerWidth - 8);
+  if (pegado || !cabe) {
     f.style.left = `${r.right - base.left - f.offsetWidth}px`;
     f.style.top = `${r.top - base.top - f.offsetHeight + 2}px`;
   } else {

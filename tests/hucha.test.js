@@ -4,7 +4,7 @@ import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
   pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, notaDificultad, textoConcepto,
-  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy, textoLinea, escenaPesetas, lineaSaldo, costeAbandono,
+  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy, textoLinea, escenaPesetas, datosMarcador, costeAbandono,
 } from '../js/core/hucha.js';
 
 test('se escribe con letras y punto de millar', () => {
@@ -205,11 +205,28 @@ test('v2.1: el cerdito de la tarjeta del final', () => {
   assert.deepEqual(lineasRummy(-21, -21, 79)[0], { texto: 'Has pagado 21 pesetas', tipo: 'pierde' });
 });
 
-test('lo que queda en la hucha, solo en partidas con apuesta', () => {
-  assert.deepEqual(lineaSaldo(pesetasDificultad('medio', 3, 100), 75), { hucha: true, texto: 'En la hucha: 75 pesetas', cantidad: '75 pesetas' });
-  assert.equal(lineaSaldo(pesetasDificultad('medio', 0, 100), 75), '');
-  assert.equal(lineaSaldo(pesetasParejas(100), 0).texto, 'En la hucha: 0 pesetas');
-  assert.equal(lineaSaldo(pesetasParejas(100), null), '');
+test('v2.1: lo que se ve durante la partida', () => {
+  assert.deepEqual(datosMarcador(pesetasDificultad('medio', 3, 100), 80, { errores: 1, limite: 3 }), {
+    cantidad: '80 pesetas',
+    premio: { texto: '+40 si la terminas', aria: 'Si la terminas, ganas 40 pesetas', gana: true },
+    errores: { hechos: 1, limite: 3 },
+  });
+  // Sin apuesta: el premio que queda (baja con las pistas) y la hucha igualmente
+  const sin = pesetasDificultad('medio', 0, 100);
+  assert.equal(datosMarcador(sin, 100).premio.texto, '+4 si la terminas');
+  assert.equal(datosMarcador(sin, 100).cantidad, '100 pesetas');
+  assert.equal(datosMarcador(sin, 100).errores, null);
+  sin.premio = 0;
+  assert.deepEqual(datosMarcador(sin, 100).premio, { texto: 'Sin premio', aria: 'Sin premio', gana: false });
+  // Parejas y Palabras
+  assert.equal(datosMarcador(pesetasParejas(100), 80, { ganar: 'si dejas el tablero vacío' }).premio.aria, 'Si dejas el tablero vacío, ganas 50 pesetas');
+  assert.equal(datosMarcador(pesetasParejas(5), 5).premio.texto, 'Sin premio');
+  const palabras = datosMarcador(pesetasPalabras(5, 'rueda'), 100, { ganar: 'al acabar el nivel', conHucha: false });
+  assert.equal(palabras.cantidad, null);
+  assert.deepEqual(palabras.premio, { texto: '+2 al acabar el nivel', aria: 'Al acabar el nivel, ganas 2 pesetas', gana: true });
+  // Partidas de antes de la hucha o sin poder leerla
+  assert.deepEqual(datosMarcador(undefined, 100, { errores: 5, limite: 3 }), { cantidad: null, premio: null, errores: { hechos: 3, limite: 3 } });
+  assert.equal(datosMarcador(sin, null).cantidad, null);
 });
 
 test('lo que cuesta dejar una partida a medias (se pregunta antes)', () => {

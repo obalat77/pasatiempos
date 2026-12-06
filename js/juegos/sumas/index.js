@@ -1,13 +1,13 @@
 // Sudoku de sumas — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.7).
 // Une la lógica (reglas.js; el generador va en worker.js) con la pantalla y el guardado.
 // La pantalla es la del Sudoku (§5.1) con los grupos: línea discontinua y suma en la esquina.
-import { h, icono, barraJuego, ponerPrecio, lineaPartes, mostrarPago } from '../../core/ui.js';
+import { h, icono, barraJuego, ponerPrecio, pintarMarcador, mostrarPago } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
 import { cronometro } from '../../core/formato.js';
 import { Reloj } from '../../core/reloj.js';
 import { tarjetaFinal, datoDestacado, esRecord, mostrarFlotante, avisoFlotante } from '../../core/final.js';
-import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, lineaPesetas, lineaSaldo, avisoEntrada, textoPrecio } from '../../core/hucha.js';
+import { pesetasDificultad, pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, datosMarcador, avisoEntrada, textoPrecio } from '../../core/hucha.js';
 import { DIFICULTADES, buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
 import { generarSumas } from './generador.js';
@@ -165,6 +165,9 @@ class PartidaSumas {
 
     // v1.9: con límite de errores, el contador va encima de los botones (en la barra no cabía)
     this.erroresEl = h('p', { class: 'contador-errores' });
+    // v2.1: si la zona de las pesetas se parte en dos filas (vertical, texto Grande, 5 errores), el tablero cede ese alto
+    this.obsMarcador = new ResizeObserver(() => this.raiz?.classList.toggle('marcador-alto', this.erroresEl.offsetHeight > 60));
+    this.obsMarcador.observe(this.erroresEl);
     this.controles = h('div', { class: 'sumas-controles' },
       this.erroresEl,
       h('div', { class: 'sumas-herramientas' },
@@ -236,9 +239,7 @@ class PartidaSumas {
     this.raiz.classList.toggle('terminada', this.terminada);
     this.pausaBtn.replaceChildren(...(this.pausada ? [icono('seguir'), 'Seguir'] : [icono('pausa', 2.4), 'Pausa']));
     this.pausaBtn.hidden = this.terminada;
-    if (this.erroresEl) lineaPartes(this.erroresEl, this.textoErrores());
-    // v2.0: con «En la hucha» la línea puede ocupar dos (texto Grande, vertical): el tablero cede ese alto
-    this.raiz.classList.toggle('con-saldo', !!lineaSaldo(this.p.pesetas, this.saldoHucha));
+    if (this.erroresEl) pintarMarcador(this.erroresEl, this.marcador());
     this.pintarReloj();
   }
 
@@ -407,11 +408,9 @@ class PartidaSumas {
     mostrarFlotante(this.raiz, aviso);
   }
 
-  /** v1.9: «Errores: 1 de 3» encima de los botones, solo con límite de errores. */
-  textoErrores() {
-    const limite = this.p.limiteErrores || 0;
-    const errores = limite ? `Errores: ${Math.min(this.p.errores, limite)} de ${limite}` : '';
-    return [lineaPesetas(this.p.pesetas), lineaSaldo(this.p.pesetas, this.saldoHucha), errores];   // v2.0: y las pesetas
+  /** v2.1 (§4.5): la zona de las pesetas: la hucha, lo que se gana al terminar y los errores. */
+  marcador() {
+    return datosMarcador(this.p.pesetas, this.saldoHucha, { errores: this.p.errores, limite: this.p.limiteErrores || 0 });
   }
 
   /** v2.0: la pista cuesta pesetas (con apuesta, de la hucha; sin apuesta, baja el premio). */
@@ -463,6 +462,7 @@ class PartidaSumas {
     document.removeEventListener('visibilitychange', this.alCambiarVisibilidad);
     document.removeEventListener('keydown', this.alPulsarTecla);
     this.observador?.disconnect();
+    this.obsMarcador?.disconnect();
     this.pararReloj();
     this.guardar(); // «Inicio» durante una partida guarda y sale sin preguntar
     this.raiz?.remove();
