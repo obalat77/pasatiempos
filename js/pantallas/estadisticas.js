@@ -121,11 +121,10 @@ function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
     const r = porJuego[juego.id];
     return h('div', { class: 'lista-fila' },
       h('span', {}, juego.nombreCorto),
-      h('span', { class: 'lista-derecha' },
-        r.ganado || r.perdido
-          ? h('span', { class: 'texto-2 cifras' }, `${conSigno(r.ganado)} y ${conSigno(-r.perdido)}`)
-          : h('span', { class: 'texto-2' }, 'Sin pesetas'),
-        h('span', { class: 'negrita cifras' }, conSigno(r.total))));
+      // Una sola cifra: lo que ha dejado ese juego (lo ganado y lo perdido ya están en las cajas)
+      r.ganado || r.perdido
+        ? h('span', { class: 'negrita cifras' }, conSigno(r.total))
+        : sinDatos('Sin pesetas'));
   };
   const movs = ultimos.map((m) => h('div', { class: 'lista-fila' },
     h('span', {}, [fechaRelativa(new Date(m.fecha)), buscarJuego(m.juego)?.nombreCorto, textoConcepto(m.concepto, m.veces)].filter(Boolean).join(' · ')),
@@ -136,7 +135,7 @@ function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
       h('p', { class: 'hucha-desde' }, `Desde el ${fechaLarga(new Date(desde))}.`),
       h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, 'Empezar de cero')),
     listaHistorico(historicoHucha(movimientos), (f) => (f.ganado || f.perdido
-      ? [h('span', { class: 'texto-2 cifras' }, `${conSigno(f.ganado)} y ${conSigno(-f.perdido)}`), h('span', { class: 'negrita cifras' }, conSigno(f.total))]
+      ? h('span', { class: 'negrita cifras' }, conSigno(f.total))
       : sinDatos('Sin pesetas'))),
     h('div', { class: 'estadisticas-listas' },
       lista('Por juego', juegos.map(fila), ''),
