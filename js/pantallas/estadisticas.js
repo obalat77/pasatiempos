@@ -107,7 +107,7 @@ function contenidoRummy(juego, resultados) {
 
 /**
  * v2.0 (§4.5): la Hucha. Lo que hay, desde cuándo, lo ganado y perdido en cada juego, los
- * últimos movimientos y «Empezar de cero».
+ * últimos movimientos y «Volver a 100 pesetas».
  */
 function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
   const juegos = juegosDisponibles();
@@ -133,7 +133,7 @@ function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
     h('div', { class: 'hucha-resumen' },
       cifras,
       h('p', { class: 'hucha-desde' }, `Desde el ${fechaLarga(new Date(desde))}.`),
-      h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, 'Empezar de cero')),
+      h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, `Volver a ${pesetas(SALDO_INICIAL)}`)),
     listaHistorico(historicoHucha(movimientos), (f) => (f.ganado || f.perdido
       ? h('span', { class: 'negrita cifras' }, conSigno(f.total))
       : sinDatos('Sin pesetas'))),
@@ -200,11 +200,11 @@ export async function montar(contenedor, { navegar, partidas, hucha, subruta }) 
 
   const empezarDeCero = async () => {
     const si = await dialogo({
-      titulo: 'Empezar de cero',
+      titulo: `Volver a ${pesetas(SALDO_INICIAL)}`,
       contenido: (cerrar) => h('div', { class: 'dialogo-cuerpo' },
-        h('p', { class: 'dialogo-pesetas' }, `¿Empezar la hucha de cero? Se borra lo ganado y perdido y vuelve a tener ${pesetas(SALDO_INICIAL)}.`),
+        h('p', { class: 'dialogo-pesetas' }, [`La hucha vuelve a tener ${pesetas(SALDO_INICIAL)}.`, h('br'), 'Se borra todo lo ganado y lo perdido.']),
         h('div', { class: 'dialogo-botones' },
-          h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => cerrar(true) } }, 'Empezar de cero'),
+          h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => cerrar(true) } }, `Volver a ${pesetas(SALDO_INICIAL)}`),
           h('button', { type: 'button', class: 'boton boton-secundario', on: { click: () => cerrar(false) } }, 'Cancelar'))),
     });
     if (!si) return;

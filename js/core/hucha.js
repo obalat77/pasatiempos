@@ -2,7 +2,7 @@
 //
 // Parte pura (precios y cuentas, se prueba con node --test) y `crearHucha(db)`, que guarda.
 // El saldo no se guarda aparte: es SALDO_INICIAL más la suma de los movimientos desde el
-// último «Empezar de cero». Así cada cobro o pago es una sola escritura (no puede quedar a medias).
+// último «Volver a 100 pesetas». Así cada cobro o pago es una sola escritura (no puede quedar a medias).
 //
 // Lo que cada partida guarda sobre sus pesetas (`p.pesetas`, en el estado de la partida):
 //   { apuesta: true,  entrada, cobro, precioPista, precioAñadir? }   con apuesta (entrada ya pagada)
@@ -281,7 +281,7 @@ export function avisoEntrada(pes, ganar = 'Si la terminas') {
 
 /**
  * La hucha guardada en la base de datos: `progreso.hucha.desde` (fecha del último
- * «Empezar de cero», o de la primera vez) y el almacén `movimientos`.
+ * «Volver a 100 pesetas», o de la primera vez) y el almacén `movimientos`.
  */
 export function crearHucha(db, ahora = () => Date.now()) {
   async function movimientos() {
@@ -325,7 +325,7 @@ export function crearHucha(db, ahora = () => Date.now()) {
       return hecho;
     },
 
-    /** «Empezar de cero»: borra los movimientos y vuelve a SALDO_INICIAL desde hoy. */
+    /** «Volver a 100 pesetas»: borra los movimientos y vuelve a SALDO_INICIAL desde hoy. */
     async empezarDeCero() {
       await db.vaciar('movimientos');
       await db.poner('progreso', { desde: ahora() }, 'hucha');
