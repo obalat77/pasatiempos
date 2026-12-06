@@ -136,9 +136,8 @@ test('partida: guarda los grupos, sabe el grupo de cada casilla y cuándo está 
   assert.equal(R.grupoDe(p, i), p.grupos[s.grupos.indexOf(g)]);
   for (const c of g.celdas) if (!p.valores[c]) R.ponerNumero(p, c, s.solucion[c]);
   assert.ok(R.grupoCompleto(p, i));
-  R.deshacer(p);
-  assert.ok(R.grupoCompleto(p, i), 'lo correcto no se deshace (v2.0)');
-  assert.equal(R.borrar(p, i), false, 'ni se borra');
+  assert.equal(R.borrar(p, i), false, 'lo correcto no se borra (v2.0)');
+  assert.ok(R.grupoCompleto(p, i));
   // A base de pistas se termina
   while (R.darPista(p) >= 0);
   assert.ok(R.resuelto(p));
@@ -156,7 +155,7 @@ test('partida: límite de errores (v1.9)', async () => {
   R.ponerNumero(p, vacias[0], mal(vacias[0]));
   R.ponerNumero(p, vacias[1], mal(vacias[1]));
   assert.ok(!R.perdida(p));
-  R.deshacer(p);                       // deshacer no descuenta
+  R.borrar(p, vacias[1]);              // borrar no descuenta
   assert.equal(p.errores, 2);
   R.ponerNumero(p, vacias[2], mal(vacias[2]));
   assert.ok(R.perdida(p));

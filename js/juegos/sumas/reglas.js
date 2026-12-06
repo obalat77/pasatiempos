@@ -1,7 +1,7 @@
 // Reglas de una partida del Sudoku de sumas (ESPECIFICACION.md §5.7, que remite a §5.1), sin pantalla.
 // Son las del Sudoku, con los grupos guardados en la partida.
 // La partida es un objeto simple (se puede guardar tal cual en IndexedDB).
-// Las funciones lo modifican y apuntan cada cambio en `historial` para poder deshacer.
+// Las funciones lo modifican (v2.0: sin «Deshacer», así que ya no guardan los cambios).
 import { VECINAS, UNIDADES, candidatosDe, contarBits } from '../../core/sudoku-base.js';
 
 /**
@@ -16,7 +16,6 @@ export function crearPartida({ tablero, solucion, grupos, dificultad, limiteErro
     solucion: solucion.slice(),
     valores: tablero.slice(),        // lo que hay ahora en cada casilla
     notas: new Array(81).fill(0),    // máscara de bits 1–9 por casilla
-    historial: [],                   // cambios para deshacer
     pistas: 0,
     errores: 0,                      // números equivocados puestos (para estadísticas y el límite)
     limiteErrores,                   // v1.9: 0 = sin límite; 3 o 5 (el ajuste, al empezar la partida)
@@ -38,27 +37,17 @@ export const perdida = (p) => (p.limiteErrores || 0) > 0 && p.errores >= p.limit
 export const vecesPuesto = (p, n) => p.valores.reduce((s, v) => s + (v === n ? 1 : 0), 0);
 export const numeroCompleto = (p, n) => vecesPuesto(p, n) >= 9;
 
-function apuntar(p, i) {
-  const cambio = { i, valor: p.valores[i], notas: p.notas[i], vecinas: [] };
-  p.historial.push(cambio);
-  return cambio;
-}
-
 /**
  * Pone el número n en la casilla i y quita esa nota de su fila, columna y bloque.
  * Devuelve false si no se puede (casilla inicial o el mismo número ya puesto).
  */
 export function ponerNumero(p, i, n, { esPista = false } = {}) {
   if (bloqueada(p, i) || p.valores[i] === n) return false;
-  const cambio = apuntar(p, i);
   p.valores[i] = n;
   p.notas[i] = 0;
   const bit = 1 << n;
   for (const k of VECINAS[i]) {
-    if (p.notas[k] & bit) {
-      cambio.vecinas.push([k, p.notas[k]]);
-      p.notas[k] &= ~bit;
-    }
+    p.notas[k] &= ~bit;
   }
   if (!esPista && n !== p.solucion[i]) p.errores++;
   return true;
@@ -67,7 +56,6 @@ export function ponerNumero(p, i, n, { esPista = false } = {}) {
 /** Pone o quita la nota n en la casilla i (solo si está vacía). */
 export function alternarNota(p, i, n) {
   if (esDado(p, i) || p.valores[i]) return false;
-  apuntar(p, i);
   p.notas[i] ^= 1 << n;
   return true;
 }
@@ -75,22 +63,9 @@ export function alternarNota(p, i, n) {
 /** Vacía la casilla i (número y notas). */
 export function borrar(p, i) {
   if (bloqueada(p, i) || (!p.valores[i] && !p.notas[i])) return false;
-  apuntar(p, i);
   p.valores[i] = 0;
   p.notas[i] = 0;
   return true;
-}
-
-/** Deshace el último cambio. Devuelve la casilla afectada, o -1 si no había nada. */
-export function deshacer(p) {
-  // Los cambios de casillas que ya tienen su número correcto no se deshacen (se saltan)
-  let cambio = p.historial.pop();
-  while (cambio && esCorrecto(p, cambio.i)) cambio = p.historial.pop();
-  if (!cambio) return -1;
-  p.valores[cambio.i] = cambio.valor;
-  p.notas[cambio.i] = cambio.notas;
-  for (const [k, notas] of cambio.vecinas) p.notas[k] = notas;
-  return cambio.i;
 }
 
 /**

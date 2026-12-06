@@ -257,7 +257,7 @@ export function generarCalculos(dificultad, { azar = crearAzar(), semilla, tiemp
 /** `limiteErrores` (v2.0): 0 = sin límite; 3 o 5 (el ajuste, al empezar la partida). */
 export function crearPartida(t, { limiteErrores = 0 } = {}) {
   const valores = t.solucion.map((v, k) => (t.huecos.includes(k) ? 0 : v));
-  return { ...t, valores, historial: [], pistas: 0, errores: 0, limiteErrores };
+  return { ...t, valores, pistas: 0, errores: 0, limiteErrores };
 }
 
 /** v2.0: ¿se ha llegado al límite de errores? (cada número equivocado que se pone cuenta) */
@@ -288,7 +288,6 @@ export function colocar(p, k, n, { esPista = false } = {}) {
   const disponibles = bandeja(p);
   if (p.valores[k]) disponibles.push(p.valores[k]); // el que se quita vuelve a la bandeja
   if (!disponibles.includes(n)) return false;
-  p.historial.push({ k, antes: p.valores[k] });
   p.valores[k] = n;
   if (!esPista && n !== p.solucion[k]) p.errores++;
   return true;
@@ -296,17 +295,8 @@ export function colocar(p, k, n, { esPista = false } = {}) {
 
 export function borrar(p, k) {
   if (!esHueco(p, k) || bloqueado(p, k) || !p.valores[k]) return false;
-  p.historial.push({ k, antes: p.valores[k] });
   p.valores[k] = 0;
   return true;
-}
-
-export function deshacer(p) {
-  let cambio = p.historial.pop();
-  while (cambio && bloqueado(p, cambio.k)) cambio = p.historial.pop();   // lo correcto no se deshace
-  if (!cambio) return -1;
-  p.valores[cambio.k] = cambio.antes;
-  return cambio.k;
 }
 
 /**

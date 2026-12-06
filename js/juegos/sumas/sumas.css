@@ -145,7 +145,7 @@
 
 /* ---------- Controles ---------- */
 .sumas-controles { display: flex; flex-direction: column; gap: 16px; }
-.sumas-herramientas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sumas-herramientas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }   /* v2.0: Borrar, Notas y Pista (sin Deshacer) */
 .sumas-teclado { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
 .sumas-tecla {
   min-height: 5.75rem;                        /* 92 px */
@@ -186,6 +186,7 @@
   .sumas-lateral { max-width: 480px; }
   .sumas-lateral { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
   .sumas-herramientas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sumas-herramientas > :last-child { grid-column: 1 / -1; }   /* v2.0: «Pista», a todo el ancho debajo */
   .sumas .herramienta { min-height: 72px; }
   .sumas-teclado { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .sumas-tecla { min-height: 88px; font-size: 2.875rem; }   /* px: con texto Grande no cabría */

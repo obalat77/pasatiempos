@@ -155,7 +155,7 @@ Todo texto debe cumplir contraste 4,5:1 (3:1 a partir de 24 px). **Excepción de
 
 ### 3.3 Componentes
 - **Botón principal:** fondo `--acento`, texto `--sobre-acento`, 64–76 px de alto, forma de píldora o radio 20 px, texto 20–24 px negrita.
-- **Botón secundario:** fondo `--superficie` con borde 2 px `--borde` (o 2 px `--acento`), mismo alto. Las teclas de números y las herramientas (Deshacer, Borrar, Notas, Pista) son botones secundarios con radio 18–22 px.
+- **Botón secundario:** fondo `--superficie` con borde 2 px `--borde` (o 2 px `--acento`), mismo alto. Las teclas de números y las herramientas (Deshacer, Borrar, Notas, Pista, según el juego) son botones secundarios con radio 18–22 px.
 - **Disposición común (v1.6):** todas las pantallas menos Inicio empiezan con la **barra** a todo el ancho, en las dos orientaciones, siempre en el mismo sitio. Márgenes exteriores iguales en todas las pantallas: 48 px a los lados y abajo en vertical, 40 px en horizontal; arriba, 24 px en las pantallas con barra (v1.8) y 44 px (40 en horizontal) en Inicio. En los juegos, en horizontal: barra arriba, tablero a la izquierda y controles a la derecha.
 - **Barra de juego (v1.8; antes un bloque de color de 80 px con relleno):** arriba en todas las pantallas de juego, y en Estadísticas y Ajustes (ahí en gris: `--pista` y `--texto`). **Sin bloque ni relleno:** una fila de 56 px (lo que miden sus botones) directamente sobre el fondo de la pantalla, para dejar más sitio al juego. Tres zonas: a la izquierda el botón «Inicio»; en el centro el nombre del juego (28 px, 800) y a su lado, en la misma línea, el subtítulo (dificultad o nivel, 22 px, normal) — si no caben, el subtítulo pasa debajo sin que la barra crezca; a la derecha el cronómetro (texto `--j-texto`, 28 px; Palabras no lo lleva) y el contador o la acción del juego («Pausa», «1 de 3 palabras», «Deshacer jugada») y el «?» de Ayuda. Los botones y píldoras de la barra van en `--j-fondo` con texto `--j-texto`. Misma altura y mismas piezas en el mismo sitio en todas las pantallas y en las dos orientaciones (medido con texto normal y Grande). Excepción: el Rummy (§5.5).
 - **Botón «Inicio»:** píldora `--j-fondo` de 56 px con flecha «‹» + texto «Inicio», en la barra de juego, a la izquierda.
@@ -232,7 +232,7 @@ Secciones (en vertical la pantalla se desplaza). Las de cada juego solo aparecen
 - Pausa automática del cronómetro cuando la app pasa a segundo plano.
 - Al terminar: pantalla de enhorabuena sencilla (sin animaciones bruscas) con tiempo, dato destacado y botones «Otra partida» e «Inicio» (en el Rummy, en vez del tiempo, quién ha ganado y la tabla de puntos; en Parejas sin jugadas, cuántos números quedaban y cuántas parejas has quitado). (v1.8) Es una tarjeta que **flota en el centro, sobre el juego**, con el velo de las ventanas (`--velo`) detrás; el tablero y los controles se quedan como estaban (antes la tarjeta ocupaba el sitio de los controles y todo cambiaba de tamaño). Lo mismo la tarjeta «En pausa» del Sudoku. El foco va a su primer botón.
 - «Inicio» durante una partida guarda y sale sin preguntar.
-- **Deshacer** ilimitado dentro de la partida en Sudoku, Sudoku de sumas, Parejas y Cálculos (Palabras no lo tiene; en el Rummy, «Deshacer jugada» devuelve la mesa y el atril al principio del turno).
+- **Deshacer** ilimitado dentro de la partida en Parejas (Palabras no lo tiene; en el Rummy, «Deshacer jugada» devuelve la mesa y el atril al principio del turno). (v2.0, decisión del usuario) Sudoku, Sudoku de sumas y Cálculos ya no lo tienen: como lo correcto queda fijo y los errores se ven en rojo, hacía lo mismo que «Borrar».
 
 ### 4.5 La hucha: pesetas que se ganan y se pierden (v2.0, fase 8)
 A petición del usuario: una hucha común a toda la app, en **pesetas** (de juego; nada se compra ni se paga de verdad). Da emoción a las partidas sin cambiar las reglas de ningún juego. Lógica y precios en `js/core/hucha.js`, con pruebas en `tests/hucha.test.js`.
@@ -285,12 +285,12 @@ A petición del usuario: una hucha común a toda la app, en **pesetas** (de jueg
 - Tablero 9×9; casillas de 76 px en la pantalla de referencia; bloques 3×3 con línea de 3 px.
 - **Generación en el dispositivo** con **solución única** (generar solución completa aleatoria → quitar números comprobando unicidad con un resolutor).
 - Dificultades: **Fácil, Medio, Difícil, Experto**. Orientativo: 40, 32, 27 y 24 números dados; idealmente clasificar también por técnica necesaria.
-- Interacción: tocar casilla → tocar número (teclado 1–9). Modo **Notas** (anotaciones pequeñas 3×3 en la casilla). Botones: Deshacer, Borrar, Notas (activo/inactivo), Pista.
+- Interacción: tocar casilla → tocar número (teclado 1–9). Modo **Notas** (anotaciones pequeñas 3×3 en la casilla). Botones: Borrar, Notas (activo/inactivo), Pista (v2.0: sin Deshacer; en horizontal, «Borrar» y «Notas» en una fila y «Pista» a todo el ancho debajo).
 - **Pista:** rellena correctamente la casilla seleccionada si está vacía o equivocada; si no, una con una sola posibilidad o, si no la hay, la que tenga menos. Contar pistas usadas.
 - Resaltados: fila, columna y bloque de la seleccionada; números iguales (si el ajuste está activo).
 - Errores: un número distinto de la solución se pinta siempre en `--error` (v1.9: ya no es un ajuste).
-- (v2.0, a petición del usuario) **Un número correcto queda fijo:** no se puede cambiar por otro, ni borrar, ni quitar con «Deshacer» (que se lo salta y deshace lo anterior). Como los errores se ven siempre en rojo, un número que no está en rojo es correcto y nunca hace falta cambiarlo; así un toque sin querer no cuesta un error. Igual en el Sudoku de sumas.
-- **Límite de errores** (v1.9, ajuste; por defecto ninguno): con 3 o 5, cuenta cada número equivocado que se pone (deshacerlo o borrarlo no lo descuenta; las pistas no cuentan). El límite se fija al empezar la partida (cambiar el ajuste vale para las nuevas; las partidas de antes no tienen límite). Encima de los botones, «Errores: 1 de 3» (en la barra no cabía en vertical). Al llegar al límite: sonido de perder, el reloj se para y una tarjeta «Partida terminada · Has llegado a 3 errores, el límite que tienes en Ajustes.» con «Otra partida» e «Inicio»; el resultado se guarda como `perdida`. Igual en el Sudoku de sumas.
+- (v2.0, a petición del usuario) **Un número correcto queda fijo:** no se puede cambiar por otro, ni borrar. Como los errores se ven siempre en rojo, un número que no está en rojo es correcto y nunca hace falta cambiarlo; así un toque sin querer no cuesta un error. Igual en el Sudoku de sumas.
+- **Límite de errores** (v1.9, ajuste; por defecto ninguno): con 3 o 5, cuenta cada número equivocado que se pone (borrarlo no lo descuenta; las pistas no cuentan). El límite se fija al empezar la partida (cambiar el ajuste vale para las nuevas; las partidas de antes no tienen límite). Encima de los botones, «Errores: 1 de 3» (en la barra no cabía en vertical). Al llegar al límite: sonido de perder, el reloj se para y una tarjeta «Partida terminada · Has llegado a 3 errores, el límite que tienes en Ajustes.» con «Otra partida» e «Inicio»; el resultado se guarda como `perdida`. Igual en el Sudoku de sumas.
 - Al poner un número, borrar esa nota en la fila/columna/bloque.
 - Números completos (9 colocados): botón del teclado atenuado.
 - Diseños: `Sudoku-A` (vertical), `Sudoku-Light-H` (horizontal) y sus versiones oscuras.
@@ -344,7 +344,7 @@ Crucigrama de cuentas.
 - Se respeta la **prioridad de operaciones** (× y ÷ antes que + y −). Todos los resultados y pasos intermedios son **enteros no negativos**; la división siempre es exacta. Números de 1 a 20 (Fácil hasta 10).
 - **Generación en el dispositivo:** crear valores válidos → elegir huecos → comprobar con un resolutor que la solución sea **única**.
 - La **bandeja** contiene exactamente los números que faltan (con repeticiones si las hay).
-- Interacción: tocar casilla vacía → tocar número de la bandeja. Borrar devuelve el número a la bandeja. Deshacer, Pista (coloca un número correcto).
+- Interacción: tocar casilla vacía → tocar número de la bandeja. Borrar devuelve el número a la bandeja. Pista (coloca un número correcto). (v2.0: sin Deshacer.)
 - Errores: un número distinto de la solución se ve siempre en rojo (v2.0: antes era el ajuste «Marcar errores en rojo»; el usuario pidió que fuera así en todos los juegos). Un número correcto queda fijo, como en el Sudoku: no se cambia, ni se borra, ni se deshace.
 - **Límite de errores** (v2.0, ajuste; por defecto ninguno): como en el Sudoku (§5.1): cuenta cada número distinto de la solución que se pone; «Errores: 1 de 3» encima de la bandeja; al llegar, tarjeta «Partida terminada» y resultado `perdida`. Con él la partida es una apuesta (§4.5).
 - Fin: todas las cuentas correctas → enhorabuena.
@@ -417,13 +417,13 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 
 **Sudoku**
 - *Objetivo.* Rellenar todas las casillas con números del 1 al 9 sin que se repita ninguno en la misma fila, en la misma columna ni en el mismo cuadrado de 3 × 3.
-- *Cómo se juega.* 1) Toca una casilla vacía. 2) Toca un número de abajo. 3) Si te equivocas, toca «Borrar» o «Deshacer».
+- *Cómo se juega.* 1) Toca una casilla vacía. 2) Toca un número de abajo. 3) Si te equivocas, el número sale en rojo: elige esa casilla y toca «Borrar».
 - *Los botones.* «Notas»: si está en «sí», los números se apuntan pequeños, como recordatorio. «Pista»: pone el número correcto en la casilla elegida. «Pausa»: para el reloj.
 - *Consejo.* Empieza por las filas, columnas o cuadrados a los que les faltan pocos números.
 
 **Sudoku de sumas** (v1.9; a revisar con el boceto)
 - *Objetivo.* Rellenar todas las casillas con números del 1 al 9 sin que se repita ninguno en la misma fila, en la misma columna ni en el mismo cuadrado de 3 × 3. Además, los números de cada grupo (las casillas rodeadas con una línea de puntos) tienen que sumar el número pequeño de su esquina, y dentro de un grupo no se repite ningún número.
-- *Cómo se juega.* 1) Toca una casilla vacía. 2) Toca un número de abajo. 3) Si te equivocas, toca «Borrar» o «Deshacer».
+- *Cómo se juega.* 1) Toca una casilla vacía. 2) Toca un número de abajo. 3) Si te equivocas, el número sale en rojo: elige esa casilla y toca «Borrar».
 - *Los botones.* «Notas»: si está en «sí», los números se apuntan pequeños, como recordatorio. «Pista»: pone el número correcto en la casilla elegida. «Pausa»: para el reloj.
 - *Consejo.* Empieza por los grupos de dos casillas con sumas muy pequeñas o muy grandes: un 3 solo puede ser 1 y 2, y un 17, 8 y 9. Y recuerda que cada fila, cada columna y cada cuadrado suman 45.
 
@@ -442,7 +442,7 @@ Juego de fichas numeradas al estilo del Rummikub clásico (no usar ese nombre ni
 **Cálculos cruzados**
 - *Objetivo.* Completar las cuentas, que se cruzan como en un crucigrama, para que todas den bien.
 - *Cómo se juega.* 1) Toca una casilla vacía. 2) Toca un número de abajo: solo están los que faltan. 3) Las multiplicaciones y divisiones se hacen antes que las sumas y restas.
-- *Los botones.* «Borrar»: devuelve el número a su sitio. «Deshacer»: vuelve atrás. «Pista»: pone un número correcto.
+- *Los botones.* «Borrar»: devuelve el número a su sitio. «Pista»: pone un número correcto.
 - *Consejo.* Empieza por la cuenta a la que le falte un solo número.
 
 **Rummy**
@@ -458,7 +458,7 @@ Juego aparte, no un modo del Sudoku (decisión del usuario). Es un Sudoku «kill
 
 **Barra:** título «Sudoku de sumas»; si no cabe en una línea (vertical con texto Grande), se reduce hasta que quepa, sin bajar de 22 px, para que la barra no crezca.
 
-**Pantalla e interacción:** las del Sudoku (§5.1): tablero 9×9 de casillas de 76 px, teclado 1–9, Deshacer, Borrar, Notas, Pista, Pausa, cronómetro, resaltados, errores en rojo, números completos atenuados y las mismas reglas para la Pista y para borrar notas. Lo propio:
+**Pantalla e interacción:** las del Sudoku (§5.1): tablero 9×9 de casillas de 76 px, teclado 1–9, Borrar, Notas, Pista, Pausa, cronómetro, resaltados, errores en rojo, números completos atenuados y las mismas reglas para la Pista y para borrar notas. Lo propio:
 - Cada grupo se rodea con una **línea discontinua** de 2 px en `--borde`, a 3 px por dentro del borde de sus casillas, como en la app de referencia del usuario (decisión del usuario: solo línea, sin fondos de colores —el resaltado de fila, columna y bloque los tapaba—; antes de probarlo en el iPad era de 2,5 px en `--texto-2` y a 6 px, y parecía negra y pesada). Contraste ≥ 3:1 sobre `--superficie` y `--resaltado` en los dos temas; en la casilla seleccionada (`--j-fuerte`) se quedaba en 2,0:1 y 1,5:1, así que ahí va en `--texto-2`. Su suma va en la esquina superior izquierda de su primera casilla (la de más arriba y, si hay varias, la de más a la izquierda), en `--texto`, 18 px y 800, sobre el fondo de la casilla para que la línea no la cruce. Como las notas del Sudoku, en px: no cambia con texto Grande.
 - El grupo de la casilla seleccionada **no** se resalta aparte (decisión del usuario): solo fila, columna y bloque, como en el Sudoku. Sin «Ayuda de sumas» con las combinaciones posibles (decisión del usuario).
 - **Notas y suma no se pueden tapar:** las notas, como en el Sudoku; en la casilla que lleva la suma, la rejilla de notas empieza debajo de la suma y deja libre la línea de abajo, y las notas son de **15 px** (excepción a los 18 px decidida por el usuario: a 18 px no cabían las nueve; probado en `diseno/sumas-boceto.html`). Caben con casillas de 73 px o más (iPad en horizontal y vertical); con menos, la última fila roza la línea de abajo.

@@ -131,11 +131,6 @@ class PartidaCalculos {
     const herramienta = (nombre, texto, accion) =>
       h('button', { type: 'button', class: 'herramienta', on: { click: accion } }, icono(nombre), texto);
     this.controles = h('div', { class: 'calculos-controles' },
-      herramienta('deshacer', 'Deshacer', () => this.accion(() => {
-        const k = R.deshacer(this.p);
-        if (k >= 0) this.sel = k;
-        return k >= 0;
-      })),
       herramienta('borrar', 'Borrar', () => this.accion(() => this.sel >= 0 && R.borrar(this.p, this.sel))),
       this.pistaBtn = herramienta('pista', 'Pista', () => this.accion(() => {
         const k = R.darPista(this.p, this.sel);

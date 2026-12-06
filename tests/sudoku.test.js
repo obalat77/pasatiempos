@@ -6,7 +6,7 @@ import { contarSoluciones, tieneSolucionUnica, resolver, solucionAleatoria } fro
 import { resolverConTecnicas } from '../js/juegos/sudoku/tecnicas.js';
 import { generarSudoku, NIVELES } from '../js/juegos/sudoku/generador.js';
 import {
-  crearPartida, ponerNumero, alternarNota, borrar, deshacer, darPista, esError, tieneNota,
+  crearPartida, ponerNumero, alternarNota, borrar, darPista, esError, tieneNota,
   numeroCompleto, resuelto, casillasLlenas, resumen,
 } from '../js/juegos/sudoku/reglas.js';
 
@@ -152,24 +152,14 @@ test('notas solo en casillas vacías; borrar vacía número y notas', () => {
   assert.equal(borrar(p, 0), false, 'casilla inicial');
 });
 
-test('deshacer ilimitado devuelve números y notas, también las de las vecinas', () => {
+test('poner un número quita esa nota de las vecinas; borrar vacía la casilla', () => {
   const p = partidaDeEjemplo();
-  const inicial = JSON.stringify({ v: p.valores, n: p.notas });
   alternarNota(p, 3, 6);
   alternarNota(p, 10, 6);
   ponerNumero(p, 2, 6);
-  borrar(p, 2);
-  ponerNumero(p, 2, 5);
-  assert.equal(deshacer(p), 2);
+  assert.ok(!tieneNota(p, 3, 6) && !tieneNota(p, 10, 6));
+  assert.ok(borrar(p, 2));
   assert.equal(p.valores[2], 0);
-  deshacer(p);
-  assert.equal(p.valores[2], 6);
-  deshacer(p);
-  assert.ok(tieneNota(p, 3, 6) && tieneNota(p, 10, 6), 'vuelven las notas de las vecinas');
-  deshacer(p);
-  deshacer(p);
-  assert.equal(JSON.stringify({ v: p.valores, n: p.notas }), inicial);
-  assert.equal(deshacer(p), -1, 'nada más que deshacer');
 });
 
 test('pista: la casilla seleccionada, o una con una sola posibilidad', () => {
@@ -207,9 +197,9 @@ test('la partida se puede guardar como JSON y seguir', () => {
   ponerNumero(p, 2, 5);
   alternarNota(p, 3, 6);
   const copia = JSON.parse(JSON.stringify(p));
-  assert.equal(deshacer(copia), 3);
-  assert.equal(deshacer(copia), 2);
-  assert.equal(copia.valores[2], 0);
+  assert.deepEqual(copia, p);
+  assert.ok(borrar(copia, 3));
+  assert.ok(tieneNota(p, 3, 6) && !tieneNota(copia, 3, 6));
 });
 
 test('unidades completas al poner un número (para el sonido, v1.8)', async () => {
@@ -244,15 +234,12 @@ test('partida: límite de errores (v1.9)', async () => {
   assert.ok(!R.perdida(R.crearPartida(s)), 'sin límite por defecto');
 });
 
-test('un número correcto ya no se cambia, ni se borra, ni se deshace (v2.0)', () => {
+test('un número correcto ya no se cambia ni se borra (v2.0)', () => {
   const p = partidaDeEjemplo();
   ponerNumero(p, 3, 9);                       // equivocado (es un 6)
   ponerNumero(p, 2, 4);                       // correcto
   assert.equal(ponerNumero(p, 2, 5), false, 'no se cambia');
   assert.equal(borrar(p, 2), false, 'no se borra');
   assert.equal(p.valores[2], 4);
-  assert.equal(deshacer(p), 3, 'deshacer se lo salta y deshace lo anterior');
-  assert.equal(p.valores[2], 4);
-  assert.equal(p.valores[3], 0);
-  assert.equal(deshacer(p), -1);
+  assert.ok(borrar(p, 3), 'el equivocado sí');
 });

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   evaluar, SUMA, RESTA, POR, ENTRE, NIVELES, generarCalculos, contarSoluciones, cuentas, plano,
-  crearPartida, bandeja, colocar, borrar, deshacer, darPista, resuelto, esError, resumen,
+  crearPartida, bandeja, colocar, borrar, darPista, resuelto, esError, resumen,
 } from '../js/juegos/calculos/reglas.js';
 import * as R from '../js/juegos/calculos/reglas.js';
 import { crearAzar } from '../js/core/azar.js';
@@ -102,7 +102,7 @@ test('bandeja: exactamente los números que faltan, con repeticiones', () => {
   assert.deepEqual(bandeja(q), [2, 2]);
 });
 
-test('colocar, borrar (vuelve a la bandeja) y deshacer', () => {
+test('colocar y borrar (vuelve a la bandeja)', () => {
   const p = crearPartida(DISEÑO);
   assert.equal(colocar(p, 0, 3), false, 'casilla dada');
   assert.equal(colocar(p, 1, 9), false, 'número que no está en la bandeja');
@@ -114,11 +114,8 @@ test('colocar, borrar (vuelve a la bandeja) y deshacer', () => {
   assert.equal(p.errores, 2);
   assert.ok(borrar(p, 1));
   assert.deepEqual(bandeja(p), [3, 4, 5, 6, 7]);
-  assert.equal(deshacer(p), 1);
-  assert.equal(p.valores[1], 7);
-  deshacer(p); deshacer(p);
   assert.equal(p.valores[1], 0);
-  assert.equal(deshacer(p), -1);
+  assert.equal(borrar(p, 1), false, 'nada que borrar');
 });
 
 test('pista: número correcto, aunque esté puesto por error en otro hueco', () => {
@@ -201,7 +198,7 @@ test('cuentas completas y correctas al colocar (para el sonido, v1.8)', async ()
   assert.ok(R.cuentasCompletasCon(p, k) >= 1);
 });
 
-test('límite de errores (v2.0): cada número equivocado que se pone cuenta; deshacer no lo descuenta', () => {
+test('límite de errores (v2.0): cada número equivocado que se pone cuenta; borrarlo no lo descuenta', () => {
   const t = R.generarCalculos('facil', { azar: crearAzar(77) });
   const p = R.crearPartida(t, { limiteErrores: 3 });
   assert.equal(R.perdida(p), false);
@@ -210,14 +207,14 @@ test('límite de errores (v2.0): cada número equivocado que se pone cuenta; des
   if (malo === undefined) return; // todos iguales: no se puede equivocar
   for (let vez = 0; vez < 3; vez++) {
     assert.equal(R.colocar(p, k, malo), true);
-    R.deshacer(p);
+    R.borrar(p, k);
   }
   assert.equal(p.errores, 3);
   assert.equal(R.perdida(p), true);
   assert.equal(R.perdida(R.crearPartida(t)), false, 'sin límite nunca se pierde');
 });
 
-test('un número correcto ya no se cambia, ni se borra, ni se deshace (v2.0)', () => {
+test('un número correcto ya no se cambia ni se borra (v2.0)', () => {
   const t = R.generarCalculos('facil', { semilla: 3 });
   const p = R.crearPartida(t);
   const [k] = p.huecos;
@@ -225,6 +222,5 @@ test('un número correcto ya no se cambia, ni se borra, ni se deshace (v2.0)', (
   const otro = R.bandeja(p).find((n) => n !== p.solucion[k]);
   if (otro !== undefined) assert.equal(R.colocar(p, k, otro), false, 'no se cambia');
   assert.equal(R.borrar(p, k), false, 'no se borra');
-  assert.equal(R.deshacer(p), -1, 'ni se deshace');
   assert.equal(p.valores[k], p.solucion[k]);
 });

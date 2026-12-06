@@ -134,11 +134,6 @@ class PartidaSudoku {
     this.controles = h('div', { class: 'sudoku-controles' },
       this.erroresEl,
       h('div', { class: 'sudoku-herramientas' },
-        herramienta('deshacer', 'Deshacer', () => this.accion(() => {
-          const i = R.deshacer(this.p);
-          if (i >= 0) this.sel = i;
-          return i >= 0;
-        })),
         herramienta('borrar', 'Borrar', () => this.accion(() => this.sel >= 0 && R.borrar(this.p, this.sel))),
         this.notasBtn,
         this.pistaBtn = herramienta('pista', 'Pista', () => this.accion(() => {

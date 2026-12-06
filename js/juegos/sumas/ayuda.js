@@ -6,14 +6,14 @@ export const AYUDA = {
     { titulo: 'Cómo se juega', pasos: [
       'Toca una casilla vacía.',
       'Toca un número de abajo.',
-      'Si te equivocas, el número sale en rojo: toca «Borrar» o «Deshacer». Los números correctos ya no se pueden cambiar.',
+      'Si te equivocas, el número sale en rojo: elige esa casilla y toca «Borrar». Los números correctos ya no se pueden cambiar.',
     ] },
     { titulo: 'Los botones', puntos: [
       '«Notas»: si está en «sí», los números se apuntan pequeños, como recordatorio.',
       '«Pista»: pone el número correcto en la casilla elegida.',
       '«Pausa»: para el reloj.',
     ] },
-    { titulo: 'Límite de errores', texto: 'En Ajustes puedes poner un límite de 3 o 5 errores (de entrada no hay ninguno). Con límite, encima de los botones se ve cuántos llevas y, al llegar al límite, la partida termina. Deshacer o borrar un error no lo descuenta.' },
+    { titulo: 'Límite de errores', texto: 'En Ajustes puedes poner un límite de 3 o 5 errores (de entrada no hay ninguno). Con límite, encima de los botones se ve cuántos llevas y, al llegar al límite, la partida termina. Borrar un error no lo descuenta.' },
     { titulo: 'Pesetas', puntos: [
       'Sin límite de errores, si terminas ganas unas pesetas (2, 4, 8 o 16, según la dificultad). Cada pista baja ese premio.',
       'Con límite, la partida es una apuesta: al empezar pagas la entrada (10, 20, 40 u 80 pesetas) y, si terminas, cobras el doble con 3 errores o una vez y media con 5. Cada pista cuesta pesetas de la hucha.',

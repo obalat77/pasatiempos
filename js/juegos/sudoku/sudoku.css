@@ -104,7 +104,7 @@
 
 /* ---------- Controles ---------- */
 .sudoku-controles { display: flex; flex-direction: column; gap: 16px; }
-.sudoku-herramientas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sudoku-herramientas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }   /* v2.0: Borrar, Notas y Pista (sin Deshacer) */
 .sudoku-teclado { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; }
 .tecla {
   min-height: 5.75rem;                        /* 92 px */
@@ -145,6 +145,7 @@
   .sudoku-lateral { max-width: 480px; }
   .sudoku-lateral { align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
   .sudoku-herramientas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sudoku-herramientas > :last-child { grid-column: 1 / -1; }   /* v2.0: «Pista», a todo el ancho debajo */
   .sudoku .herramienta { min-height: 72px; }
   .sudoku-teclado { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .tecla { min-height: 88px; font-size: 2.875rem; }   /* px: con texto Grande no cabría */

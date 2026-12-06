@@ -70,7 +70,7 @@
 .fichas .sin-fichas { align-self: center; font-size: 1.25rem; color: var(--texto-2); }
 
 /* ---------- Controles ---------- */
-.calculos-controles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.calculos-controles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }   /* v2.0: Borrar y Pista (sin Deshacer) */
 .calculos .herramienta { min-height: 4.75rem; font-size: 1.25rem; }
 .calculos-preparando { margin: auto; font-size: 1.5rem; color: var(--texto-2); }
 
@@ -106,10 +106,7 @@
   .calculos-bandeja .etiqueta { font-size: 1.125rem; }
   .fichas { justify-content: flex-start; gap: 8px; }
   .ficha { border-radius: 16px; }
-  /* «Deshacer» y «Borrar» en una fila y «Pista» (con su precio) debajo, a todo el ancho, como en los
-     Sudokus (v2.0: los tres en una fila, con el icono encima, dejaban «Pista / 2 pesetas» apretado) */
-  .calculos-controles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .calculos-controles > :last-child { grid-column: 1 / -1; }
+  /* «Borrar» y «Pista», uno al lado del otro (v2.0: sin Deshacer) */
   .calculos .herramienta { min-height: 72px; }
 }
 @media (orientation: portrait) {
