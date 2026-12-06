@@ -158,3 +158,10 @@ export function lineaPartes(el, partes) {
     h('span', { class: 'parte' }, t)].filter(Boolean)));
   el.hidden = !visibles.length;
 }
+
+/** v2.1: un dibujo hecho con una cadena SVG propia (p. ej. el cerdito de cerdito.js), en un span decorativo. */
+export function dibujo(svg, clase) {
+  const el = h('span', { class: clase, 'aria-hidden': 'true' });
+  el.innerHTML = svg;
+  return el;
+}

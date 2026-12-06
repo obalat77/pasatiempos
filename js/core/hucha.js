@@ -201,6 +201,24 @@ export function textoConcepto(concepto, veces = 1) {
   return `${nombre} (${veces} veces)`;
 }
 
+// ---------- Líneas de la tarjeta del final (v2.1) ----------
+// Cada línea es un texto o, si lleva dibujo, un objeto: { texto, tipo: 'gana' | 'pierde' } va en
+// la pastilla verde o roja; { texto, saldo } es «En la hucha: …» (con 0, la hucha rota).
+
+const gana = (texto) => ({ texto, tipo: 'gana' });
+const pierde = (texto) => ({ texto, tipo: 'pierde' });
+const lineaHucha = (saldo) => ({ texto: `En la hucha: ${pesetas(saldo)}`, saldo });
+
+/** El texto de una línea, sea texto u objeto. */
+export const textoLinea = (l) => (typeof l === 'string' ? l : l.texto);
+
+/** Qué cerdito va en la tarjeta del final: 'gana', 'pierde', 'rota' (hucha vacía) o 'normal'. */
+export function escenaPesetas(lineas) {
+  const conTipo = lineas.find((l) => l?.tipo);
+  if (conTipo) return conTipo.tipo;
+  return lineas.some((l) => l?.saldo === 0) ? 'rota' : 'normal';
+}
+
 // ---------- En la partida ----------
 // Lo usan los juegos con `ctx.hucha`. Si algo falla al guardar, la partida sigue.
 
@@ -247,7 +265,7 @@ export async function cobrarPartida(hucha, juego, pes) {
   try {
     const cobro = cobroAlGanar(pes);
     const { saldo } = await hucha.mover(juego, 'premio', cobro);
-    return [cobro ? `Has ganado ${pesetas(cobro)}` : 'Esta vez, sin premio', `En la hucha: ${pesetas(saldo)}`];
+    return [cobro ? gana(`Has ganado ${pesetas(cobro)}`) : 'Esta vez, sin premio', lineaHucha(saldo)];
   } catch (e) {
     console.error('No se pudo cobrar', e);
     return [];
@@ -259,8 +277,8 @@ export async function lineasPerdida(hucha, pes) {
   if (!hucha || !pes) return [];
   try {
     const saldo = await hucha.saldo();
-    return [pes.apuesta ? `Has perdido la entrada: ${pesetas(pes.entrada)}` : 'Esta vez, sin premio',
-      `En la hucha: ${pesetas(saldo)}`];
+    return [pes.apuesta ? pierde(`Has perdido la entrada: ${pesetas(pes.entrada)}`) : 'Esta vez, sin premio',
+      lineaHucha(saldo)];
   } catch (e) {
     console.error('No se pudo leer la hucha', e);
     return [];
@@ -281,10 +299,11 @@ export function avisoSinPesetas(pes) {
  * Devuelve { titulo, texto } o null (partidas sin apuesta normales: no hay nada que avisar).
  */
 export function avisoEntrada(pes, ganar = 'Si la terminas') {
-  if (pes?.sinPesetas) return { titulo: 'Sin apuesta', texto: avisoSinPesetas(pes) };
+  if (pes?.sinPesetas) return { titulo: 'Sin apuesta', texto: avisoSinPesetas(pes), dibujo: 'rota' };
   if (!pes?.apuesta) return null;
   return {
     titulo: `Entrada: ${pesetas(pes.entrada)}`,
+    pastilla: pierde(`−${pesetas(pes.entrada)}`),   // v2.1
     texto: [`Has pagado ${pesetas(pes.entrada)} por entrar.`, `${ganar}, cobras ${pesetas(pes.cobro)}.`],
   };
 }
@@ -366,13 +385,13 @@ export function historicoHucha(movimientos, hoy = new Date()) {
  */
 export function lineasRummy(debido, importe, saldo) {
   const lineas = [];
-  if (importe > 0) lineas.push(`Has ganado ${pesetas(importe)}`);
+  if (importe > 0) lineas.push(gana(`Has ganado ${pesetas(importe)}`));
   else if (debido < 0 && importe === 0) lineas.push('No has pagado nada', `Te tocaba pagar ${pesetas(-debido)}, pero la hucha estaba vacía.`);
   else if (importe < 0) {
-    lineas.push(`Has pagado ${pesetas(-importe)}`);
+    lineas.push(pierde(`Has pagado ${pesetas(-importe)}`));
     if (-importe < -debido) lineas.push(`Te tocaba pagar ${pesetas(-debido)}, pero solo tenías ${pesetas(-importe)}.`);
   } else lineas.push('Esta vez, sin pesetas');
-  lineas.push(`En la hucha: ${pesetas(saldo)}`);
+  lineas.push(lineaHucha(saldo));
   return lineas;
 }
 

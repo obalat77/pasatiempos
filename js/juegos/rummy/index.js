@@ -8,7 +8,7 @@ import { Reloj } from '../../core/reloj.js';
 import { crearAzar } from '../../core/azar.js';
 import { buscarJuego } from '../catalogo.js';
 import { elegirPartida } from '../../pantallas/elegir-partida.js';
-import { mostrarFlotante } from '../../core/final.js';
+import { mostrarFlotante, bloquePesetas } from '../../core/final.js';
 import { pesetasRummy, lineasRummy } from '../../core/hucha.js';
 import { sonar } from '../../core/sonido.js';
 import * as R from './reglas.js';
@@ -1176,7 +1176,7 @@ class PartidaRummy {
         ? (p.ganador === 0 ? 'Te has quedado sin fichas.' : `${ganador.nombre} se ha quedado sin fichas.`)
         : 'No quedaban fichas por robar: gana quien tiene menos puntos en el atril.'),
       h('div', { class: 'tabla-puntos', 'aria-label': 'Puntos' }, filas),
-      pesetas.length ? h('div', { class: 'pesetas-final' }, pesetas.map((t) => h('p', {}, t))) : null,
+      bloquePesetas(pesetas),   // v2.1: con el cerdito
       h('div', { class: 'botones' },
         h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => this.otraPartida() } }, 'Otra partida'),
         h('button', { type: 'button', class: 'boton boton-secundario', on: { click: () => this.ctx.navegar('') } }, 'Inicio')));

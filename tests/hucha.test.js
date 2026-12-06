@@ -4,7 +4,7 @@ import { crearBDMemoria } from '../js/core/db.js';
 import {
   SALDO_INICIAL, pesetas, conSigno, pesetasDificultad, pesetasParejas, pesetasPalabras, premioPalabras,
   pagarAyuda, cobroAlGanar, pesetasRummy, resumenHucha, crearHucha, notaDificultad, textoConcepto,
-  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy, lineaSaldo, costeAbandono,
+  pagarEntrada, pagarAyudaEnPartida, cobrarPartida, lineasPerdida, avisoEntrada, lineasRummy, textoLinea, escenaPesetas, lineaSaldo, costeAbandono,
 } from '../js/core/hucha.js';
 
 test('se escribe con letras y punto de millar', () => {
@@ -154,8 +154,12 @@ test('una partida con apuesta de principio a fin', async () => {
   assert.equal(await hucha.saldo(), 80);
   assert.equal(await pagarAyudaEnPartida(hucha, 'sudoku', pes), 5);
   assert.equal(await hucha.saldo(), 75);
-  assert.deepEqual(await cobrarPartida(hucha, 'sudoku', pes), ['Has ganado 40 pesetas', 'En la hucha: 115 pesetas']);
-  assert.deepEqual(await lineasPerdida(hucha, pes), ['Has perdido la entrada: 20 pesetas', 'En la hucha: 115 pesetas']);
+  const cobro = await cobrarPartida(hucha, 'sudoku', pes);
+  assert.deepEqual(cobro.map(textoLinea), ['Has ganado 40 pesetas', 'En la hucha: 115 pesetas']);
+  assert.equal(escenaPesetas(cobro), 'gana');
+  const perdida = await lineasPerdida(hucha, pes);
+  assert.deepEqual(perdida.map(textoLinea), ['Has perdido la entrada: 20 pesetas', 'En la hucha: 115 pesetas']);
+  assert.equal(escenaPesetas(perdida), 'pierde');
 });
 
 test('sin apuesta, la pista baja el premio y la hucha no se toca', async () => {
@@ -163,7 +167,9 @@ test('sin apuesta, la pista baja el premio y la hucha no se toca', async () => {
   const pes = pesetasDificultad('dificil', 0, 0);
   assert.equal(await pagarAyudaEnPartida(hucha, 'calculos', pes), 0);
   assert.equal(pes.premio, 0, '8 − 10 → 0');
-  assert.deepEqual(await cobrarPartida(hucha, 'calculos', pes), ['Esta vez, sin premio', 'En la hucha: 100 pesetas']);
+  const lineas = await cobrarPartida(hucha, 'calculos', pes);
+  assert.deepEqual(lineas.map(textoLinea), ['Esta vez, sin premio', 'En la hucha: 100 pesetas']);
+  assert.equal(escenaPesetas(lineas), 'normal', 'sin premio: el cerdito quieto');
   assert.equal((await hucha.movimientos()).length, 0);
 });
 
@@ -171,20 +177,32 @@ test('sin apuesta, la pista baja el premio y la hucha no se toca', async () => {
 test('aviso al empezar: entrada pagada o sin apuesta', () => {
   assert.deepEqual(avisoEntrada(pesetasDificultad('medio', 3, 100)), {
     titulo: 'Entrada: 20 pesetas',
+    pastilla: { texto: '−20 pesetas', tipo: 'pierde' },
     texto: ['Has pagado 20 pesetas por entrar.', 'Si la terminas, cobras 40 pesetas.'],
   });
   assert.deepEqual(avisoEntrada(pesetasParejas(100), 'Si dejas el tablero vacío').texto,
     ['Has pagado 20 pesetas por entrar.', 'Si dejas el tablero vacío, cobras 50 pesetas.']);
   assert.equal(avisoEntrada(pesetasDificultad('dificil', 3, 5)).titulo, 'Sin apuesta');
+  assert.equal(avisoEntrada(pesetasDificultad('dificil', 3, 5)).dibujo, 'rota', 'sin pesetas: la hucha rota');
   assert.equal(avisoEntrada(pesetasDificultad('facil', 0, 0)), null);
 });
 
 test('Rummy: la tarjeta explica si la hucha no llegaba', () => {
-  assert.deepEqual(lineasRummy(-21, -11, 0), ['Has pagado 11 pesetas', 'Te tocaba pagar 21 pesetas, pero solo tenías 11 pesetas.', 'En la hucha: 0 pesetas']);
-  assert.deepEqual(lineasRummy(-21, -21, 79), ['Has pagado 21 pesetas', 'En la hucha: 79 pesetas']);
-  assert.deepEqual(lineasRummy(-21, 0, 0), ['No has pagado nada', 'Te tocaba pagar 21 pesetas, pero la hucha estaba vacía.', 'En la hucha: 0 pesetas']);
-  assert.deepEqual(lineasRummy(73, 73, 173), ['Has ganado 73 pesetas', 'En la hucha: 173 pesetas']);
-  assert.deepEqual(lineasRummy(0, 0, 100), ['Esta vez, sin pesetas', 'En la hucha: 100 pesetas']);
+  const textos = (...a) => lineasRummy(...a).map(textoLinea);
+  assert.deepEqual(textos(-21, -11, 0), ['Has pagado 11 pesetas', 'Te tocaba pagar 21 pesetas, pero solo tenías 11 pesetas.', 'En la hucha: 0 pesetas']);
+  assert.deepEqual(textos(-21, -21, 79), ['Has pagado 21 pesetas', 'En la hucha: 79 pesetas']);
+  assert.deepEqual(textos(-21, 0, 0), ['No has pagado nada', 'Te tocaba pagar 21 pesetas, pero la hucha estaba vacía.', 'En la hucha: 0 pesetas']);
+  assert.deepEqual(textos(73, 73, 173), ['Has ganado 73 pesetas', 'En la hucha: 173 pesetas']);
+  assert.deepEqual(textos(0, 0, 100), ['Esta vez, sin pesetas', 'En la hucha: 100 pesetas']);
+});
+
+test('v2.1: el cerdito de la tarjeta del final', () => {
+  assert.equal(escenaPesetas(lineasRummy(73, 73, 173)), 'gana');
+  assert.equal(escenaPesetas(lineasRummy(-21, -11, 0)), 'pierde', 'pagar hasta dejarla a 0 sigue siendo perder');
+  assert.equal(escenaPesetas(lineasRummy(-21, 0, 0)), 'rota', 'no ha pagado porque estaba vacía');
+  assert.equal(escenaPesetas(lineasRummy(0, 0, 100)), 'normal');
+  assert.deepEqual(lineasRummy(73, 73, 173)[0], { texto: 'Has ganado 73 pesetas', tipo: 'gana' });
+  assert.deepEqual(lineasRummy(-21, -21, 79)[0], { texto: 'Has pagado 21 pesetas', tipo: 'pierde' });
 });
 
 test('lo que queda en la hucha, solo en partidas con apuesta', () => {

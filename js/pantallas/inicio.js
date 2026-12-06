@@ -1,7 +1,8 @@
 // Pantalla de Inicio (ESPECIFICACION.md §4.1 y §3.3, v1.6: baldosas de colores por juego;
 // referencia visual diseno/estilo-a.html).
-import { h, icono } from '../core/ui.js';
+import { h, icono, dibujo } from '../core/ui.js';
 import { pesetas } from '../core/hucha.js';
+import { cerditoNormal, cerditoRoto } from '../core/cerdito.js';
 import { JUEGOS } from '../juegos/catalogo.js';
 import { elegirPartida } from './elegir-partida.js';
 
@@ -96,7 +97,11 @@ export async function montar(contenedor, ctx) {
       type: 'button', class: 'boton boton-claro inicio-hucha',
       'aria-label': `En la hucha: ${pesetas(saldo)}. Ver la hucha`,
       on: { click: () => navegar('estadisticas/hucha') },
-    }, h('span', { class: 'inicio-hucha-etiqueta' }, 'En la hucha'), h('span', { class: 'inicio-hucha-saldo' }, pesetas(saldo))));
+    },
+    // v2.1: el cerdito a la izquierda; con 0 pesetas, la hucha rota
+    dibujo(saldo > 0 ? cerditoNormal({ grueso: true }) : cerditoRoto(), 'inicio-hucha-cerdito'),
+    h('span', { class: 'inicio-hucha-textos' },
+      h('span', { class: 'inicio-hucha-etiqueta' }, 'En la hucha'), h('span', { class: 'inicio-hucha-saldo' }, pesetas(saldo)))));
 
   // «Continuar partida»: la más reciente de un juego disponible.
   let continuar = null;

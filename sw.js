@@ -30,6 +30,7 @@ const ARCHIVOS = [
   'js/core/ajustes.js',
   'js/core/ayuda.js',
   'js/core/azar.js',
+  'js/core/cerdito.js',
   'js/core/db.js',
   'js/core/estadisticas.js',
   'js/core/formato.js',

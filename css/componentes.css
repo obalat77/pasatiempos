@@ -302,9 +302,104 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
 .tarjeta-final p { font-size: 1.25rem; color: var(--texto-2); }
 .tarjeta-final .tiempo-final { font-size: 2.75rem; line-height: 1.1; font-weight: 700; color: var(--texto); font-variant-numeric: tabular-nums; }
 .tarjeta-final .destacado { font-weight: 700; color: var(--acento-texto); }
-.tarjeta-final .pesetas-final { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.tarjeta-final .pesetas-final { display: grid; justify-items: center; gap: 4px; padding: 0 0 10px; border-bottom: 1px solid var(--linea); }
 .tarjeta-final .pesetas-final p { color: var(--texto); }
-.tarjeta-final .pesetas-final p:first-child { font-weight: 700; }
+/* Sin pastilla, la primera línea («Esta vez, sin premio», «No has pagado nada») en negrita */
+.tarjeta-final .pesetas-normal > p:first-of-type,
+.tarjeta-final .pesetas-rota > p:first-of-type { font-weight: 700; }
+.tarjeta-final .pesetas-final .pastilla-pesetas { margin-bottom: 4px; }
+
+/* ---------- v2.1 (§4.5): el cerdito de la hucha y las pastillas de pesetas ---------- */
+.cerdito { display: block; width: 100%; height: 100%; overflow: visible; }
+.pesetas-cerdito { display: block; height: 6rem; aspect-ratio: 156 / 112; }
+.pesetas-rota .pesetas-cerdito { aspect-ratio: 140 / 104; }
+.aviso-cerdito { display: block; height: 5.5rem; aspect-ratio: 140 / 104; margin: 4px auto; }
+/* En horizontal (poco alto), más pequeño para que la tarjeta del final quepa */
+@media (orientation: landscape) and (max-height: 900px) {
+  .pesetas-cerdito { height: 4.5rem; }
+}
+.tarjeta-final .pastilla-pesetas,
+.pastilla-pesetas {
+  justify-self: center;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 18px 6px 10px;
+  border-radius: 999px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.tarjeta-final .pastilla-gana, .pastilla-gana { background: var(--gana-fondo); color: var(--gana-texto); }
+.tarjeta-final .pastilla-pierde, .pastilla-pierde { background: var(--pierde-fondo); color: var(--pierde-texto); }
+.pastilla-moneda { display: block; flex: none; width: 22px; height: 22px; }
+
+/* Escenas: se ven una vez y se quedan en la imagen final (que es como se ve sin animación o con
+   «Reducir movimiento», porque base.css las quita). Sin temblores ni rebotes. */
+.cerdito-escena .cer-cuerpo,
+.cerdito-escena .cer-moneda,
+.cerdito-escena .cer-destello { transform-box: fill-box; transform-origin: 50% 50%; }
+.cerdito-escena .cer-cuerpo { transform-origin: 50% 100%; }
+.cerdito-escena .cer-moneda,
+.cerdito-escena .cer-destello,
+.escena-gana .cer-ojo,
+.escena-pierde .cer-ojo { opacity: 0; }
+/* Ganar (2,2 s): cae la moneda, entra por la ranura, saltito de 4 px, ojos contentos y destellos */
+.escena-gana .cer-moneda    { animation: cer-gana-moneda 2.2s ease-in-out both; }
+.escena-gana .cer-cuerpo    { animation: cer-gana-salto 2.2s ease-in-out both; }
+.escena-gana .cer-ojo       { animation: cer-gana-ojo 2.2s step-end both; }
+.escena-gana .cer-ojo-contento { animation: cer-gana-contento 2.2s step-end both; }
+.escena-gana .cer-destello  { animation: cer-gana-destello 2.2s ease-out both; }
+.pesetas-gana .pastilla-pesetas { animation: cer-pastilla-gana 2.2s ease-in-out both; }
+@keyframes cer-gana-moneda {
+  0%   { transform: translateY(-38px); opacity: 0; }
+  12%  { transform: translateY(-30px); opacity: 1; }
+  42%  { transform: translateY(0); opacity: 1; }
+  52%  { transform: translateY(6px) scaleX(.35); opacity: 0; }
+  100% { transform: translateY(6px) scaleX(.35); opacity: 0; }
+}
+@keyframes cer-gana-salto {
+  0%, 52% { transform: translateY(0); }
+  64%     { transform: translateY(-4px); }
+  78%, 100% { transform: translateY(0); }
+}
+@keyframes cer-gana-ojo      { 0% { opacity: 1; } 56%, 100% { opacity: 0; } }
+@keyframes cer-gana-contento { 0% { opacity: 0; } 56%, 100% { opacity: 1; } }
+@keyframes cer-gana-destello {
+  0%, 56% { transform: scale(0); opacity: 0; }
+  70%     { transform: scale(1); opacity: 1; }
+  92%, 100% { transform: scale(.6); opacity: 0; }
+}
+@keyframes cer-pastilla-gana { 0%, 48% { opacity: 0; } 68%, 100% { opacity: 1; } }
+
+/* Perder (2,4 s): se inclina un poco una vez, sale una moneda, ojos tristes y una lágrima */
+.escena-pierde .cer-cuerpo  { animation: cer-pierde-inclina 2.4s ease-in-out both; }
+.escena-pierde .cer-moneda  { animation: cer-pierde-moneda 2.4s ease-in-out both; }
+.escena-pierde .cer-ojo     { animation: cer-pierde-ojo 2.4s step-end both; }
+.escena-pierde .cer-ojo-triste { animation: cer-pierde-triste 2.4s step-end both; }
+.escena-pierde .cer-lagrima { animation: cer-pierde-lagrima 2.4s ease-in-out both; }
+.pesetas-pierde .pastilla-pesetas { animation: cer-pastilla-pierde 2.4s ease-in-out both; }
+@keyframes cer-pierde-inclina {
+  0%, 8%  { transform: rotate(0deg); }
+  30%     { transform: rotate(-5deg); }
+  52%, 100% { transform: rotate(0deg); }
+}
+@keyframes cer-pierde-moneda {
+  0%, 18% { transform: translate(0, 0) scale(.5); opacity: 0; }
+  30%     { transform: translate(8px, -16px) scale(1); opacity: 1; }
+  48%     { transform: translate(36px, -20px) rotate(60deg); opacity: 1; }
+  72%     { transform: translate(66px, 20px) rotate(140deg); opacity: 0; }
+  100%    { transform: translate(66px, 20px) rotate(140deg); opacity: 0; }
+}
+@keyframes cer-pierde-ojo    { 0% { opacity: 1; } 32%, 100% { opacity: 0; } }
+@keyframes cer-pierde-triste { 0% { opacity: 0; } 32%, 100% { opacity: 1; } }
+@keyframes cer-pierde-lagrima {
+  0%, 48% { transform: translateY(-2px); opacity: 0; }
+  64%     { transform: translateY(0); opacity: 1; }
+  100%    { transform: translateY(2px); opacity: 1; }
+}
+@keyframes cer-pastilla-pierde { 0%, 44% { opacity: 0; } 64%, 100% { opacity: 1; } }
 .tarjeta-final .botones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
 .tarjeta-final > .boton-ancho { margin-top: 16px; }   /* aviso y pausa: el botón, separado del texto */
 /* Flotando sobre el juego (v1.8): centrada, con el velo de las ventanas detrás; lo de debajo no se mueve */

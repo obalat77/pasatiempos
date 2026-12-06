@@ -1,5 +1,6 @@
 // Pantalla de Estadísticas (ESPECIFICACION.md §4.2; diseños Stats-*).
-import { h, barraJuego, segmentado, dialogo } from '../core/ui.js';
+import { h, barraJuego, segmentado, dialogo, dibujo } from '../core/ui.js';
+import { cerditoNormal, cerditoRoto } from '../core/cerdito.js';
 import { resumenHucha, historicoHucha, pesetas, conSigno, textoConcepto, SALDO_INICIAL } from '../core/hucha.js';
 import { calcularEstadisticas, esExito, historicoMeses } from '../core/estadisticas.js';
 import { fechaRelativa, fechaLarga, numero, tiempo, duracionTexto } from '../core/formato.js';
@@ -132,8 +133,12 @@ function contenidoHucha({ movimientos, desde }, alEmpezarDeCero) {
   return h('div', { class: 'estadisticas-cuerpo hucha' },
     h('div', { class: 'hucha-resumen' },
       cifras,
-      h('p', { class: 'hucha-desde' }, `Desde el ${fechaLarga(new Date(desde))}.`),
-      h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, `Volver a ${pesetas(SALDO_INICIAL)}`)),
+      // v2.1: el cerdito a la izquierda (con 0 pesetas, la hucha rota)
+      h('div', { class: 'hucha-desde-fila' },
+        dibujo(saldo > 0 ? cerditoNormal() : cerditoRoto(), 'hucha-cerdito'),
+        h('div', { class: 'hucha-desde-textos' },
+          h('p', { class: 'hucha-desde' }, `Desde el ${fechaLarga(new Date(desde))}.`),
+          h('button', { type: 'button', class: 'boton boton-secundario hucha-cero', on: { click: alEmpezarDeCero } }, `Volver a ${pesetas(SALDO_INICIAL)}`)))),
     listaHistorico(historicoHucha(movimientos), (f) => (f.ganado || f.perdido
       ? h('span', { class: 'negrita cifras' }, conSigno(f.total))
       : sinDatos('Sin movimientos'))),

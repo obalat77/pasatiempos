@@ -44,6 +44,11 @@
   --mismo-numero: #D2ECE7;
   --error: #C62828;
   --eliminado: #C7C7CC;
+  /* v2.1 (§4.5): pastillas de la hucha al ganar y al perder pesetas */
+  --gana-fondo: #CFEBDD;
+  --gana-texto: #1F5A45;
+  --pierde-fondo: #FFD6CC;
+  --pierde-texto: #8A2414;
   /* v2.0: casilla con un número equivocado: fondo rojo claro y la cifra en un rojo con más contraste
      (sacados de --error, así sirven en los dos temas: cifra sobre fondo 6,2:1 en claro y 5,3:1 en oscuro) */
   --error-fondo: color-mix(in srgb, var(--error) 14%, var(--superficie));
@@ -88,6 +93,10 @@
     --mismo-numero: #1D4240;
     --error: #EF5350;
     --eliminado: #5B6B7C;
+    --gana-fondo: #1E4636;
+    --gana-texto: #B8EBD3;
+    --pierde-fondo: #4E2219;
+    --pierde-texto: #FFC2B5;
   }
 }
 :root[data-tema="oscuro"] {
@@ -110,6 +119,10 @@
   --mismo-numero: #1D4240;
   --error: #EF5350;
   --eliminado: #5B6B7C;
+  --gana-fondo: #1E4636;
+  --gana-texto: #B8EBD3;
+  --pierde-fondo: #4E2219;
+  --pierde-texto: #FFC2B5;
 }
 
 
