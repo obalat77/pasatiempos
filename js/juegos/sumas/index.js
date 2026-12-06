@@ -442,7 +442,7 @@ class PartidaSumas {
     const pesetas = await lineasPerdida(this.ctx.hucha, this.p.pesetas);
     mostrarFlotante(this.raiz, tarjetaFinal({
       titulo: 'Partida terminada',
-      texto: `Has llegado a ${this.p.limiteErrores} errores, el límite que tienes en Ajustes.`,
+      texto: `Has cometido ${this.p.limiteErrores} errores.`,   // v2.1: sin mencionar Ajustes
       pesetas,
       alOtraPartida: () => this.otraPartida(),
       alInicio: () => this.ctx.navegar(''),
