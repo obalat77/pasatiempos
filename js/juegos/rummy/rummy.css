@@ -90,7 +90,7 @@
 .borde-pista { stroke: var(--j-texto); opacity: 0.35; }
 .borde-resto { stroke: var(--resalte-rival); stroke-dasharray: 100; stroke-linecap: round; transition: stroke-dashoffset 1s linear; }
 .jugador.apurado .borde-resto { stroke: var(--error); }
-/* Con 5 s o menos (v1.8, a petición del usuario): el fondo de la tarjeta late suavemente hacia un
+/* Con 10 s o menos (v2.1; en la v1.8, 5 s; a petición del usuario): el fondo de la tarjeta late suavemente hacia un
    rojo muy claro y vuelve, una vez por segundo (fundido lento, no un parpadeo; muy por debajo de
    3 destellos por segundo). Con «Reducir movimiento», no late (base.css quita las animaciones). */
 .jugador.activo.urgente { animation: latido-apurado 1s ease-in-out infinite alternate; }
