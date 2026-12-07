@@ -290,7 +290,7 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
 .contador-errores .parte { white-space: nowrap; }
 /* v2.1 (§4.5): la zona de las pesetas en la partida: el cerdito con lo que hay en la hucha, la
    pastilla con lo que se gana al terminar y los errores como círculos. En vertical, una fila; en
-   horizontal, una tarjeta (si lleva la hucha). Al pagar, el cerdito triste un momento y un «−2». */
+   horizontal, una tarjeta (si lleva la hucha; v2.1: en vertical también con fondo). Al pagar, el cerdito triste un momento y un «−2». */
 .marcador {
   position: relative;
   display: flex;
@@ -340,6 +340,10 @@ body.con-aviso { padding-bottom: calc(3.5rem + 32px + env(safe-area-inset-bottom
   transform: translate(-50%, -50%) rotate(45deg);
 }
 .marcador-circulo.lleno::after { transform: translate(-50%, -50%) rotate(-45deg); }
+/* v2.1 (a petición del usuario): también en vertical, con fondo, como una tarjeta a la medida de la fila */
+@media (orientation: portrait) {
+  .marcador.con-hucha { background: var(--superficie); border-radius: 24px; padding: 6px 24px; row-gap: 6px; width: fit-content; max-width: 100%; box-sizing: border-box; align-self: center; margin-inline: auto; }
+}
 @media (orientation: landscape) {
   .marcador.con-hucha { background: var(--superficie); border-radius: 24px; padding: 12px 16px; gap: 8px 20px; }
   .marcador.con-hucha .marcador-hucha { flex-basis: 100%; justify-content: center; }

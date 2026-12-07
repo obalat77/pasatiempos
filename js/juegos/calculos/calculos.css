@@ -102,8 +102,10 @@
   .calculos-instruccion { text-align: left; font-size: 1.25rem; }
   /* v2.0: «Apuesta · En la hucha · Errores» encima de los botones, centrada, como en los Sudokus */
   .calculos-abajo { display: flex; flex-direction: column; gap: 16px; }
-  .calculos-bandeja { align-items: stretch; }
-  .fichas { justify-content: flex-start; gap: 8px; }
+  /* v2.1 (a petición del usuario): sin la instrucción de arriba, los números quedaban pegados
+     arriba; ahora, centrados en el hueco entre lo de arriba y las pesetas */
+  .calculos-bandeja { flex: 1 0 auto; justify-content: center; align-items: stretch; }
+  .fichas { justify-content: center; gap: 8px; }
   .ficha { border-radius: 16px; }
   /* «Borrar» y «Pista», uno al lado del otro (v2.0: sin Deshacer) */
   .calculos .herramienta { min-height: 72px; }
