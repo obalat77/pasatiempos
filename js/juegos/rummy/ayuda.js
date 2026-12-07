@@ -17,6 +17,7 @@ export const AYUDA = {
     { titulo: 'Los botones', puntos: [
       'Los dos «Ordenar»: el de los tres sietes junta los números iguales y el del 7 8 9, las escaleras; separan lo que ya tienes formado. También puedes mover tú las fichas del atril arrastrándolas.',
       '«Deshacer jugada»: devuelve todo a como estaba al empezar tu turno; tócalo también si has puesto fichas y prefieres robar.',
+      'Mientras juega otro, si no quieres esperar, toca su nombre: su jugada se termina al momento y ves cómo queda la mesa.',
     ] },
     { titulo: 'Pesetas', puntos: [
       'Se juega a peseta el punto. Si ganas, cobras los puntos de las fichas que les quedan a los demás.',

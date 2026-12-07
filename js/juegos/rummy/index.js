@@ -195,6 +195,10 @@ class PartidaRummy {
     // Tú, Lola, Paco y Carmen en una fila sobre el tapete, en el orden en que se juega (v1.8).
     // La tuya no avisa al lector de pantalla de cada segundo del tiempo por turno.
     this.jugadoresEl = [0, 1, 2, 3].map((j) => h('div', { class: 'jugador', 'aria-live': j === 0 ? null : 'polite' }));
+    // v2.1 (a petición del usuario): tocar la tarjeta del rival que juega termina su jugada al momento
+    for (const j of [1, 2, 3]) this.jugadoresEl[j].addEventListener('click', () => this.verYa(j));
+    // Para el lector de pantalla, un botón aparte (dentro de la tarjeta se anunciaría en cada cambio)
+    this.verYaBtn = h('button', { type: 'button', class: 'solo-lectores', hidden: true, on: { click: () => this.verYa(this.p.turno) } });
     this.mesaEl = h('section', { class: 'mesa', 'aria-label': 'Mesa' });
     // Con una ficha elegida, tocar el tapete junto a una combinación (a menos de una ficha) la pone ahí
     this.mesaEl.addEventListener('click', (e) => {
@@ -227,7 +231,7 @@ class PartidaRummy {
     this.accionCol = h('div', { class: 'rummy-botones accion-col' }, this.accionBtn);
 
     // La fila de jugadores va encima del tapete; en horizontal, dentro de la barra (v1.8)
-    this.filaJugadores = h('div', { class: 'jugadores' }, ...this.jugadoresEl);
+    this.filaJugadores = h('div', { class: 'jugadores' }, ...this.jugadoresEl, this.verYaBtn);
     this.centroEl = h('div', { class: 'rummy-centro' }, this.filaJugadores, this.marcoMesa);
     this.centroBarra = cabecera.querySelector('.barra-centro');
     this.raiz.replaceChildren(
@@ -488,7 +492,7 @@ class PartidaRummy {
 
   /** ¿Se anima? No con «Reducir movimiento», en modo rápido ni con la app en segundo plano. */
   conMovimiento() {
-    return !sinMovimiento() && !RAPIDO && document.visibilityState !== 'hidden';
+    return !sinMovimiento() && !RAPIDO && !this.prisa && document.visibilityState !== 'hidden';
   }
 
   /**
@@ -1005,6 +1009,7 @@ class PartidaRummy {
       try {
         await this.turnoRival(this.p.turno);
       } catch (error) {
+        this.prisa = false;
         // Si algo falla al pensar, el rival roba para que la partida siga.
         console.error(error);
         this.pararTiempoTurno();
@@ -1013,6 +1018,7 @@ class PartidaRummy {
         this.reservaMesa = null;
         if (this.p.turno !== 0 && !this.p.terminada) R.robar(this.p, this.p.turno);
       }
+      this.prisa = false;
     }
     if (!this.vivo) return;
     if (this.p.terminada) { this.terminarPartida(); return; }
@@ -1024,14 +1030,37 @@ class PartidaRummy {
    * está en pausa, también para los rivales (antes seguían jugando detrás de la ventana).
    */
   async esperar(ms) {
-    await espera(ms);
+    // Con prisa (has tocado la tarjeta del rival), sin esperas; si llega mientras espera, la corta
+    if (!this.prisa) {
+      await new Promise((listo) => {
+        const t = setTimeout(listo, ms);
+        this.cortarEspera = () => { clearTimeout(t); listo(); };
+      });
+      this.cortarEspera = null;
+    }
     while (this.vivo && ayudaAbierta()) await espera(250);
+  }
+
+  /**
+   * v2.1 (a petición del usuario): al tocar la tarjeta del rival que está jugando, su jugada
+   * termina al momento: lo que vuela llega, no hay más esperas ni vuelos y las fichas quedan
+   * en su sitio, teñidas como siempre. Solo para ese rival; el siguiente juega a su ritmo.
+   */
+  verYa(j) {
+    if (!this.animando || this.prisa || j === 0 || this.p.turno !== j) return;
+    this.prisa = true;
+    this.verYaBtn.hidden = true;
+    this.terminarVuelos();
+    this.cortarEspera?.();
   }
 
   async turnoRival(j) {
     const { p } = this;
     const yo = p.jugadores[j];
+    this.prisa = false;
     this.animando = true;
+    this.verYaBtn.textContent = `Ver ya la jugada de ${yo.nombre}`;
+    this.verYaBtn.hidden = false;
     this.textoRival = 'piensa…';
     this.iniciarTiempoTurno();   // v1.8: su anillo del tiempo por turno (solo se ve; siempre termina su jugada)
     if (!this.mensaje?.fijo) this.mensaje = null;
@@ -1085,9 +1114,10 @@ class PartidaRummy {
         const t1 = Date.now();
         // La ficha sale de la tarjeta del rival y va a su sitio en la mesa
         await this.pintarMoviendo({ duracion: vuelo, origenes: new Map([[id, { ...tarjeta, centrar: true }]]) });
-        sonar('fichaSuave');   // v1.8: más suave que las tuyas (el clic resultaba molesto)
+        if (!this.prisa) sonar('fichaSuave');   // v1.8: más suave que las tuyas (el clic resultaba molesto)
         await this.esperar(Math.max(0, paso - (Date.now() - t1)));
       }
+      if (this.prisa) sonar('fichaSuave');   // con prisa, un solo «tac» al quedar todo puesto
       this.vistaMesa = null;
       this.reservaMesa = null;
       R.aplicarJugada(p, j, decision.mesa, decision.atril);
@@ -1106,6 +1136,7 @@ class PartidaRummy {
     }
     this.pararTiempoTurno();
     this.animando = false;
+    this.verYaBtn.hidden = true;
     this.pintar();
     await this.guardar();
     await this.esperar(paso);
