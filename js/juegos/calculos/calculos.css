@@ -100,10 +100,15 @@
     overflow-y: auto;
   }
   .calculos-instruccion { text-align: left; font-size: 1.25rem; }
-  /* v2.0: «Apuesta · En la hucha · Errores» encima de los botones, centrada, como en los Sudokus */
-  .calculos-abajo { display: flex; flex-direction: column; gap: 16px; }
-  /* v2.1 (a petición del usuario): sin la instrucción de arriba, los números quedaban pegados
-     arriba; ahora, centrados en el hueco entre lo de arriba y las pesetas */
+  /* v2.1 (a petición del usuario): el mismo orden que en vertical y que en el Sudoku: arriba la
+     tarjeta de las pesetas, en medio los números (y encima, si lo hay, el aviso) y abajo «Borrar»
+     y «Pista» (antes los números arriba y las pesetas entre ellos y los botones) */
+  .calculos-abajo { display: contents; }
+  .calculos .contador-errores { order: 1; }
+  .calculos-instruccion { order: 2; }
+  .calculos-bandeja { order: 3; }
+  .calculos-controles { order: 4; }
+  /* v2.1 (a petición del usuario): los números, centrados en el hueco entre las pesetas y los botones */
   .calculos-bandeja { flex: 1 0 auto; justify-content: center; align-items: stretch; }
   .fichas { justify-content: center; gap: 8px; }
   .ficha { border-radius: 16px; }
