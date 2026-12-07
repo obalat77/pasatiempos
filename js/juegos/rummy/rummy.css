@@ -313,8 +313,23 @@
 }
 .pila.vacia { border: 3px dashed var(--nueva-zona); border-radius: calc(var(--pila-ancho) * 0.16); }
 .monton-texto { font-size: 1.25rem; font-weight: 700; line-height: 1.15; text-align: center; font-variant-numeric: tabular-nums; }   /* «montón vacío» en dos líneas si no cabe */
+/* v2.1 (a petición del usuario, para dar más alto al tapete): en vertical, los tres botones en una
+   sola fila de 56 px debajo del atril: «7 7 7», «7 8 9» y «Robar ficha · quedan 50» en una línea.
+   El montón (turno de los rivales) cabe en ese mismo alto: pila más pequeña y el texto al lado */
 @media (orientation: portrait) {
+  .ordenar-col { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
+  .accion-col { width: auto; min-width: 18rem; height: 3.5rem; }
+  .rummy-botones .robar { flex-wrap: nowrap; white-space: nowrap; padding: 4px 20px; }
+  .rummy-botones .robar-sep { display: inline; font-size: 1.125rem; }
+  .rummy-botones .robar-quedan { flex-basis: auto; margin-top: 0; }
   .rummy-botones .monton { flex-direction: row; gap: 22px; }   /* en vertical el botón es bajo y ancho */
+  .pila { --pila-ancho: 30px; margin-bottom: 15px; }   /* 41 px de alto + 15 del canto = 56 */
+  .dorso-pila { box-shadow: 0 2px 0 var(--ficha-sombra), inset 0 0 0 3px var(--dorso), inset 0 0 0 4px color-mix(in srgb, var(--madera) 45%, var(--dorso)); }
+  .dorso-pila.grueso {
+    box-shadow: inset 0 0 0 3px var(--dorso), inset 0 0 0 4px color-mix(in srgb, var(--madera) 45%, var(--dorso)),
+      0 2px 0 var(--ficha-sombra), 0 4px 0 var(--dorso), 0 5px 0 var(--ficha-sombra), 0 7px 0 var(--dorso),
+      0 8px 0 var(--ficha-sombra), 0 10px 0 var(--dorso), 0 11px 0 var(--ficha-sombra), 0 13px 0 var(--dorso), 0 15px 0 var(--ficha-sombra);
+  }
 }
 
 /* ---------- Final ---------- */
