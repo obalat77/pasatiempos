@@ -70,7 +70,9 @@ const NIVEL_RUMMY = { principiante: 'Principiante', intermedio: 'Intermedio', ex
 function contenidoRummy(juego, resultados) {
   const e = calcularEstadisticas(resultados, juego.id, new Date());
   const propias = resultados.filter((r) => r.juego === juego.id && r.detalles?.nombres);
-  const nombres = propias[0]?.detalles.nombres || ['Tú', 'Lola', 'Paco', 'Carmen'];
+  // Por puesto en la mesa (v2.1: los rivales se llaman ahora Kira, Toby y Milo; las partidas
+  // de antes guardaron Lola, Paco y Carmen, que ocupaban los mismos puestos)
+  const nombres = ['Tú', 'Kira', 'Toby', 'Milo'];
   const ganadas = nombres.map((_, i) => propias.filter((r) => r.detalles.ganador === i).length);
   const puntos = nombres.map((_, i) => propias.reduce((s, r) => s + (r.detalles.puntos?.[i] || 0), 0));
   const signo = (n) => `${n > 0 ? '+' : ''}${numero(n)}`;
@@ -86,7 +88,7 @@ function contenidoRummy(juego, resultados) {
       h('span', {}, ganadas[i] === 1 ? '1 ganada' : `${numero(ganadas[i])} ganadas`),
       h('span', { class: 'negrita cifras' }, `${signo(puntos[i])} puntos`))));
   const ultimas = e.ultimas.map((r) => {
-    const ganador = r.detalles?.nombres?.[r.detalles.ganador];
+    const ganador = r.detalles?.nombres ? nombres[r.detalles.ganador] : null;
     return h('div', { class: 'lista-fila' },
       h('span', {}, [fechaRelativa(new Date(r.fin)), NIVEL_RUMMY[r.detalles?.nivel]].filter(Boolean).join(' · ')),
       h('span', { class: 'lista-derecha' },

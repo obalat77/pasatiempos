@@ -111,7 +111,7 @@ export const puntosAtril = (ids) => ids.reduce((s, id) => s + (esComodin(id) ? V
 
 // ---------- Partida ----------
 
-export const NOMBRES = ['Tú', 'Lola', 'Paco', 'Carmen']; // abajo, izquierda, arriba, derecha
+export const NOMBRES = ['Tú', 'Kira', 'Toby', 'Milo'];   // abajo, izquierda, arriba, derecha (v2.1; antes Lola, Paco y Carmen)
 
 /** Reparte: 14 fichas a cada jugador; empieza uno al azar. */
 export function crearPartida({ azar, nivel = 'intermedio' }) {
@@ -146,7 +146,7 @@ export const accionPrincipal = ({ cambios, pozo }) => (cambios ? 'terminar' : po
 
 /**
  * Orden del reparto animado (v1.8): de una en una y por turnos, empezando por ti
- * (0 = tú, 1 = Lola, 2 = Paco, 3 = Carmen). Devuelve el jugador que recibe cada ficha.
+ * (0 = tú, 1 = Kira, 2 = Toby, 3 = Milo). Devuelve el jugador que recibe cada ficha.
  */
 export function ordenReparto(jugadores = NOMBRES.length, fichas = FICHAS_INICIALES) {
   return Array.from({ length: jugadores * fichas }, (_, k) => k % jugadores);

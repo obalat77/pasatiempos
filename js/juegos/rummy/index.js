@@ -1,5 +1,5 @@
 // Rummy — interfaz común de juego (ESPECIFICACION.md §2.4 y §5.5).
-// Tú contra Lola, Paco y Carmen (en ese orden de turno), que piensan en un Web Worker.
+// Tú contra Kira, Toby y Milo (en ese orden de turno), que piensan en un Web Worker.
 import { h, icono, barraJuego } from '../../core/ui.js';
 import { botonAyuda, ayudaAbierta } from '../../core/ayuda.js';
 import { AYUDA } from './ayuda.js';
@@ -20,7 +20,7 @@ const ID = 'rummy';
 // En el ordenador de desarrollo, ?rapido acelera los turnos de los rivales para probar partidas enteras.
 const RAPIDO = ['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).has('rapido');
 // Cada paso de la jugada de un rival dura lo que diga el ajuste «Velocidad de los rivales» (v1.7)
-const PIENSA_MIN_MS = RAPIDO ? 30 : 900;    // «Paco está pensando…» se ve al menos este tiempo
+const PIENSA_MIN_MS = RAPIDO ? 30 : 900;    // «Toby piensa…» se ve al menos este tiempo
 const PLAZO_MAXIMO_MS = 10000;              // si el Worker no contesta en este tiempo, el rival roba
 const NOMBRE_NIVEL = { principiante: 'Principiante', intermedio: 'Intermedio', experto: 'Experto' };
 const MOTIVOS = {
@@ -102,6 +102,8 @@ class PartidaRummy {
     if (!ctx.nueva && !guardada?.estado?.jugadores) { ctx.navegar(''); return; }
     if (guardada) {
       this.p = guardada.estado;
+      // v2.1: los rivales se llaman ahora Kira, Toby y Milo (antes Lola, Paco y Carmen)
+      this.p.jugadores.forEach((x, j) => { x.nombre = R.NOMBRES[j]; });
       this.inicio = guardada.inicio;
       this.reloj.base = guardada.segundos || 0;
     } else {
@@ -192,7 +194,7 @@ class PartidaRummy {
         botonAyuda({ ayuda: AYUDA, clase: 'juego-rummy', alAbrir: () => { this.reloj.parar(); this.relojTurno?.parar(); }, alCerrar: () => this.visibilidad() })], clase: 'rummy-cabecera',
     });
 
-    // Tú, Lola, Paco y Carmen en una fila sobre el tapete, en el orden en que se juega (v1.8).
+    // Tú, Kira, Toby y Milo en una fila sobre el tapete, en el orden en que se juega (v1.8).
     // La tuya no avisa al lector de pantalla de cada segundo del tiempo por turno.
     this.jugadoresEl = [0, 1, 2, 3].map((j) => h('div', { class: 'jugador', 'aria-live': j === 0 ? null : 'polite' }));
     // v2.1 (a petición del usuario): tocar la tarjeta del rival que juega termina su jugada al momento

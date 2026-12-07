@@ -48,7 +48,7 @@
 .boton-deshacer:disabled { opacity: 0.45; }
 
 /* ---------- Jugadores ---------- */
-/* v1.8: Tú, Lola, Paco y Carmen en una fila encima del tapete, en las dos orientaciones y en
+/* v1.8: Tú, Kira, Toby y Milo en una fila encima del tapete, en las dos orientaciones y en
    el orden en que se juega. Cada tarjeta: carita, nombre y una línea (sus fichas o, mientras
    juega, lo que hace), de alto fijo para que el tapete no cambie de tamaño. La de quien juega
    se ilumina en el color del Rummy; así se ve de quién es el turno (ya no hay pastilla en la barra). */

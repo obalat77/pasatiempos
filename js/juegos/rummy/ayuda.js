@@ -2,7 +2,7 @@
 export const AYUDA = {
   titulo: 'Cómo se juega al Rummy',
   secciones: [
-    { titulo: 'Objetivo', texto: 'Quedarte sin fichas antes que Lola, Paco y Carmen.' },
+    { titulo: 'Objetivo', texto: 'Quedarte sin fichas antes que Kira, Toby y Milo.' },
     { titulo: 'Combinaciones', puntos: [
       'Serie: 3 o 4 fichas del mismo número y de colores distintos (7 rojo, 7 azul, 7 negro).',
       'Escalera: 3 o más números seguidos del mismo color (4, 5 y 6 azules).',
