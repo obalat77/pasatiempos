@@ -5,6 +5,8 @@ import { pesetas } from '../core/hucha.js';
 import { cerditoNormal, cerditoRoto } from '../core/cerdito.js';
 import { JUEGOS } from '../juegos/catalogo.js';
 import { elegirPartida } from './elegir-partida.js';
+import { mostrarFlotante, pastillaPesetas } from '../core/final.js';
+import { PREMIO, TEXTO_PASTILLA, fraseReto } from '../core/reto.js';
 
 /** Dibujo de cada juego (decorativo: lo lee el nombre de la baldosa). */
 function iconoJuego(id) {
@@ -52,12 +54,45 @@ function baldosa(juego, ctx) {
   }
   return h('button', {
     type: 'button', class: `baldosa juego-${juego.id}`, 'aria-label': `Jugar a ${juego.nombre}`,
-    on: { click: async () => {
-      if (juego.sinEleccion) { ctx.jugar(juego.id); return; }
-      const eleccion = await elegirPartida(juego, ctx);
-      if (eleccion) ctx.jugar(juego.id, eleccion);
-    } },
+    on: { click: () => abrirJuego(juego, ctx) },
   }, contenido(sub), h('span', { class: 'baldosa-jugar', 'aria-hidden': 'true' }, 'Jugar'));
+}
+
+/** Tocar un juego: elegir partida (o abrirlo directamente si no hay nada que elegir). */
+async function abrirJuego(juego, ctx) {
+  if (juego.sinEleccion) { ctx.jugar(juego.id); return; }
+  const eleccion = await elegirPartida(juego, ctx);
+  if (eleccion) ctx.jugar(juego.id, eleccion);
+}
+
+// ---------- Reto de hoy (v2.1, §4.5) ----------
+
+/** La fila del juego del reto: en vez del subtítulo, la pastilla «Reto de hoy: +25 pesetas». */
+function marcarReto(baldosaEl, juego) {
+  if (!baldosaEl || baldosaEl.querySelector('.baldosa-reto')) return;
+  baldosaEl.querySelectorAll('.baldosa-sub').forEach((el) => el.remove());
+  baldosaEl.querySelector('.baldosa-texto')?.append(h('span', { class: 'marcador-premio pastilla-gana baldosa-reto' }, TEXTO_PASTILLA));
+  baldosaEl.setAttribute('aria-label', `Jugar a ${juego.nombre}. Reto de hoy: ${fraseReto(juego.id, juego.nombre)}`);
+}
+
+/** El aviso «Reto de hoy», con «Jugar a …» (abre ese juego) y «Ahora no». */
+function avisoReto(pantalla, juego, ctx) {
+  let capa = null;
+  const cerrar = () => capa?.remove();
+  capa = mostrarFlotante(pantalla, h('section', { class: 'tarjeta-final aviso-reto' },
+    h('h2', {}, 'Reto de hoy'),
+    pastillaPesetas({ texto: `+${pesetas(PREMIO)}`, tipo: 'gana' }),
+    // Como en la maqueta: el nombre del juego en negrita, empezando línea
+    (() => {
+      const frase = fraseReto(juego.id, juego.nombre);
+      const i = frase.indexOf(juego.nombre);
+      return h('p', {}, frase.slice(0, i).trimEnd(), h('br'), h('strong', {}, juego.nombre), frase.slice(i + juego.nombre.length));
+    })(),
+    h('div', { class: 'botones' },
+      h('button', { type: 'button', class: 'boton boton-principal', on: { click: () => { cerrar(); abrirJuego(juego, ctx); } } },
+        `Jugar a ${juego.nombreCorto}`),
+      h('button', { type: 'button', class: 'boton boton-secundario', on: { click: cerrar } }, 'Ahora no'))));
+  return capa;
 }
 
 function tarjetaContinuar(partida, jugar) {
@@ -134,7 +169,33 @@ export async function montar(contenedor, ctx) {
     h('h2', { class: 'solo-lectores', id: 'titulo-juegos' }, 'Juegos'),
     baldosas);
 
-  contenedor.append(h('div', { class: 'pantalla inicio' },
+  const pantalla = h('div', { class: 'pantalla inicio' },
     h('div', { class: 'inicio-izquierda' }, cabecera, continuar, nav),
-    juegos));
+    juegos);
+  contenedor.append(pantalla);
+
+  // Reto de hoy (v2.1, §4.5): la fila del juego, marcada mientras valga; y cada vez que se ve
+  // Inicio (al abrir la app, al volver de un juego o al volver a la app estando aquí; no desde
+  // Ajustes ni Estadísticas), un 10 % de que salga uno nuevo, como mucho uno al día
+  const disponibles = JUEGOS.filter((j) => j.disponible);
+  const filaDe = (id) => baldosas[JUEGOS.findIndex((j) => j.id === id)];
+  let aviso = null;
+  const verReto = async (sortear) => {
+    if (!ctx.reto) return;
+    try {
+      let reto = await ctx.reto.vigente();
+      if (sortear && !aviso?.isConnected) {
+        const nuevo = await ctx.reto.alVerInicio(disponibles.map((j) => j.id), await partidas.resultados());
+        if (nuevo) {
+          reto = nuevo;
+          aviso = avisoReto(pantalla, JUEGOS.find((j) => j.id === nuevo.juego), ctx);
+        }
+      }
+      if (reto) marcarReto(filaDe(reto.juego), JUEGOS.find((j) => j.id === reto.juego));
+    } catch (e) { console.error('No se pudo comprobar el reto', e); }
+  };
+  await verReto(ctx.desde === null || ctx.desde === undefined || ctx.desde === 'juego');
+  const alVolver = () => { if (document.visibilityState === 'visible') verReto(true); };
+  document.addEventListener('visibilitychange', alVolver);
+  return () => document.removeEventListener('visibilitychange', alVolver);
 }

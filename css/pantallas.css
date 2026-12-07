@@ -132,6 +132,8 @@
 .baldosa-texto { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .baldosa-nombre { font-size: 1.875rem; font-weight: 800; line-height: 1.1; }   /* 30 px */
 .baldosa-sub { font-size: 1.25rem; line-height: 1.25; }                          /* 20 px */
+/* v2.1 (§4.5): reto de hoy: la pastilla verde en lugar del subtítulo, sin hacer más alta la fila */
+.baldosa-reto { align-self: flex-start; padding: 1px 14px; line-height: 1.25; font-size: 1.125rem; }
 .baldosa-jugar {
   flex: none;
   margin-left: auto;

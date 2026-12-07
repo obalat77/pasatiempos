@@ -149,6 +149,7 @@ export const CONCEPTOS = {
   añadir: 'Añadir números',
   rummy: 'Partida',
   abandono: 'Abandono',
+  reto: 'Reto de hoy',   // v2.1
 };
 
 /**

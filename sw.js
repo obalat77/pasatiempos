@@ -38,6 +38,7 @@ const ARCHIVOS = [
   'js/core/final.js',
   'js/core/partidas.js',
   'js/core/reloj.js',
+  'js/core/reto.js',
   'js/core/sonido.js',
   'js/core/sudoku-base.js',
   'js/core/tema.js',

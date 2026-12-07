@@ -333,7 +333,8 @@ class PartidaSudoku {
       detalles: { pistas: this.p.pistas, errores: this.p.errores },
       partida: { dificultad, inicio: this.inicio, segundos },
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
-    const pesetas = await cobrarPartida(this.ctx.hucha, ID, this.p.pesetas);
+    let pesetas = await cobrarPartida(this.ctx.hucha, ID, this.p.pesetas);
+    pesetas = await this.ctx.reto?.alTerminar(this.ctx.hucha, ID, 'terminada', pesetas) ?? pesetas;   // v2.1: reto de hoy
 
     const aviso = tarjetaFinal({
       titulo: '¡Enhorabuena!',
@@ -382,7 +383,8 @@ class PartidaSudoku {
       detalles: { pistas: this.p.pistas, errores: this.p.errores, limiteErrores: this.p.limiteErrores },
       partida: { dificultad, inicio: this.inicio, segundos },
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
-    const pesetas = await lineasPerdida(this.ctx.hucha, this.p.pesetas);
+    let pesetas = await lineasPerdida(this.ctx.hucha, this.p.pesetas);
+    pesetas = await this.ctx.reto?.alTerminar(this.ctx.hucha, ID, 'perdida', pesetas) ?? pesetas;   // v2.1: reto de hoy
     mostrarFlotante(this.raiz, tarjetaFinal({
       titulo: 'Partida terminada',
       texto: `Has cometido ${this.p.limiteErrores} errores.`,   // v2.1: sin mencionar Ajustes

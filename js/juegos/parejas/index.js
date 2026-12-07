@@ -322,9 +322,10 @@ class PartidaParejas {
       },
       partida: { dificultad: null, inicio: this.inicio, segundos },
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
-    const pesetas = resultado === 'ganada'
+    let pesetas = resultado === 'ganada'
       ? await cobrarPartida(this.ctx.hucha, ID, this.p.pesetas)
       : await lineasPerdida(this.ctx.hucha, this.p.pesetas);
+    pesetas = await this.ctx.reto?.alTerminar(this.ctx.hucha, ID, resultado, pesetas) ?? pesetas;   // v2.1: reto de hoy
 
     const opciones = { alOtraPartida: () => this.otraPartida(), alInicio: () => this.ctx.navegar(''), pesetas };
     const tarjeta = resultado === 'ganada'

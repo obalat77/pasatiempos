@@ -1192,7 +1192,8 @@ class PartidaRummy {
       detalles: { nivel: p.nivel, ganador: p.ganador, nombres: p.jugadores.map((x) => x.nombre), puntos: p.puntos },
       partida: { dificultad: null, inicio: this.inicio, segundos },
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
-    const pesetas = await this.cobrarPesetas();
+    let pesetas = await this.cobrarPesetas();
+    pesetas = await this.ctx.reto?.alTerminar(this.ctx.hucha, ID, p.ganador === 0 ? 'ganada' : 'perdida', pesetas) ?? pesetas;   // v2.1: reto de hoy
     this.mensaje = null;
     this.pintar();
     sonar(p.ganador === 0 ? 'ganar' : 'perder');

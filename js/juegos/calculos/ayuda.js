@@ -21,6 +21,7 @@ export const AYUDA = {
       'Si llegas al límite o empiezas otra partida sin acabar esta, pierdes la entrada.',
       'Si no tienes pesetas para la entrada, la partida va sin apuesta, con su límite de errores.',
       'Lo que llevas se ve en Inicio y en Estadísticas, en «Hucha».',
+      'Algunos días, en Inicio, sale un «Reto de hoy»: si ese día terminas una partida del juego que dice (en Palabras, un nivel), aunque la pierdas, te llevas 25 pesetas más.',
     ] },
     { titulo: 'Consejo', texto: 'Empieza por la cuenta a la que le falte un solo número.' },
   ],

@@ -23,6 +23,7 @@ export const AYUDA = {
       'Se juega a peseta el punto. Si ganas, cobras los puntos de las fichas que les quedan a los demás.',
       'Si pierdes, pagas los puntos de tus fichas, 50 como mucho. Si empiezas otra partida sin acabar esta, pagas los puntos que tengas en ese momento.',
       'Lo que llevas se ve en Inicio y en Estadísticas, en «Hucha».',
+      'Algunos días, en Inicio, sale un «Reto de hoy»: si ese día terminas una partida del juego que dice (en Palabras, un nivel), aunque la pierdas, te llevas 25 pesetas más.',
     ] },
     { titulo: 'Consejo', texto: 'Las fichas que acaban de poner los rivales se ven con el fondo amarillo claro.' },
   ],

@@ -425,7 +425,8 @@ class PartidaPalabras {
     }).catch((e) => console.error('No se pudo guardar el resultado', e));
     await this.ctx.db.poner('progreso', p.nivel + 1, CLAVE_NIVEL)
       .catch((e) => console.error('No se pudo guardar el nivel', e));
-    const pesetas = await cobrarPartida(this.ctx.hucha, ID, p.pesetas);
+    let pesetas = await cobrarPartida(this.ctx.hucha, ID, p.pesetas);
+    pesetas = await this.ctx.reto?.alTerminar(this.ctx.hucha, ID, 'terminada', pesetas) ?? pesetas;   // v2.1: reto de hoy
     this.camino = [];
     this.pintar();
     const extras = p.extras.length;

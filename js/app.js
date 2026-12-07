@@ -8,6 +8,7 @@ import { abrirBD } from './core/db.js';
 import { crearAjustes } from './core/ajustes.js';
 import { crearPartidas } from './core/partidas.js';
 import { crearHucha } from './core/hucha.js';
+import { crearReto } from './core/reto.js';
 import { iniciarTema } from './core/tema.js';
 import { iniciarSonido } from './core/sonido.js';
 import { iniciarActualizaciones } from './core/actualizacion.js';
@@ -52,6 +53,7 @@ const PANTALLAS = { '': inicio, estadisticas, ajustes: pantallaAjustes };
 let desmontarActual = null;
 let juegoActual = null; // módulo del juego montado (para guardar antes de actualizar)
 let turno = 0; // evita que una carga lenta pise una navegación posterior
+let seccionAnterior = null; // v2.1: de dónde se llega (el reto solo se sortea al llegar a Inicio desde un juego o al abrir)
 
 function navegar(ruta) {
   const destino = `#/${ruta}`;
@@ -73,11 +75,12 @@ function jugar(id, eleccion = { continuar: true }) {
 
 /**
  * Contexto que reciben las pantallas y los juegos (ESPECIFICACION.md §2.4):
- *   db, ajustes, partidas, hucha (v2.0, §4.5), navegar(ruta), jugar(id, eleccion)
+ *   db, ajustes, partidas, hucha (v2.0, §4.5), reto (v2.1, §4.5), navegar(ruta), jugar(id, eleccion)
+ *   Las pantallas reciben además `desde`: la sección de la que se llega (null al abrir la app).
  * Los juegos reciben además `nueva`: { dificultad } si hay que empezar partida nueva,
  * o null para reanudar la guardada (si no hay, el juego decide).
  */
-const ctx = { db: null, ajustes: crearAjustes(), partidas: null, hucha: null, navegar, jugar };
+const ctx = { db: null, ajustes: crearAjustes(), partidas: null, hucha: null, reto: null, navegar, jugar };
 
 async function mostrar() {
   const miTurno = ++turno;
@@ -94,6 +97,8 @@ async function mostrar() {
   window.scrollTo(0, 0);
 
   const [seccion, id] = ruta.split('/');
+  const desde = seccionAnterior;
+  seccionAnterior = seccion;
   try {
     if (seccion === 'juego' && JUEGOS.some((j) => j.id === id && j.disponible)) {
       const nueva = nuevaPendiente;
@@ -106,7 +111,7 @@ async function mostrar() {
       return;
     }
     const pantalla = PANTALLAS[seccion] || inicio;
-    const fin = await pantalla.montar(hueco, { ...ctx, subruta: id });   // p. ej. #/estadisticas/hucha
+    const fin = await pantalla.montar(hueco, { ...ctx, subruta: id, desde });   // p. ej. #/estadisticas/hucha
     if (typeof fin === 'function') {
       if (miTurno === turno) desmontarActual = fin;
       else fin();
@@ -122,6 +127,11 @@ async function arrancar() {
   ctx.partidas = crearPartidas(ctx.db);
   ctx.hucha = crearHucha(ctx.db);
   ctx.hucha.desde().catch(() => {});   // v2.0: la hucha cuenta desde la primera vez que se abre la app
+  // v2.1: reto de hoy. Para probarlo en local sin esperar al azar: «?reto» (un juego al azar) o
+  // «?reto=parejas»; en GitHub Pages no hace nada.
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  const forzar = local ? new URLSearchParams(location.search).get('reto') : null;
+  ctx.reto = crearReto(ctx.db, { forzar: forzar === null ? null : (forzar || true) });
   try {
     await ctx.ajustes.cargar(ctx.db);
   } catch (error) {
