@@ -62,7 +62,7 @@
   --ficha-borde: #D9CDB8;
   --ficha-sombra: #CBBEA6;
   --rojo: #C62828;
-  --azul: #1565C0;
+  --azul: #3A2FD0;               /* v2.1: añil; el azul #1565C0 se confundía con el verde */
   --negro: #222222;
   --verde: #2E7D32;               /* era naranja #AD5700: se confundía con el rojo */
   --sobre-tapete: #FFFFFF;
