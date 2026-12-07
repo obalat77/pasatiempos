@@ -23,6 +23,7 @@
 /* ---------- Barra: común (.barra-juego) ---------- */
 .calculos-instruccion { font-size: 1.3125rem; text-align: center; }
 .calculos-instruccion.aviso { font-weight: 700; }
+.calculos-instruccion:empty { display: none; }   /* v2.1: solo se ve con un aviso */
 
 /* ---------- Tablero ---------- */
 .calculos-zona { flex: 1 1 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
@@ -54,7 +55,6 @@
 
 /* ---------- Bandeja ---------- */
 .calculos-bandeja { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.calculos-bandeja .etiqueta { font-size: 1.1875rem; color: var(--texto-2); }
 .fichas { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; min-height: var(--ficha); }
 .ficha {
   width: var(--ficha);
@@ -103,7 +103,6 @@
   /* v2.0: «Apuesta · En la hucha · Errores» encima de los botones, centrada, como en los Sudokus */
   .calculos-abajo { display: flex; flex-direction: column; gap: 16px; }
   .calculos-bandeja { align-items: stretch; }
-  .calculos-bandeja .etiqueta { font-size: 1.125rem; }
   .fichas { justify-content: flex-start; gap: 8px; }
   .ficha { border-radius: 16px; }
   /* «Borrar» y «Pista», uno al lado del otro (v2.0: sin Deshacer) */

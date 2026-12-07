@@ -15,7 +15,6 @@ const ID = 'calculos';
 const CASILLA_MAXIMA = 88;   // tamaño del diseño
 const NOMBRE_OPERADOR = { [R.SUMA]: 'más', [R.RESTA]: 'menos', [R.POR]: 'por', [R.ENTRE]: 'entre' };
 
-const INSTRUCCION = () => ['Coloca los números para que ', h('strong', {}, 'todas las cuentas'), ' sean correctas.'];
 
 function cargarEstilos() {
   if (document.getElementById('estilos-calculos')) return;
@@ -92,7 +91,9 @@ class PartidaCalculos {
         botonAyuda({ ayuda: AYUDA, clase: 'juego-calculos', alAbrir: () => this.reloj.parar(), alCerrar: () => this.visibilidad() })], clase: 'calculos-cabecera',
     });
 
-    this.instruccion = h('p', { class: 'calculos-instruccion', 'aria-live': 'polite' }, INSTRUCCION());
+    // v2.1 (a petición del usuario): sin instrucciones fijas («Coloca los números…»); esta línea
+    // solo aparece con un aviso («Primero toca una casilla vacía.», «¡Todas las cuentas…!»)
+    this.instruccion = h('p', { class: 'calculos-instruccion', 'aria-live': 'polite' });
 
     // Tablero: se construye una vez; pintar() solo actualiza los huecos.
     const { lado, casillas } = R.plano(p);
@@ -125,9 +126,7 @@ class PartidaCalculos {
     this.observador.observe(this.zona);
 
     this.fichas = h('div', { class: 'fichas', role: 'group', 'aria-label': 'Números para colocar' });
-    this.bandejaEl = h('div', { class: 'calculos-bandeja' },
-      h('span', { class: 'etiqueta' }, 'Toca una casilla vacía y después un número:'),
-      this.fichas);
+    this.bandejaEl = h('div', { class: 'calculos-bandeja' }, this.fichas);   // v2.1: sin «Toca una casilla vacía y después un número:»
 
     const herramienta = (nombre, texto, accion) =>
       h('button', { type: 'button', class: 'herramienta', on: { click: accion } }, icono(nombre), texto);
@@ -204,7 +203,7 @@ class PartidaCalculos {
 
   avisar(texto) {
     if (texto) { this.instruccion.textContent = texto; this.instruccion.classList.add('aviso'); }
-    else { this.instruccion.replaceChildren(...INSTRUCCION()); this.instruccion.classList.remove('aviso'); }
+    else { this.instruccion.replaceChildren(); this.instruccion.classList.remove('aviso'); }
   }
 
   // ---------- Jugadas ----------
