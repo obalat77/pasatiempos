@@ -67,12 +67,25 @@ async function abrirJuego(juego, ctx) {
 
 // ---------- Reto de hoy (v2.1, §4.5) ----------
 
-/** La fila del juego del reto: en vez del subtítulo, la pastilla «Reto de hoy: +25 pesetas». */
-function marcarReto(baldosaEl, juego) {
-  if (!baldosaEl || baldosaEl.querySelector('.baldosa-reto')) return;
-  baldosaEl.querySelectorAll('.baldosa-sub').forEach((el) => el.remove());
-  baldosaEl.querySelector('.baldosa-texto')?.append(h('span', { class: 'marcador-premio pastilla-gana baldosa-reto' }, TEXTO_PASTILLA));
-  baldosaEl.setAttribute('aria-label', `Jugar a ${juego.nombre}. Reto de hoy: ${fraseReto(juego.id, juego.nombre)}`);
+/**
+ * La fila del juego del reto: en vez del subtítulo, la pastilla «Reto de hoy: +25 pesetas».
+ * Las demás, como siempre (al volver a la app otro día, la marca del reto anterior se quita).
+ */
+function marcarReto(baldosas, idReto) {
+  JUEGOS.forEach((juego, i) => {
+    const fila = baldosas[i];
+    const marcada = fila.querySelector('.baldosa-reto');
+    if (juego.id === idReto) {
+      if (marcada) return;
+      fila.classList.add('con-reto');
+      fila.querySelector('.baldosa-texto')?.append(h('span', { class: 'marcador-premio pastilla-gana baldosa-reto' }, TEXTO_PASTILLA));
+      fila.setAttribute('aria-label', `Jugar a ${juego.nombre}. Reto de hoy: ${fraseReto(juego.id, juego.nombre)}`);
+    } else if (marcada) {
+      marcada.remove();
+      fila.classList.remove('con-reto');
+      fila.setAttribute('aria-label', `Jugar a ${juego.nombre}`);
+    }
+  });
 }
 
 /** El aviso «Reto de hoy», con «Jugar a …» (abre ese juego) y «Ahora no». */
@@ -178,20 +191,20 @@ export async function montar(contenedor, ctx) {
   // Inicio (al abrir la app, al volver de un juego o al volver a la app estando aquí; no desde
   // Ajustes ni Estadísticas), un 10 % de que salga uno nuevo, como mucho uno al día
   const disponibles = JUEGOS.filter((j) => j.disponible);
-  const filaDe = (id) => baldosas[JUEGOS.findIndex((j) => j.id === id)];
   let aviso = null;
   const verReto = async (sortear) => {
-    if (!ctx.reto) return;
+    if (!ctx.reto || !pantalla.isConnected) return;
     try {
       let reto = await ctx.reto.vigente();
-      if (sortear && !aviso?.isConnected) {
+      // No sale encima de otra ventana (elegir partida) ni si ya se ha salido de Inicio
+      if (sortear && !aviso?.isConnected && !document.querySelector('dialog[open]') && pantalla.isConnected) {
         const nuevo = await ctx.reto.alVerInicio(disponibles.map((j) => j.id), await partidas.resultados());
         if (nuevo) {
           reto = nuevo;
           aviso = avisoReto(pantalla, JUEGOS.find((j) => j.id === nuevo.juego), ctx);
         }
       }
-      if (reto) marcarReto(filaDe(reto.juego), JUEGOS.find((j) => j.id === reto.juego));
+      marcarReto(baldosas, reto?.juego ?? null);
     } catch (e) { console.error('No se pudo comprobar el reto', e); }
   };
   await verReto(ctx.desde === null || ctx.desde === undefined || ctx.desde === 'juego');
