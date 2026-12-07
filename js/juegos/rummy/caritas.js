@@ -24,7 +24,7 @@ const TU = `
 // Los rivales: [fondo del círculo, dibujo en un lienzo de 240 × 260]
 const RIVALES = {
   // Kira: podenco canela con lista y hocico blancos, orejas grandes y collar gris y rojo
-  Kira: ['#F2B880', `
+  Kira: ['#9FB3D6', `
   <path d="M70 210 Q60 250 64 260 L176 260 Q180 250 170 210 Z" fill="#D49A5C"/>
   <path d="M104 214 Q120 250 136 214 Z" fill="#FFF6EC"/>
   <path d="M78 206 Q120 226 162 206 L160 222 Q120 242 80 222 Z" fill="#5B6068"/>
@@ -47,7 +47,7 @@ const RIVALES = {
   <ellipse cx="114" cy="170" rx="5" ry="3" fill="#B98577"/>
   <path d="M120 188 L120 196 M110 198 Q120 204 130 198" stroke="#8A5A4E" stroke-width="3" fill="none" stroke-linecap="round"/>`],
   // Toby: border collie negro con lista y pecho blancos, ojos color miel y collar rojo con placa
-  Toby: ['#9FB3D6', `
+  Toby: ['#F2B880', `
   <path d="M52 200 Q40 250 46 260 L194 260 Q200 250 188 200 Z" fill="#1F1F24"/>
   <path d="M82 196 Q120 270 158 196 Q150 240 120 260 Q90 240 82 196 Z" fill="#FFFFFF"/>
   <path d="M78 204 Q120 224 162 204 L161 214 Q120 234 79 214 Z" fill="#C8463D"/>
