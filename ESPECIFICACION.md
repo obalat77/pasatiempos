@@ -31,7 +31,7 @@ Desde la v1.6 el **estilo** (colores, bordes, barra de juego, baldosas de Inicio
 
 ### 2.2 Instalación y publicación
 - Alojamiento: **GitHub Pages** (archivos estáticos, https).
-- `manifest.webmanifest`: `name` y `short_name` «Pasatiempos», `lang: "es"`, `display: "standalone"`, sin `orientation`, iconos 180/192/512 px (icono: letra «P» blanca sobre `#0B7A6C`, esquinas redondeadas).
+- `manifest.webmanifest`: `name` y `short_name` «Pasatiempos», `lang: "es"`, `display: "standalone"`, sin `orientation`, iconos 180/192/512 px (icono, v2.1, a petición del usuario: la cara de su perro, foto recortada sobre `#0B7A6C`, con la cabeza grande y arriba —las puntas de las orejas quedan cortadas a los lados y el cuello llega al borde de abajo—; cuadrado y sin transparencia, el iPad redondea las esquinas; también el favicon de 32 px y el «maskable». Antes, letra «P» blanca sobre `#0B7A6C`).
 - `apple-touch-icon` de 180 px y metas `apple-mobile-web-app-*` para que se vea a pantalla completa desde la pantalla de inicio.
 - **Service worker** con caché «primero caché» de todos los archivos. Nombre de caché versionado (`pasatiempos-vN`); al publicar una versión nueva, subir N. La app avisa con un aviso discreto: «Hay una versión nueva. Toca para actualizar.»
 - Instrucciones de instalación en `README.md`: abrir el enlace en Safari → Compartir → «Añadir a pantalla de inicio».
