@@ -63,6 +63,9 @@
   color: var(--sobre-tapete);
 }
 .carita { flex: none; width: 40px; height: 40px; }   /* en px: con texto Grande no crece (el texto necesita ese sitio) */
+/* v2.1 (a petición del usuario): sobre el tapete, un aro blanco que despega la carita del fondo
+   (sobre todo la de Toby, negra sobre azul); en la tarjeta de quien juega, el aro oscuro de abajo */
+.jugador .carita { border-radius: 50%; box-shadow: 0 0 0 2px var(--sobre-tapete); }
 .jugador-texto { min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
 .jugador-nombre { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jugador-linea { font-size: 1.125rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -72,7 +75,7 @@
   box-shadow: 0 0 0 3px var(--j-texto);
 }
 /* v1.8: sobre el fondo claro de la tarjeta de quien juega, los fondos pastel de las caritas se
-   pierden: un aro del color del texto las separa (sobre el tapete no hace falta) */
+   pierden: un aro del color del texto las separa (sobre el tapete, desde la v2.1, uno blanco) */
 .jugador.activo .carita { border-radius: 50%; box-shadow: 0 0 0 2px var(--j-texto); }
 .jugador.activo .jugador-nombre { font-weight: 800; }
 .jugador.activo .jugador-linea { font-weight: 700; }
